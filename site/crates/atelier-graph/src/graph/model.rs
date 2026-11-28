@@ -1094,20 +1094,22 @@ fn compute_notes(model: &Model) -> Vec<Note> {
         }),
     });
 
-    // Ascending by in + out, ties to the highest index.
+    // Ascending by in + out, ties to the highest index. A "Not for" hand-off
+    // points away from its target, so it is no tie to a skill: the degrees
+    // here count only the citations that lean on what they cite.
+    let build_in = |n: usize| nodes[n].inn.iter().filter(|&&(_, e)| !model.edges[e].redirect).count();
+    let build_out = |n: usize| nodes[n].out.iter().filter(|&&(_, e)| !model.edges[e].redirect).count();
     let mut quiet = 0;
     for i in 1..nodes.len() {
-        let (a, b) = (
-            nodes[i].in_deg + nodes[i].out_deg,
-            nodes[quiet].in_deg + nodes[quiet].out_deg,
-        );
+        let (a, b) = (build_in(i) + build_out(i), build_in(quiet) + build_out(quiet));
         if a < b || (a == b && i > quiet) {
             quiet = i;
         }
     }
     let q = &nodes[quiet];
+    let (q_in, q_out) = (build_in(quiet), build_out(quiet));
     let alike: Vec<usize> = (0..nodes.len())
-        .filter(|&n| n != quiet && nodes[n].in_deg == q.in_deg && nodes[n].out_deg == q.out_deg)
+        .filter(|&n| n != quiet && build_in(n) == q_in && build_out(n) == q_out)
         .collect();
     let copy = match alike.len() {
         0 => STR_NOTES.quiet,
@@ -1126,8 +1128,8 @@ fn compute_notes(model: &Model) -> Vec<Note> {
                     alike.first().map_or(String::new(), |&n| chip(model, n)),
                 ),
                 ("k", alike.len().to_string()),
-                ("i", q.in_deg.to_string()),
-                ("o", q.out_deg.to_string()),
+                ("i", q_in.to_string()),
+                ("o", q_out.to_string()),
             ],
         ),
         action: Action::Spot(Spot::nodes(spot_nodes, "both")),
@@ -1388,6 +1390,32 @@ mod tests {
             assert!(!e.redirect);
             let back = model.edge(e.t, e.s).expect("mutual has a back edge");
             assert!(!model.edges[back].redirect);
+        }
+    }
+
+    #[test]
+    fn the_quiet_note_counts_citations_not_hand_offs() {
+        let data = unpack(&graph_json()).unwrap();
+        let mut seed = 0.0;
+        let model = Model::build(&data, &mut || {
+            seed += 0.001;
+            seed
+        });
+        let build = |n: usize| {
+            let i = model.nodes[n].inn.iter().filter(|&&(_, e)| !model.edges[e].redirect).count();
+            let o = model.nodes[n].out.iter().filter(|&&(_, e)| !model.edges[e].redirect).count();
+            i + o
+        };
+        let min = (0..model.nodes.len()).map(build).min().unwrap();
+        let note = model
+            .notes
+            .iter()
+            .find(|n| n.html.contains("to itself") || n.html.contains("to themselves"))
+            .expect("the quiet note");
+        let Action::Spot(spot) = &note.action else { panic!("quiet note spots nodes") };
+        for slug in &spot.nodes {
+            let n = model.nodes.iter().position(|x| &x.slug == slug).unwrap();
+            assert_eq!(build(n), min, "{slug} is not among the least tied once hand-offs are set aside");
         }
     }
 
