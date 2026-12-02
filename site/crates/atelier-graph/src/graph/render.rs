@@ -956,6 +956,21 @@ impl App {
                         }
                     }
                 }
+                // A name reads as belonging to the dots nearest it: when a
+                // neighbouring family's dot is closer than any of its own, the
+                // label attributes itself to the wrong cluster.
+                let (mut near_own, mut near_other) = (f64::INFINITY, f64::INFINITY);
+                for n in &model.nodes {
+                    let d = js_hypot(x - n.sx, y - n.sy);
+                    if n.cat == f.c {
+                        near_own = near_own.min(d);
+                    } else {
+                        near_other = near_other.min(d);
+                    }
+                }
+                if near_other < near_own {
+                    hits += 3.0;
+                }
                 let own = js_hypot(x - f.cx, y - f.cy);
                 for (gi, g) in fams.iter().enumerate() {
                     if gi != fi && js_hypot(x - g.cx, y - g.cy) < own {
