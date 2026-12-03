@@ -1306,6 +1306,20 @@ a.crumb-chip:hover,
   .crumb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* A thumb needs 44px. The view tabs, zoom buttons, trace button and family
+   chips measured 26-36px on a phone, so a tap beside one landed on the
+   next. Lifted wherever the pointer is coarse or the screen is phone-wide;
+   the layout around them keeps its rows. */
+@media (pointer: coarse), (max-width: 40rem) {
+  .crumb__view { min-height: 2.75rem; padding-block: 0; display: inline-flex; align-items: center; }
+  .crumb__btn { min-height: 2.75rem; }
+  .crumb__btn--icon,
+  .crumb [data-crumb-trace] { width: 2.75rem; }
+  .crumb__tools .crumb__btn { min-height: 2.75rem; width: 2.75rem; }
+  .crumb-family { min-height: 2.75rem; }
+  .crumb__search input { min-height: 2.75rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .crumb__panel,
   .crumb__hint,
