@@ -543,7 +543,11 @@ pub fn graph_page(ctx: &PageCtx, summary: &BannerSummary) -> String {
     <p class="graph-host__noscript graph-host__nowasm">{noscript}</p>
   </div>
 </section>
-<link rel="preload" as="fetch" href="{data_url}" crossorigin="anonymous">"#,
+<link rel="preload" as="fetch" href="{data_url}" crossorigin="anonymous">
+<link rel="modulepreload" href="{glue_url}">
+<link rel="preload" as="fetch" href="{wasm_url}" crossorigin="anonymous">"#,
+        glue_url = ctx.asset_url("atelier_graph.js"),
+        wasm_url = ctx.asset_url("atelier_graph_bg.wasm"),
         title = escape_html(graph_strings::GRAPH_PAGE_TITLE),
         lede = escape_html(&lede),
         noscript = escape_html(graph_strings::GRAPH_NOSCRIPT),

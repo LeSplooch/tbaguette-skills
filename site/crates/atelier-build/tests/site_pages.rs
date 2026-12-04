@@ -1253,3 +1253,23 @@ fn the_graph_page_names_its_data_by_content_so_a_cached_copy_cannot_outlive_a_de
     // The host reads it and the preload warms exactly the same URL.
     assert_eq!(html.matches(&url).count(), 2, "host and preload share one URL");
 }
+
+#[test]
+fn the_graph_page_warms_its_module_and_wasm_by_the_urls_its_loader_uses() {
+    // The loader is a dynamic import, so the browser only learns of the glue
+    // after parsing the page and of the wasm after running the glue. A preload
+    // is only a gain when it names the very URL the loader later asks for.
+    let html = page("graph/index.html");
+    let re = regex::Regex::new(
+        r#"import\('([^']*atelier_graph\.js[^']*)'\)\.then\(function\(m\)\{return m\.default\(\{module_or_path:'([^']*)'"#,
+    )
+    .unwrap();
+    let c = re.captures(&html).expect("graph loader script");
+    let (glue, wasm) = (&c[1], &c[2]);
+    assert!(html.contains(&format!(r#"<link rel="modulepreload" href="{glue}">"#)));
+    assert!(html.contains(&format!(
+        r#"<link rel="preload" as="fetch" href="{wasm}" crossorigin="anonymous">"#
+    )));
+    // No other page pays for them.
+    assert!(!page("index.html").contains("modulepreload"));
+}
