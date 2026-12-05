@@ -479,6 +479,34 @@ impl App {
 
     /// '/' anywhere in the app focuses the search, unless typing already.
     pub(crate) fn on_root_key(&mut self, e: &KeyboardEvent) -> R {
+        // The view switcher is a tab widget: one tab in the Tab order, the
+        // arrows, Home and End move between the four, as role=tab promises.
+        if let Some(tab) = closest(e, "[data-crumb-view]") {
+            let order = ["constellation", "wheel", "matrix", "list"];
+            let here = tab
+                .get_attribute("data-crumb-view")
+                .and_then(|v| order.iter().position(|o| *o == v))
+                .unwrap_or(0);
+            let to = match e.key().as_str() {
+                "ArrowRight" | "ArrowDown" => Some((here + 1) % order.len()),
+                "ArrowLeft" | "ArrowUp" => Some((here + order.len() - 1) % order.len()),
+                "Home" => Some(0),
+                "End" => Some(order.len() - 1),
+                _ => None,
+            };
+            if let Some(i) = to
+                && !(e.ctrl_key() || e.meta_key() || e.alt_key())
+            {
+                e.prevent_default();
+                self.set_view_named(order[i])?;
+                if let Some(next) = self.q(&format!("[data-crumb-view=\"{}\"]", order[i])) {
+                    next.dyn_into::<web_sys::HtmlElement>()
+                        .map_err(JsValue::from)?
+                        .focus()?;
+                }
+                return Ok(());
+            }
+        }
         let tag = target_tag(e).to_lowercase();
         if e.key() == "/"
             && !(tag.contains("input") || tag.contains("select") || tag.contains("textarea"))

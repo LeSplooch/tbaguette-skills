@@ -69,8 +69,9 @@ pub fn bar_html(count: u32, search_icon: &str, route_icon: &str) -> String {
     ));
     for v in ["constellation", "wheel", "matrix", "list"] {
         h.push_str(&format!(
-            "<button type=\"button\" role=\"tab\" class=\"crumb__view\" data-crumb-view=\"{v}\" aria-selected=\"{}\">{}</button>",
+            "<button type=\"button\" role=\"tab\" class=\"crumb__view\" data-crumb-view=\"{v}\" aria-selected=\"{}\" tabindex=\"{}\">{}</button>",
             v == "constellation",
+            if v == "constellation" { "0" } else { "-1" },
             escape_html(view_name(v))
         ));
     }
@@ -929,6 +930,15 @@ pub fn matrix_html(model: &Model, families: Option<&[String]>) -> (String, Optio
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_view_tabs_put_one_tab_in_the_tab_order() {
+        let h = bar_html(1, "", "");
+        assert_eq!(h.matches("role=\"tab\"").count(), 4);
+        assert_eq!(h.matches("tabindex=\"0\"").count(), 1);
+        assert_eq!(h.matches("tabindex=\"-1\"").count(), 3);
+        assert!(h.contains("data-crumb-view=\"constellation\" aria-selected=\"true\" tabindex=\"0\""));
+    }
 
     #[test]
     fn icon_href_follows_the_page_s_fingerprints() {

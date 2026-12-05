@@ -87,6 +87,7 @@ impl App {
             if let Some(b) = tabs.item(i).and_then(|n| n.dyn_into::<Element>().ok()) {
                 let on = b.get_attribute("data-crumb-view").as_deref() == Some(view);
                 b.set_attribute("aria-selected", if on { "true" } else { "false" })?;
+                b.set_attribute("tabindex", if on { "0" } else { "-1" })?;
             }
         }
         if let Some(list) = self.q("[data-crumb-list]") {
