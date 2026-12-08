@@ -1,6 +1,6 @@
 ---
 name: designing-apis
-description: Use when defining an interface other code will call — a public function or library entry point, an HTTP or RPC endpoint, an IPC or wire message, a plugin contract, an exported module boundary, or a tool, command, or server an agent will call. Also use when a design keeps per-client state on the serving instance, when session affinity is what makes it scale, or when a call to someone else's interface has to turn a setting off. Covers naming and granularity, required versus optional parameters, statelessness and per-request identity, defaults, pagination and ordering, growing an enum, opaque tokens, separating write paths by data provenance, deprecation and sunset, versioning, and judging whether a proposed change is breaking.
+description: Use when defining an interface other code will call — a public function or library entry point, an HTTP or RPC endpoint, an IPC or wire message, a plugin contract, an exported module boundary, or a tool, command, or server an agent will call. Also use when a design keeps per-client state on the serving instance, when session affinity is what makes it scale, or when a call to someone else's interface has to turn a setting off. Covers naming and granularity, required versus optional parameters, statelessness and per-request identity, defaults, pagination and ordering, per-item caps that must fit the transport limit, growing an enum, opaque tokens, separating write paths by data provenance, deprecation and sunset, versioning, and judging whether a proposed change is breaking.
 ---
 
 # Designing APIs
@@ -54,6 +54,7 @@ Absence bites from the calling side too, where the contract is someone else's. O
 - Ordering must be total — tiebreak on a unique key. Ordering by a non-unique column under pagination silently duplicates and skips rows; this is the most common pagination bug and it never appears in small test data.
 - Enumerate the failures at design time; they are part of the type whether or not the language says so. Minimum: a stable machine-readable code, a retryable indicator, and an identifier the caller can quote back. See modeling-errors.
 - For every mutating operation, answer "the caller timed out and does not know the outcome" before shipping. If the answer is "they cannot tell", you designed a double-charge. See designing-for-idempotency.
+- Multiply the caps out. A per-field length cap, a per-batch item count and the transport's body limit are three independent numbers, and a batch can be legal under the first two and unsendable under the third. Check at design time that the largest legal batch, serialized, fits the body limit, or specify that clients chunk by serialized bytes rather than by count. A body-too-large refusal (HTTP 413 or its equivalent) means *split and resend*, never *drop*: the batches that hit it are the largest, which are usually the ones carrying the most to lose.
 
 ## Stateless core, identity per request
 
