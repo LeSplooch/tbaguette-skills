@@ -31,6 +31,20 @@ past the newest thirty into its month's archive, word for word. The ceiling is
 there because this file ships in the plugin, and Anthropic's plugin directory
 holds any text file over 256 KiB for a reviewer.
 
+## 2026-12-08 — Four skills each catch a number that looks fine and is not
+- `designing-apis` now has you multiply a batch API's caps out: per-field
+  limits times the per-batch count must fit the request body limit, and a
+  body-too-large refusal (`413`) means split and resend, never drop.
+- `instrumenting-for-observability` asks you to count a dimension's distinct
+  values before grouping by it, because a version field wired to a placeholder
+  returns one confident row and a release comparison that compares nothing.
+- `rate-limiting-and-backpressure` says to name the direction each gate
+  protects: a check built to keep bad work out must not also block the
+  rollback, cancel or drain that lets the system leave a bad state.
+- `tracking-data-provenance` warns that a source which still answers can be
+  frozen: read freshness from the value's own timestamp and status, not from
+  the call succeeding.
+
 ## 2026-11-18 — OpenCode 2.0 will not run the Atelier's adapter yet
 
 - If you use TBaguette in OpenCode, stay on 1.x: OpenCode 2.0 does not run the plugin format our adapter uses, so after upgrading the session-start bootstrap would stop loading without any error. The OpenCode guide now says so. A 2.0 version of the adapter is not available yet.
