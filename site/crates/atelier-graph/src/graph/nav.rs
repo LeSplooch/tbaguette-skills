@@ -107,6 +107,7 @@ impl App {
             write_view_hash(view);
             return Ok(());
         }
+        let keep = skill_to_keep(self.view, self.focus);
         if self.focus.is_some() {
             self.leave_anatomy();
         }
@@ -121,6 +122,13 @@ impl App {
         self.user_cam = false;
         self.fit_camera(false, None);
         self.render_panel()?;
+        // Coming back out of a skill, the whole library returns with that
+        // skill still chosen: its label forced, its ring on the focused
+        // stage, so a visitor sees where it sits among the rest.
+        if let Some(n) = keep {
+            self.kb_node = Some(n);
+            self.stage.focus()?;
+        }
         self.kick();
         Ok(())
     }
@@ -971,5 +979,27 @@ impl App {
         if let Some(tip) = self.q("[data-crumb-tip]") {
             tip.set_hidden(true);
         }
+    }
+}
+
+/// The skill a return to an overview keeps selected: the one the anatomy
+/// view was showing, and nothing when the view being left was not a skill.
+pub(crate) fn skill_to_keep(leaving: &str, focus: Option<usize>) -> Option<usize> {
+    if leaving == "anatomy" {
+        focus
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod keep_tests {
+    use super::skill_to_keep;
+
+    #[test]
+    fn leaving_a_skill_keeps_it_selected_and_nothing_else_does() {
+        assert_eq!(skill_to_keep("anatomy", Some(7)), Some(7));
+        assert_eq!(skill_to_keep("constellation", Some(7)), None);
+        assert_eq!(skill_to_keep("list", None), None);
     }
 }
