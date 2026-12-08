@@ -44,6 +44,10 @@ The cost of a metric is its number of distinct label combinations, and that numb
 - Budget roughly 1,000 series per metric per instance as the point where a design needs justification. Route the high-cardinality dimensions to logs and traces, where per-event storage is the model and cardinality costs nothing extra.
 - A metric that cannot be aggregated across instances (unbounded labels, or a gauge only meaningful on one host) is a log line wearing a metric's costume.
 
+## Count a dimension's values before grouping by it
+
+Every group-by assumes its dimension varies. A version, region or tier field wired to a placeholder (a constant baked in at build time, a default nobody overrode) carries one value on every event, and a report grouped by it does not fail: it returns one confident row, and a comparison across releases quietly compares nothing. Before an alert, a dashboard or an analysis leans on a dimension, count its distinct values over the window and compare that with how many it should have. One value where many releases shipped is a bug report about the emitter, not a finding about the system. `diagnosing-before-fixing` makes the debugging half of this point: a factor that never varied has not been ruled out.
+
 ## Correlate across every boundary
 
 Generate an id at the outermost entry point, propagate it everywhere, and log it on every event. Boundaries that must carry it: inbound and outbound requests, message headers or payload metadata, scheduled and background job arguments, retry attempts, and — where supported — a comment or tag on the database statement so a slow query maps back to a request.
