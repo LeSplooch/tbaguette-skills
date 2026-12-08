@@ -120,6 +120,8 @@ retry has to answer: **what differed between those two runs?** If the honest
 answer is "nothing, it was red both times", nothing was learned and the check
 itself is now the thing to go and read.
 
+A mutant is a deliberately broken state, so where it lives matters. In a checkout that another session, a colleague or a hook commits or builds from, a mutant left there for the length of a build can be swept into their commit or published by their deploy. Run mutations in a throwaway worktree there (`isolating-work-with-worktrees`). `atomic-commits`' "Staging a tree you do not solely own" gives the same rule for the intermediate states of a split commit.
+
 That check is the actual definition of done, not "coverage went up." Ship the tests the behavior needs, in the order the loop produced them, and stop. A test added afterward to satisfy a process rather than a red step is maintenance cost with no proof behind it.
 
 ## When you get stuck
