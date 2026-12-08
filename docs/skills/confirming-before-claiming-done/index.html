@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.6</span>
+      <span class="wordmark-version" dir="ltr">v3.0.7</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-08T23:11:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-08T23:11:29Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-08T23:13:21+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-08T23:13:21Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">confirming-before-claiming-done</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-09T00:13:20+01:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Finishing and proving</span>
@@ -99,6 +99,7 @@
 <p>Evidence expires along a second axis, and this one fails far more quietly than time does, because nothing about the run looks weakened. The command was named, run in full, and read; the output says everything passed. It simply ran somewhere that is not the place the claim is about — an emulator rather than the device, a container rather than the host, a staging tenant rather than production, your operating system rather than the one it ships on.</p>
 <p>A stand-in is not a smaller version of the real thing. It is the real thing minus a particular set of services, it does not publish the list, and everything that does not need what is absent behaves perfectly — which is why the result comes back green rather than flaky. <a class="skill-link" href="/tbaguette-skills/skills/routing-around-capability-gaps/"><code>routing-around-capability-gaps</code></a> makes that argument for whoever <em>chose</em> the stand-in in order to get unblocked. It holds unchanged for whoever merely inherited one as the ordinary place work runs, and that reader is the likelier of the two to be caught by it, because they never made a decision they could think back to.</p>
 <p>So the environment travels with the claim, or the claim is wrong: an unqualified &quot;it passes&quot; is read as a claim about the real place, whatever you privately meant by it. &quot;Passing&quot; and &quot;passing on the emulator&quot; are different sentences, and the second is not a hedge — it is the measurement, stated. Where the requirement names a place, the evidence has to come from that place: the real device, when what is claimed involves a driver, a sensor, a permission model, or a display; the real operating system, when it involves a path, a signal, a file lock, or line endings; the real deployment, when it involves scale, latency, or a neighbour's load.</p>
+<p>For anything a person reaches over a network, the place includes the route: the address they will type, from the machine they will type it on. A server checked with a request from its own host has proven nothing about either. The name <code>localhost</code> can resolve to the IPv6 loopback first while the server listens on IPv4 only, so the browser is refused while the developer's script, which happened to use the other family, connects. A server bound to loopback answers every check on its own machine and nothing from the phone on the same network. So bind to both address families or to the one the name resolves to, open the exact address from the person's kind of device, and say which one you opened.</p>
 <p>An acceptance line closed on a stand-in is therefore marked with where it was proven rather than with <code>done</code>, and downgrading one already written as verified is the ordinary move at that moment rather than an embarrassment — <a class="skill-link" href="/tbaguette-skills/skills/finishing-what-you-started/"><code>finishing-what-you-started</code></a> covers surrendering a criterion visibly instead of quietly deleting it.</p>
 <h2 id="a-report-is-not-a-check">A report is not a check</h2>
 <p>A subagent reporting success, a CI badge sitting green, a teammate saying it should be fine — none of these are verification, they're claims, and repeating one as your own confirmed status launders someone else's unchecked belief into something that sounds checked. Read the diff the subagent actually produced instead of its summary of the diff. Open the CI log instead of trusting the badge. Run the command yourself instead of describing having run it. The report may well be accurate — that's a separate fact from whether it's been checked.</p>
