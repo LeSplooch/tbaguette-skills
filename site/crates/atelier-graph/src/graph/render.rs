@@ -570,10 +570,7 @@ impl App {
                 ctx.stroke();
                 ctx.restore();
             }
-            let fresh = n.change_status.as_deref().is_some_and(|s| !s.is_empty())
-                && n.change_at.as_deref().is_some_and(|s| !s.is_empty())
-                && !n.change_ms.is_nan()
-                && now_ms - n.change_ms <= 48.0 * 3600.0 * 1000.0;
+            let fresh = n.is_fresh(now_ms);
             if fresh && r > 1.5 {
                 let ph = if self.reduced {
                     0.4

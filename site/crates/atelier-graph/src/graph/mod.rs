@@ -818,6 +818,9 @@ impl App {
                 n.change_ms = js_sys::Date::parse(at);
             }
         }
+        if let Some(note) = model::fresh_note(&model, js_sys::Date::now()) {
+            model.notes.insert(0, note);
+        }
         self.model = Some(model);
         self.ready()
     }
@@ -1717,13 +1720,10 @@ impl App {
 
     pub(crate) fn fresh_status(&self, n: usize) -> Option<&str> {
         let node = &self.model.as_ref()?.nodes[n];
-        let status = node.change_status.as_deref().filter(|s| !s.is_empty())?;
-        node.change_at.as_deref().filter(|s| !s.is_empty())?;
-        if node.change_ms.is_nan() || js_sys::Date::now() - node.change_ms > 48.0 * 3600.0 * 1000.0
-        {
+        if !node.is_fresh(js_sys::Date::now()) {
             return None;
         }
-        Some(status)
+        node.change_status.as_deref()
     }
 }
 

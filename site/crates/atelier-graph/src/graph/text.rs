@@ -36,6 +36,11 @@ pub const FAMILIES_TITLE: &str = "Families";
 pub const ALWAYS_ON: &str = "Runs in every conversation";
 pub const FRESH_NEW: &str = "New in the last two days";
 pub const FRESH_UPDATED: &str = "Updated in the last two days";
+/// The note naming what changed in the last two days; only shown when something did.
+pub const STR_NOTES_FRESH: &str = "<b>{n} skills</b> changed in the last two days: {list}.";
+pub const STR_NOTES_FRESH_ONE: &str = "<b>1 skill</b> changed in the last two days: {list}.";
+pub const STR_NOTES_FRESH_NEW_NAME: &str = "{name} (new)";
+pub const STR_NOTES_FRESH_MORE: &str = "and {m} more";
 pub const CITED_BY: &str = "Cited by";
 pub const CITES: &str = "Cites";
 pub const SECTIONS: &str = "Sections";

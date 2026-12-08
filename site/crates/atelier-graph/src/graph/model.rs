@@ -15,7 +15,10 @@ use atelier_core::graph::{
 };
 use serde_json::Value;
 
-use super::text::{STR_NOTES, STR_NOTES_HANDOFFS, STR_NOTES_THIN_FAMILY, escape_html, fmt, js_round, num};
+use super::text::{
+    STR_NOTES, STR_NOTES_FRESH, STR_NOTES_FRESH_MORE, STR_NOTES_FRESH_NEW_NAME, STR_NOTES_FRESH_ONE,
+    STR_NOTES_HANDOFFS, STR_NOTES_THIN_FAMILY, escape_html, fmt, js_round, num,
+};
 
 /// graph.json's packed schema.
 const PACKED_SCHEMA: u64 = 2;
@@ -419,6 +422,67 @@ impl Spot {
             to: None,
         }
     }
+}
+
+/// How long a skill counts as just changed. The pulse on its dot, the flag in
+/// its panel and the note naming it all read this one window.
+pub const FRESH_WINDOW_MS: f64 = 48.0 * 3600.0 * 1000.0;
+
+/// At most this many fresh skills are named in the note; the rest are counted.
+const FRESH_NAMED: usize = 6;
+
+impl Node {
+    /// Whether this skill was added or changed within the fresh window before `now_ms`.
+    pub fn is_fresh(&self, now_ms: f64) -> bool {
+        self.change_status.as_deref().is_some_and(|s| !s.is_empty())
+            && self.change_at.as_deref().is_some_and(|s| !s.is_empty())
+            && !self.change_ms.is_nan()
+            && now_ms - self.change_ms <= FRESH_WINDOW_MS
+    }
+}
+
+/// The note that names, in words, the skills changed in the last two days and
+/// lights them; `None` when nothing is that fresh, so the list never carries an
+/// empty claim. It depends on the clock, so it is added once the page has
+/// parsed the change times rather than in `compute_notes`.
+pub fn fresh_note(model: &Model, now_ms: f64) -> Option<Note> {
+    let fresh: Vec<&Node> = model.nodes.iter().filter(|n| n.is_fresh(now_ms)).collect();
+    if fresh.is_empty() {
+        return None;
+    }
+    let mut names: Vec<String> = fresh
+        .iter()
+        .take(FRESH_NAMED)
+        .map(|n| {
+            let name = chip(model, n.index);
+            if n.change_status.as_deref() == Some("new") {
+                fmt(STR_NOTES_FRESH_NEW_NAME, &[("name", name)])
+            } else {
+                name
+            }
+        })
+        .collect();
+    if fresh.len() > FRESH_NAMED {
+        names.push(fmt(
+            STR_NOTES_FRESH_MORE,
+            &[("m", (fresh.len() - FRESH_NAMED).to_string())],
+        ));
+    }
+    let template = if fresh.len() == 1 {
+        STR_NOTES_FRESH_ONE
+    } else {
+        STR_NOTES_FRESH
+    };
+    Some(Note {
+        html: fmt(
+            template,
+            &[("n", fresh.len().to_string()), ("list", names.join(", "))],
+        ),
+        action: Action::Spot(Spot::nodes(
+            fresh.iter().map(|n| n.slug.clone()).collect(),
+            "pair",
+        )),
+    })
 }
 
 #[derive(Debug, Clone)]
@@ -1338,6 +1402,59 @@ mod tests {
         let text = graph_json();
         let data = unpack(&text).expect("unpacks");
         assert_eq!(atelier_core::graph::to_json(&data), text);
+    }
+
+    fn built_model() -> Model {
+        let data = unpack(&graph_json()).unwrap();
+        let mut seed = 0.0;
+        Model::build(&data, &mut || {
+            seed += 0.001;
+            seed
+        })
+    }
+
+    #[test]
+    fn the_fresh_note_names_what_changed_in_the_window_and_nothing_else() {
+        let mut model = built_model();
+        let hour = 3600.0 * 1000.0;
+        let now = 1_000_000.0 * hour;
+        for n in &mut model.nodes {
+            n.change_status = None;
+            n.change_at = None;
+            n.change_ms = f64::NAN;
+        }
+        assert!(fresh_note(&model, now).is_none(), "no note when nothing changed");
+
+        let mut mark = |i: usize, status: &str, ago_hours: f64| {
+            let n = &mut model.nodes[i];
+            n.change_status = Some(status.to_string());
+            n.change_at = Some("2026-12-08T00:00:00Z".to_string());
+            n.change_ms = now - ago_hours * hour;
+        };
+        mark(0, "updated", 1.0);
+        mark(1, "new", 47.0);
+        mark(2, "updated", 49.0); // outside the window
+        let note = fresh_note(&model, now).expect("two skills are fresh");
+        assert!(note.html.starts_with("<b>2 skills</b> changed in the last two days: "), "{}", note.html);
+        assert!(note.html.contains(&escape_html(&model.nodes[0].name)), "{}", note.html);
+        assert!(note.html.contains(&format!("{} (new)", chip(&model, 1))), "{}", note.html);
+        assert!(note.html.contains(&chip(&model, 0)), "names are chips, as in the other notes: {}", note.html);
+        assert!(!note.html.contains(&escape_html(&model.nodes[2].name)), "the stale one is left out: {}", note.html);
+        let Action::Spot(spot) = &note.action else { panic!("a fresh note spots its skills") };
+        assert_eq!(spot.nodes, vec![model.nodes[0].slug.clone(), model.nodes[1].slug.clone()]);
+        assert!(model.nodes[0].is_fresh(now) && !model.nodes[2].is_fresh(now));
+
+        model.nodes[1].change_status = None;
+        let one = fresh_note(&model, now).unwrap();
+        assert!(one.html.starts_with("<b>1 skill</b> changed"), "{}", one.html);
+
+        for i in 0..9 {
+            model.nodes[i].change_status = Some("updated".to_string());
+            model.nodes[i].change_at = Some("x".to_string());
+            model.nodes[i].change_ms = now;
+        }
+        let many = fresh_note(&model, now).unwrap();
+        assert!(many.html.contains("and 3 more"), "names six and counts the rest: {}", many.html);
     }
 
     #[test]
