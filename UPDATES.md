@@ -31,7 +31,7 @@ past the newest thirty into its month's archive, word for word. The ceiling is
 there because this file ships in the plugin, and Anthropic's plugin directory
 holds any text file over 256 KiB for a reviewer.
 
-## 2026-12-09 — Two testing skills close a hole a green check can hide in
+## 2026-12-09 — Three checks that come back green and prove less than they say
 - `choosing-test-scope`: a test that scans source text (counting call sites,
   banning an API, requiring a marker) can find its own search text in the test
   file and pass with every real call deleted. Keep the needle out of the test
@@ -40,6 +40,10 @@ holds any text file over 256 KiB for a reviewer.
 - `writing-the-failing-test-first`: when someone else commits or builds from
   your checkout, run mutation checks in a throwaway worktree, because a
   mutant left in a shared tree can be swept into their commit.
+- `confirming-before-claiming-done`: "it works" for something people reach
+  over a network now means the address they will type, from their kind of
+  device. `localhost` can resolve to IPv6 while the server listens on IPv4,
+  and a server bound to loopback never answers the phone on the same network.
 
 ## 2026-12-08 — Four skills each catch a number that looks fine and is not
 - `designing-apis` now has you multiply a batch API's caps out: per-field
