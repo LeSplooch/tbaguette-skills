@@ -1101,6 +1101,14 @@ fn py_slice(chars: &[char], lo: isize, hi: isize) -> &[char] {
     }
 }
 
+/// True when `s` opens a parenthesis it never closes, or holds an odd number
+/// of straight double quotes.
+fn has_open_bracket(s: &[char]) -> bool {
+    let opens = s.iter().filter(|&&c| c == '(').count();
+    let closes = s.iter().filter(|&&c| c == ')').count();
+    opens > closes || s.iter().filter(|&&c| c == '"').count() % 2 == 1
+}
+
 /// `_quote_around`: the sentence of `text` containing the span at `offset`,
 /// trimmed to [`QUOTE_MAX_LENGTH`] around that span with an ellipsis on
 /// whichever side lost words. Sentence ends are ". ", "? ", "! " and "; ";
@@ -1125,6 +1133,18 @@ fn quote_around(text: &[char], offset: usize, length: usize) -> String {
                 && (i + 1 == text.len() || is_py_space(text[i + 1]))
         })
         .map_or(text.len(), |i| i + 1);
+    // A cut at a semicolon inside an open parenthesis or quotation leaves the
+    // quote hanging; carry on to the real end of the sentence instead.
+    let end = if has_open_bracket(&text[start..end]) {
+        (end..text.len())
+            .find(|&i| {
+                matches!(text[i], '.' | '?' | '!')
+                    && (i + 1 == text.len() || is_py_space(text[i + 1]))
+            })
+            .map_or(end, |i| i + 1)
+    } else {
+        end
+    };
     let raw = &text[start..end];
     let leading = raw.iter().take_while(|&&c| is_py_space(c)).count();
     let mention_at = offset as isize - start as isize - leading as isize;
@@ -1325,5 +1345,29 @@ mod citation_tests {
                 cited_by: vec!["a".to_string(), "c".to_string()]
             }
         );
+    }
+}
+
+#[cfg(test)]
+mod quote_tests {
+    use super::quote_around;
+
+    fn quote(text: &str, needle: &str) -> String {
+        let chars: Vec<char> = text.chars().collect();
+        let offset = text.find(needle).map(|b| text[..b].chars().count()).unwrap();
+        quote_around(&chars, offset, needle.chars().count())
+    }
+
+    #[test]
+    fn a_semicolon_inside_an_open_parenthesis_does_not_end_the_quote() {
+        let text = "A capture is output too (see naming-things, \"Input is addressed\"; owns the input side). Next one.";
+        let q = quote(text, "naming-things");
+        assert!(q.ends_with("input side)."), "{q}");
+    }
+
+    #[test]
+    fn a_balanced_semicolon_clause_still_ends_at_the_semicolon() {
+        let text = "Use naming-things first; then the rest. Next one.";
+        assert_eq!(quote(text, "naming-things"), "Use naming-things first");
     }
 }
