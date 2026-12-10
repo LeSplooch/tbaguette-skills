@@ -1,4 +1,4 @@
-sources 43f024cfadc50add451466ee6f56c5ea4f81cf6d6bdca4ea683792b4ac63b352
+sources 8663540437c0a7d7be64d1af0857356f2402ebdc2c026340f5ebb3dfeb92089b
 rustc 1.99.1
 wasm-bindgen 0.2.128
 wasm-opt none
