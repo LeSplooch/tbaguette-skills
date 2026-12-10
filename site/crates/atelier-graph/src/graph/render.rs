@@ -75,6 +75,9 @@ fn width(ctx: &Ctx, s: &str) -> Result<f64, JsValue> {
 
 const FAMILY_RINGS: [f64; 5] = [0.0, 0.55, 1.0, 1.5, 2.1];
 const FAMILY_TURNS: usize = 12;
+/// Below this canvas width (a phone) a family name may sit over a few dots
+/// rather than be left off.
+const PHONE_LABEL_WIDTH: f64 = 640.0;
 
 struct FamLayout {
     lines: Vec<String>,
@@ -1030,6 +1033,11 @@ impl App {
                 None => {
                     let (mut best, mut best_score, mut spare, mut spare_score) =
                         (None, f64::INFINITY, None, f64::INFINITY);
+                    // On a phone a name drawn over a few dots still tells the
+                    // visitor which colour is which family; a name left off
+                    // tells them nothing. So a clear spot that only covers
+                    // more dots than usual is a second choice, not a refusal.
+                    let (mut loose, mut loose_score) = (None, f64::INFINITY);
                     for spot in &spots {
                         let (hits, hard, covered) = cost(spot.x, spot.y, &spot.bx);
                         let score = hits + spot.bias - if Some(spot.k) == prev { 1.5 } else { 0.0 };
@@ -1042,8 +1050,13 @@ impl App {
                             spare_score = score;
                             spare = Some(spot.k);
                         }
+                        if !hard && w < PHONE_LABEL_WIDTH && score < loose_score {
+                            loose_score = score;
+                            loose = Some(spot.k);
+                        }
                     }
-                    (best.or(spare).unwrap_or(0), best.is_some())
+                    let first = best.or(loose);
+                    (first.or(spare).unwrap_or(0), first.is_some())
                 }
             };
             let spot = &spots[chosen];
