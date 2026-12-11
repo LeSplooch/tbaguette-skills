@@ -32,7 +32,7 @@ there because this file ships in the plugin, and Anthropic's plugin directory
 holds any text file over 256 KiB for a reviewer.
 
 ## 2026-12-11 — Codex reads only the first 32 KiB of AGENTS.md
-- `writing-agent-instructions`: Codex loads `AGENTS.md` only up to a default
+- `writing-agent-instructions`: Codex loads AGENTS.md only up to a default
   32 KiB and drops the rest with a warning, so a rule that must hold now goes
   in the first screens of the file rather than at the end of a long one.
 

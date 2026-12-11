@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-10T23:18:32+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-10T23:18:32Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-11T23:30:22+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-11T23:30:22Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">writing-agent-instructions</h1>
-    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-11T00:13:53+01:00">Updated</span>
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-11T23:30:22.473908+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Communicating</span>
@@ -97,7 +97,7 @@
 <p>Prose is probabilistic. It is followed most of the time, and less often late in a long session than early. So every rule that <em>must</em> hold gets moved out of the file and into something that runs: a formatter, a linter rule, a test, a pre-commit hook, a permission the agent does not have. The file keeps at most the reason, in one line, so the agent understands the refusal when it meets it.</p>
 <p>The tool then becomes the best-timed instruction there is. A linter message that says how to fix what it flagged is read at the exact moment it applies, by a reader who is looking at the offending line — no standing file can do that. Write enforcement messages as instructions: what is wrong, what to do instead, where the rule's reason lives.</p>
 <h2 id="a-map-not-an-encyclopedia">A map, not an encyclopedia</h2>
-<p>What loads on every turn should mostly be pointers. Keep the always-loaded file short — the commands, the prohibitions, the non-obvious reasons — and let it name where detail lives: a docs directory, a skill for a procedure, a nested instruction file in the subdirectory it governs. Detail then enters the context when a task needs it and at no other time. A file that grows past what its owner rereads before editing has stopped being maintained and started being appended to, and the contradictions arrive next. Some harnesses also cap what they read: Codex loads <code>AGENTS.md</code> only up to a default 32 KiB and drops the rest with a warning, so a rule that must hold belongs in the first screens, not at the end of a long file.</p>
+<p>What loads on every turn should mostly be pointers. Keep the always-loaded file short — the commands, the prohibitions, the non-obvious reasons — and let it name where detail lives: a docs directory, a skill for a procedure, a nested instruction file in the subdirectory it governs. Detail then enters the context when a task needs it and at no other time. A file that grows past what its owner rereads before editing has stopped being maintained and started being appended to, and the contradictions arrive next. Some harnesses also cap what they read: Codex loads AGENTS.md only up to a default 32 KiB and drops the rest with a warning, so a rule that must hold belongs in the first screens, not at the end of a long file.</p>
 <p>One statement per rule. A rule repeated in the user-level file, the repository file, and a directory file — slightly differently each time — resolves however the reader happens to resolve it that turn. Where several harnesses need the same file under different names, make one the source and the others links or generated copies (<a class="skill-link" href="/tbaguette-skills/skills/keeping-copies-in-sync/"><code>keeping-copies-in-sync</code></a>), never three hand-edited siblings.</p>
 <h2 id="a-generated-file-is-a-draft-to-delete-from">A generated file is a draft to delete from</h2>
 <p>An init command that reads the repository and writes an instruction file produces, almost by construction, the failing column of the table above: a restatement of what the code already says, now paid for on every turn. Treat its output as a list of candidates. Keep the lines that pass the test, delete the rest, and expect to keep very few.</p>
