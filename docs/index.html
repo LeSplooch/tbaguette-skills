@@ -34,7 +34,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.8</span>
+      <span class="wordmark-version" dir="ltr">v3.0.9</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -45,7 +45,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T15:24:50+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T15:24:50Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-14T23:19:43+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:19:43Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -169,11 +169,11 @@ Flag one more thing, because it applies to this very conversation: this session 
   <ol class="notes__list">
 <li class="notes__entry">
   <h3 class="notes__entry-head">
-    <time class="notes__date" datetime="2026-12-11">11 Dec 2026</time>
-    <span class="notes__entry-title">Codex reads only the first 32 KiB of AGENTS.md</span>
+    <time class="notes__date" datetime="2026-12-15">15 Dec 2026</time>
+    <span class="notes__entry-title">Codex gets the start-of-session bootstrap back</span>
   </h3>
   <ul class="notes__bullets">
-    <li><a class="skill-link" href="/tbaguette-skills/skills/writing-agent-instructions/"><code>writing-agent-instructions</code></a>: Codex loads AGENTS.md only up to a default 32 KiB and drops the rest with a warning, so a rule that must hold now goes in the first screens of the file rather than at the end of a long one.</li>
+    <li>On Codex, the plugin installed its skills but none of its hooks, so nothing announced <a class="skill-link" href="/tbaguette-skills/skills/using-tbaguette/"><code>using-tbaguette</code></a> at the start of a session or nudged it per turn. Update the plugin, then approve its two hooks when Codex asks (or with <code>/hooks</code>).</li>
   </ul>
 </li>
   </ol>
@@ -186,6 +186,15 @@ Flag one more thing, because it applies to this very conversation: this session 
     </summary>
     <div class="notes__archive-panel" data-notes-archive-panel>
       <ol class="notes__list notes__list--earlier notes__list--archive">
+<li class="notes__entry">
+  <h3 class="notes__entry-head">
+    <time class="notes__date" datetime="2026-12-15">15 Dec 2026</time>
+    <span class="notes__entry-title">Codex gets the start-of-session bootstrap back</span>
+  </h3>
+  <ul class="notes__bullets">
+    <li>On Codex, the plugin installed its skills but none of its hooks, so nothing announced <a class="skill-link" href="/tbaguette-skills/skills/using-tbaguette/"><code>using-tbaguette</code></a> at the start of a session or nudged it per turn. Update the plugin, then approve its two hooks when Codex asks (or with <code>/hooks</code>).</li>
+  </ul>
+</li>
 <li class="notes__entry">
   <h3 class="notes__entry-head">
     <time class="notes__date" datetime="2026-12-11">11 Dec 2026</time>
@@ -400,16 +409,6 @@ Flag one more thing, because it applies to this very conversation: this session 
     <li><a class="skill-link" href="/tbaguette-skills/skills/keeping-copies-in-sync/"><code>keeping-copies-in-sync</code></a> now says that generated output stops being safe from drift the moment it is committed: a served site or checked-in client is a second copy again, and commits made with hooks off, merges and hooks that regenerate from unstaged edits all publish it stale. It asks for the check where the output becomes public, on the pushed revision built by its own generator, and not on the working tree. The <code>description:</code> now routes this case to the skill.</li>
     <li><a class="skill-link" href="/tbaguette-skills/skills/deciding-reversibility/"><code>deciding-reversibility</code></a> now treats a retention rule as a way a safety net gets cut: a &quot;keep the newest N&quot; or &quot;older than D&quot; job names a folder and a clock, so a deliberate archive sitting beside rolling copies is the oldest file there and is deleted first, silently. It asks you to match the rotating kind of file by pattern, keep what must survive where no rotation reaches, and name the oldest file a rule would take before arming it. The <code>description:</code> now routes this case to the skill.</li>
     <li><a class="skill-link" href="/tbaguette-skills/skills/reviewing-code-deeply/"><code>reviewing-code-deeply</code></a> now covers the path-shaped exemption: a rule that lightens review for &quot;docs only&quot; or &quot;generated&quot; changes by excluding a directory also exempts the hand-written scripts and styles that publishing layouts put in the same directory, so a change to executable code gets classed as prose. It asks you to exclude what the generator writes by its own list of outputs and to test the filter on a change touching both kinds. The <code>description:</code> now routes this case to the skill.</li>
-  </ul>
-</li>
-<li class="notes__entry">
-  <h3 class="notes__entry-head">
-    <time class="notes__date" datetime="2026-10-16">16 Oct 2026</time>
-    <span class="notes__entry-title">Changing a layer with no test runner now has a shape</span>
-  </h3>
-  <ul class="notes__bullets">
-    <li><a class="skill-link" href="/tbaguette-skills/skills/writing-the-failing-test-first/"><code>writing-the-failing-test-first</code></a> now covers code that sits where no test can run: a UI layer with no component runner, a deploy script, a rendering path only a browser exercises. It asks you to pull each rule out into something a plain test can reach and drive that red-first, to check the remaining wiring some way you can watch, and to say in the report which part was checked by hand. The harness is offered as a choice with its cost rather than added or skipped silently. The <code>description:</code> now routes this case to the skill.</li>
-    <li><a class="skill-link" href="/tbaguette-skills/skills/checkpointing-long-runs/"><code>checkpointing-long-runs</code></a> now lists a deliberate pause as a checkpoint seam: before stopping, write down the resume point, where the unfinished work lives, and what is still running or waiting on a person, so a &quot;where are we?&quot; mid-run is answered from the record and not from the last notification.</li>
   </ul>
 </li>
       </ol>
