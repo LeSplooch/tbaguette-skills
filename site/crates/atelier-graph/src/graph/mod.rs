@@ -1486,9 +1486,9 @@ impl App {
         }
     }
 
-    /// The paced loop: full rate when stirred, a calm 30 ms (or twice the
+    /// The paced loop: full rate when stirred, a calm 66 ms (or twice the
     /// measured frame cost on a slow machine) when only the drift moves,
-    /// 100 ms after twenty idle seconds, stopped while the tab is hidden.
+    /// 150 ms after eight idle seconds, stopped while the tab is hidden.
     fn on_frame(&mut self, now: f64) -> Result<(), JsValue> {
         let hidden = document()?.hidden();
         if self.drew_last {
@@ -1498,10 +1498,10 @@ impl App {
         let mut calm = if self.frame_cost > 25.0 {
             2.0 * self.frame_cost
         } else {
-            30.0
+            66.0
         };
-        if now - self.stirred_at > 20000.0 {
-            calm = f64::max(calm, 100.0);
+        if now - self.stirred_at > 8000.0 {
+            calm = f64::max(calm, 150.0);
         }
         if !self.dirty && now - self.stirred_at > 1500.0 && now - self.drawn_at < calm {
             if hidden {
