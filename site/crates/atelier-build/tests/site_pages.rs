@@ -533,6 +533,15 @@ fn a_page_without_the_wasm_falls_back_on_what_a_page_without_script_shows() {
     assert!(landing.contains(".unfold:not([data-unfold-live]) .unfold__toggle { visibility: hidden; }"));
 }
 
+/// Forced colours turn the stage white but leave what the canvas paints, so the
+/// canvas has to keep its own ground or every name on it goes pale on white.
+#[test]
+fn the_crumb_canvas_keeps_its_ground_in_forced_colours() {
+    let css = fs::read_to_string(root().join("docs/assets/graph.css")).unwrap();
+    let block = css.split_once("@media (forced-colors: active) {").unwrap().1;
+    assert!(block.contains(".crumb__canvas { forced-color-adjust: none; background: var(--bg); }"));
+}
+
 /// A ModsSite read over a changed copy of the real mod.
 /// One change to a mod, for the failure cases.
 type Edit = Box<dyn Fn(&mut ModSource)>;

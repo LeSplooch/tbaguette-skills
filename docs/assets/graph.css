@@ -1348,4 +1348,13 @@ a.crumb-chip:hover,
   .crumb-family[aria-pressed='true'],
   .crumb-note[aria-pressed='true'] { outline: 2px solid Highlight; }
   .crumb-swatch { forced-color-adjust: none; }
+  /* The canvas paints its own pale names over its own halo, which forced
+     colours would leave on a white stage; keep it on the theme's ground. */
+  .crumb__canvas { forced-color-adjust: none; background: var(--bg); }
+  /* Its controls sit on that ground, so give them a solid plate of their own. */
+  .crumb-family,
+  .crumb__hint,
+  .crumb__tools,
+  .crumb__size { background: Canvas; }
+  .crumb__legend-title { background: Canvas; width: fit-content; }
 }
