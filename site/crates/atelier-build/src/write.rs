@@ -56,13 +56,14 @@ pub const VERSIONED_ASSETS: [&str; 11] = [
 
 /// The paths under docs/ the build owns and swaps in (generate.py's swap
 /// set). Everything else there (the rest of assets/, superpowers/) is left alone.
-pub const OUTPUTS: [&str; 8] = [
+pub const OUTPUTS: [&str; 9] = [
     "index.html",
     "skills",
     "verify-install",
     "getting-started",
     "graph",
     "mods",
+    "excuses",
     "version.txt",
     ROUTER_OUTPUT,
 ];
@@ -251,6 +252,10 @@ fn render_into(staging: &Path, site: &Site) -> Result<()> {
     write_page(
         &staging.join(pages::GETTING_STARTED_PATH).join("index.html"),
         &pages::other::getting_started(ctx),
+    )?;
+    write_page(
+        &staging.join(pages::EXCUSES_PATH).join("index.html"),
+        &pages::excuses::excuses(ctx),
     )?;
     let mods_dir = staging.join(MODS_PATH);
     write_page(

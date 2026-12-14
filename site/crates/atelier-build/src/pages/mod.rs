@@ -12,6 +12,7 @@
 //! second locale to serve and is not ported.
 
 pub mod index;
+pub mod excuses;
 pub mod mods;
 pub mod other;
 pub mod shell;
@@ -98,6 +99,7 @@ pub const BRAND_ATELIER_TEXT: &str = "TBaguette’s Atelier";
 pub const GETTING_STARTED_PATH: &str = "getting-started/";
 pub const GRAPH_PATH: &str = "graph/";
 pub const MODS_PATH: &str = "mods/";
+pub const EXCUSES_PATH: &str = "excuses/";
 /// The landing page's skills section, which the header's Skills link opens.
 pub const SKILLS_ANCHOR: &str = "#skills";
 
