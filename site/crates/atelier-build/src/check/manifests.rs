@@ -353,6 +353,18 @@ pub fn codex_hooks(repo: &Repo) -> Result<Vec<String>> {
     if !repo.is_file("hooks/hooks-codex.json") {
         problems.push("hooks/hooks-codex.json is missing".to_string());
     }
+    // Codex reads the root Agent Plugins manifest first, drops every hook from
+    // the `.codex-plugin` overlay, and then takes hooks and interface only from
+    // this extension.
+    let root = repo.json("plugin.json")?;
+    let extension = &root["extensions"]["com.openai"];
+    for field in ["hooks", "interface"] {
+        if extension.get(field) != manifest.get(field) {
+            problems.push(format!(
+                "plugin.json: extensions.com.openai.{field} does not match .codex-plugin/plugin.json"
+            ));
+        }
+    }
     Ok(problems)
 }
 

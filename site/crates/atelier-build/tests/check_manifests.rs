@@ -223,6 +223,19 @@ fn manifest_codex_hooks_names_the_emptied_field() {
 }
 
 #[test]
+fn manifest_codex_hooks_names_a_root_manifest_without_the_opt_in() {
+    breaks(
+        "manifest-codex-hooks",
+        "plugin.json: extensions.com.openai.hooks does not match",
+        |c| {
+            c.edit_json("plugin.json", |v| {
+                v.as_object_mut().unwrap().remove("extensions");
+            });
+        },
+    );
+}
+
+#[test]
 fn manifest_hook_scripts_hold() {
     passes("manifest-hook-scripts");
 }

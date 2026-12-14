@@ -31,6 +31,12 @@ past the newest thirty into its month's archive, word for word. The ceiling is
 there because this file ships in the plugin, and Anthropic's plugin directory
 holds any text file over 256 KiB for a reviewer.
 
+## 2026-12-15 — Codex gets the start-of-session bootstrap back
+- On Codex, the plugin installed its skills but none of its hooks, so nothing
+  announced `using-tbaguette` at the start of a session or nudged it per turn.
+  Update the plugin, then approve its two hooks when Codex asks (or with
+  `/hooks`).
+
 ## 2026-12-11 — Codex reads only the first 32 KiB of AGENTS.md
 - `writing-agent-instructions`: Codex loads AGENTS.md only up to a default
   32 KiB and drops the rest with a warning, so a rule that must hold now goes
