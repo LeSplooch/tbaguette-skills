@@ -11,10 +11,10 @@
 <meta property="og:description" content="104 skills for your coding harness — the craft between the ticket and the commit, organized into 12 categories and cross-linked for the moment you need one.">
 <link rel="canonical" href="/tbaguette-skills/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
-<link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/tbaguette-skills/assets/fonts/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/tbaguette-skills/assets/styles.css?v=3b01676e21">
-<link rel="stylesheet" href="/tbaguette-skills/assets/landing.css?v=10460e0db7">
+<link rel="preload" href="/tbaguette-skills/assets/fonts/pixelify-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/tbaguette-skills/assets/fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tbaguette-skills/assets/styles.css?v=6f192ef16f">
+<link rel="stylesheet" href="/tbaguette-skills/assets/landing.css?v=ada027be81">
 <script>(function(){try{if(localStorage.getItem('tbaguette-theme')==='flour'){document.documentElement.setAttribute('data-theme','flour');}}catch(e){}})();</script>
 </head>
 <body class="page-index"
@@ -31,7 +31,7 @@
   <div class="container site-header__inner">
     <div class="site-header__brand">
       <a class="wordmark" href="/tbaguette-skills/">
-        <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
+        <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
       <span class="wordmark-version" dir="ltr">v3.1.0</span>
@@ -45,21 +45,30 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-22T06:07:39+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T06:07:39Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T06:10:39+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T06:10:39Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
               data-i18n-theme-light="Switch to light theme"
               data-i18n-theme-dark="Switch to dark theme">
-        <svg class="icon theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-sun"></use></svg>
-        <svg class="icon theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-moon"></use></svg>
+        <svg class="icon theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-sun"></use></svg>
+        <svg class="icon theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-moon"></use></svg>
       </button>
     </div>
   </div>
 </header>
 <main id="main">
 <section class="hero">
-  <div class="container">
+  <div class="courtyard" data-courtyard>
+    <canvas class="courtyard__canvas" aria-label="Interactive isometric autumn courtyard of TBaguette’s Atelier"></canvas>
+    <div class="courtyard__controls" role="toolbar" aria-label="Courtyard controls">
+      <span class="courtyard__hint" aria-hidden="true">WASD / Click</span>
+      <button class="courtyard__btn" type="button" data-courtyard-sfx aria-pressed="false">SFX: OFF</button>
+      <button class="courtyard__btn" type="button" data-courtyard-explore aria-pressed="false">Explore</button>
+    </div>
+    <p class="courtyard__toast" data-courtyard-toast aria-live="polite" hidden></p>
+  </div>
+  <div class="container hero__hud">
     
     <div class="hero__grid">
       <div class="hero__main">
@@ -67,7 +76,7 @@
         <p class="hero__lede">104 skills for your coding harness, for the craft between the ticket and the commit, and now mods, which change your harness itself.</p>
         <div class="install-frame">
   <p class="install-frame__label">
-    <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-crust"></use></svg>
+    <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-crust"></use></svg>
     Install TBaguette’s Atelier
   </p>
   <div class="install-frame__body">
@@ -108,33 +117,51 @@ Flag one more thing, because it applies to this very conversation: this session 
       <button class="install__copy" type="button" data-copy-target="install-prompt-command"
               aria-label="Copy install command">
         <span class="install__copy-icons">
-          <svg class="icon install__copy-icon install__copy-icon--copy" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-copy"></use></svg>
-          <svg class="icon install__copy-icon install__copy-icon--check" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
+          <svg class="icon install__copy-icon install__copy-icon--copy" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-copy"></use></svg>
+          <svg class="icon install__copy-icon install__copy-icon--check" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-check"></use></svg>
         </span>
         <span data-copy-label>Copy</span>
       </button>
     </div>
-    <p class="install__hint">Paste into whichever coding harness you use — it works out where it&#x27;s running and installs the right way for it. It needs a shell tool, which rules out chat-only surfaces.</p>
+    <details class="install-frame__details"><summary class="install-frame__summary">Prompt &amp; install notes</summary><div class="install-frame__details-body"><p class="install__hint">Paste into whichever coding harness you use — it works out where it&#x27;s running and installs the right way for it. It needs a shell tool, which rules out chat-only surfaces.</p>
     <p class="install-frame__note">
-      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
+      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-check"></use></svg>
       <span>Only ever touches this folder — verified against your other skills, not just claimed. <a href="/tbaguette-skills/verify-install/">See how</a>.</span>
     </p>
     <p class="install-frame__note">
-      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
+      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-check"></use></svg>
       <span>Restart or reload your harness, then invoke a skill as <code>tbaguette-atelier:skill-name</code> (or read its <code>SKILL.md</code> directly where there is no skill tool). Account-synced web or desktop chat apps load plugins from your account instead of a local folder, so cloning won’t make them appear there.</span>
     </p>
     <p class="install-frame__note">
-      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
+      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-check"></use></svg>
       <span>A conversation that was already open when you installed or updated — including the one you installed from — is still running on the skill list it started with. Open a new conversation to pick up the latest, or invoke <code>tbaguette-atelier:using-tbaguette</code> in the old one.</span>
     </p>
     <p class="install-frame__note install-frame__note--pointer">
-      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-grain"></use></svg>
+      <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-grain"></use></svg>
       <span>New to the Atelier? <a href="/tbaguette-skills/getting-started/">Getting started</a> walks through the reload, how skills fire without being asked, and what to do when nothing seems to happen.</span>
-    </p>
+    </p></div></details>
   </div>
 </div>
       </div>
-      <nav class="counter" aria-label="Explore the atelier" data-counter>
+      <div class="hero__side">
+        <div class="grimoire" aria-label="Grimoire">
+          <div class="grimoire__head">
+            <svg class="icon grimoire__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-crust"></use></svg>
+            <span class="grimoire__title">Grimoire</span>
+          </div>
+          <ul class="grimoire__list">
+          <li><a class="grimoire__link" href="/tbaguette-skills/skills/formidable/">formidable</a></li>
+          <li><a class="grimoire__link" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a></li>
+          <li><a class="grimoire__link" href="/tbaguette-skills/skills/atomic-commits/">atomic-commits</a></li>
+          <li><a class="grimoire__link" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a></li>
+          </ul>
+          <a class="grimoire__mods" href="/tbaguette-skills/mods/">
+            <span class="grimoire__mods-label">Mods</span>
+            <span class="grimoire__bars" aria-hidden="true"><span class="grimoire__bar" style="--step:1" aria-hidden="true"></span><span class="grimoire__bar" style="--step:2" aria-hidden="true"></span><span class="grimoire__bar" style="--step:3" aria-hidden="true"></span><span class="grimoire__bar" style="--step:4" aria-hidden="true"></span><span class="grimoire__bar" style="--step:5" aria-hidden="true"></span><span class="grimoire__bar" style="--step:6" aria-hidden="true"></span><span class="grimoire__bar" style="--step:7" aria-hidden="true"></span></span>
+            <span class="grimoire__mods-names">claim · climb · meter · moves · orders · rest · watch</span>
+          </a>
+        </div>
+        <nav class="counter" aria-label="Explore the atelier" data-counter>
       <a class="counter__item counter__item--skills" href="#skills">
         <span class="counter__figure" aria-hidden="true"><span class="mini-count"><span class="mini-count__numeral" data-counter-count="104">104</span><span class="mini-count__caption">skills</span><span class="mini-count__example"><span class="mini-count__eg">e.g.</span> <span class="mini-count__name" data-counter-names="formidable|using-tbaguette|structuring-an-implementation-plan|orienting-in-unfamiliar-code|atomic-commits|designing-test-data|reproducing-bugs|designing-apis|threat-modeling|finishing-what-you-started|writing-durable-docs|portable-shell-scripting|orchestrating-work-end-to-end|working-a-plan-task-by-task|tracing-data-flow|writing-commit-messages|auditing-new-input-categories|bisecting-failures|modeling-errors|handling-untrusted-input|confirming-before-claiming-done|writing-agent-instructions|reproducible-environments|clairvoyance|delegating-tasks-with-review-gates|code-archaeology|incremental-migration|property-based-testing|reading-stack-traces|designing-for-idempotency|validating-numeric-input|verifying-perceptual-output|writing-adrs|designing-ci-pipelines|calibrating-confidence|fanning-out-independent-work|recovering-agent-context|refactoring-safely|testing-the-untestable|debugging-concurrency|choosing-concurrency-model|secrets-hygiene|red-teaming-your-own-work|writing-release-notes|upgrading-dependencies|estimating-effort|routing-around-capability-gaps|mapping-dependencies|judging-duplication|flaky-test-triage|observing-production-safely|modeling-state-machines|redacting-sensitive-output|karen-and-the-manager|writing-postmortems|keeping-tbaguette-current|deciding-reversibility|bounding-autonomous-work|finding-the-seam|deleting-code|regression-test-from-bug|performance-profiling|drawing-boundaries|auditing-dependencies|knowing-when-to-stop|reviewing-code-deeply|tending-tbaguette|steelmanning-alternatives|designing-verifiable-goals|naming-things|feature-flagging|characterization-testing|finding-resource-leaks|caching-strategy|least-privilege-design|offering-the-next-move|explaining-technical-work|automating-repetition|managing-scope-drift|checkpointing-long-runs|resolving-merge-conflicts|choosing-test-scope|diagnosing-before-fixing|schema-evolution|handing-a-step-to-a-person|crouton|revalidating-decisions|isolating-work-with-worktrees|grounding-test-doubles|responding-to-incidents|data-migrations|handing-off-for-review|reading-specifications|landing-a-finished-branch|writing-the-failing-test-first|configuration-management|verifying-review-feedback|scoping-before-building|evaluating-llm-output|instrumenting-for-observability|rate-limiting-and-backpressure|tracking-data-provenance|keeping-copies-in-sync|building-llm-features">formidable</span></span></span></span>
         <span class="counter__text"><span class="counter__label">Skills</span><span class="counter__note">104 of them, in 12 families, all on this page</span></span>
@@ -156,6 +183,7 @@ Flag one more thing, because it applies to this very conversation: this session 
         <span class="counter__arrow" aria-hidden="true">→</span>
       </a>
     </nav>
+      </div>
     </div>
   </div>
 </section>
@@ -163,7 +191,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 <div class="container">
 <section class="fresh" aria-labelledby="fresh-title" data-fresh-section>
   <div class="fresh__head">
-    <svg class="icon fresh__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-grain"></use></svg>
+    <svg class="icon fresh__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-grain"></use></svg>
     <h2 class="fresh__title" id="fresh-title">Fresh from the oven</h2>
     <span class="tag fresh__tag">Last 48 hours</span>
     <div class="fresh__nav" data-fresh-nav hidden>
@@ -308,7 +336,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="notes" aria-labelledby="notes-title" data-update-notes>
   <div class="notes__head">
-    <svg class="icon notes__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
+    <svg class="icon notes__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-wheat"></use></svg>
     <h2 class="notes__title" id="notes-title">Update notes</h2>
   </div>
   <ol class="notes__list">
@@ -582,7 +610,7 @@ Flag one more thing, because it applies to this very conversation: this session 
       <p class="skills__intro">Findable by name, browsable by family, and written like something a colleague actually handed you. Grown out of my own projects over time, the collection is created and updated automatically — and often — by Gemini Neon, always its latest version, as I code.</p>
       <div class="search" data-search-root>
   <div class="search__field">
-    <svg class="icon search__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-search"></use></svg>
+    <svg class="icon search__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-search"></use></svg>
     <label class="visually-hidden" for="skill-search">Search skills</label>
     <input class="search__input" type="search" id="skill-search" data-search-input
            placeholder="Search by name, summary, or category…" autocomplete="off">
@@ -618,7 +646,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </p>
 <section class="category-section" id="ui-and-design" data-category-section style="--family: var(--graph-cat-1)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-wheat"></use></svg>
       <h3 class="category-section__title">UI and design</h3>
       <span class="tag category-section__count" data-category-count="1"
             data-i18n-singular="skill"
@@ -640,7 +668,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="judgment-and-meta" data-category-section style="--family: var(--graph-cat-2)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-crust"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-crust"></use></svg>
       <h3 class="category-section__title">Judgment and meta</h3>
       <span class="tag category-section__count" data-category-count="11"
             data-i18n-singular="skill"
@@ -772,7 +800,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="planning-and-delegation" data-category-section style="--family: var(--graph-cat-3)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-grain"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-grain"></use></svg>
       <h3 class="category-section__title">Planning and delegation</h3>
       <span class="tag category-section__count" data-category-count="8"
             data-i18n-singular="skill"
@@ -871,7 +899,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="reading-code" data-category-section style="--family: var(--graph-cat-4)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-wheat"></use></svg>
       <h3 class="category-section__title">Reading code</h3>
       <span class="tag category-section__count" data-category-count="7"
             data-i18n-singular="skill"
@@ -959,7 +987,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="landing-changes" data-category-section style="--family: var(--graph-cat-5)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-crust"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-crust"></use></svg>
       <h3 class="category-section__title">Landing changes</h3>
       <span class="tag category-section__count" data-category-count="10"
             data-i18n-singular="skill"
@@ -1080,7 +1108,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="testing" data-category-section style="--family: var(--graph-cat-6)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-grain"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-grain"></use></svg>
       <h3 class="category-section__title">Testing</h3>
       <span class="tag category-section__count" data-category-count="11"
             data-i18n-singular="skill"
@@ -1212,7 +1240,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="debugging-and-performance" data-category-section style="--family: var(--graph-cat-7)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-wheat"></use></svg>
       <h3 class="category-section__title">Debugging and performance</h3>
       <span class="tag category-section__count" data-category-count="9"
             data-i18n-singular="skill"
@@ -1322,7 +1350,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="designing-systems" data-category-section style="--family: var(--graph-cat-8)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-crust"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-crust"></use></svg>
       <h3 class="category-section__title">Designing systems</h3>
       <span class="tag category-section__count" data-category-count="15"
             data-i18n-singular="skill"
@@ -1498,7 +1526,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="security" data-category-section style="--family: var(--graph-cat-9)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-grain"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-grain"></use></svg>
       <h3 class="category-section__title">Security (defensive)</h3>
       <span class="tag category-section__count" data-category-count="7"
             data-i18n-singular="skill"
@@ -1586,7 +1614,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="finishing-and-proving" data-category-section style="--family: var(--graph-cat-10)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-wheat"></use></svg>
       <h3 class="category-section__title">Finishing and proving</h3>
       <span class="tag category-section__count" data-category-count="8"
             data-i18n-singular="skill"
@@ -1685,7 +1713,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="communicating" data-category-section style="--family: var(--graph-cat-11)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-crust"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-crust"></use></svg>
       <h3 class="category-section__title">Communicating</h3>
       <span class="tag category-section__count" data-category-count="10"
             data-i18n-singular="skill"
@@ -1806,7 +1834,7 @@ Flag one more thing, because it applies to this very conversation: this session 
 </section>
 <section class="category-section" id="environment-and-tooling" data-category-section style="--family: var(--graph-cat-12)">
     <div class="category-section__head">
-      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-grain"></use></svg>
+      <svg class="icon category-section__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=6d705b569a#icon-grain"></use></svg>
       <h3 class="category-section__title">Environment and tooling</h3>
       <span class="tag category-section__count" data-category-count="7"
             data-i18n-singular="skill"
@@ -1938,6 +1966,6 @@ Flag one more thing, because it applies to this very conversation: this session 
     </nav>
   </div>
 </footer>
-<script type="module">import('/tbaguette-skills/assets/atelier_web.js?v=e3dac1961e').then(function(m){return m.default({module_or_path:'/tbaguette-skills/assets/atelier_web_bg.wasm?v=c199c13a3d'});}).catch(function(){var r=document.documentElement;if(!r.hasAttribute('data-nowasm')){r.setAttribute('data-nowasm','');console.info('TBaguette: WebAssembly did not load here, so the page stays static.');}});</script>
+<script type="module">import('/tbaguette-skills/assets/atelier_web.js?v=9921040652').then(function(m){return m.default({module_or_path:'/tbaguette-skills/assets/atelier_web_bg.wasm?v=70af6d000f'});}).catch(function(){var r=document.documentElement;if(!r.hasAttribute('data-nowasm')){r.setAttribute('data-nowasm','');console.info('TBaguette: WebAssembly did not load here, so the page stays static.');}});</script>
 </body>
 </html>

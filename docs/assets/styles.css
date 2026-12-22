@@ -51,107 +51,63 @@
    ------------------------------------------------------------------------- */
 
 @font-face {
-  font-family: 'Fraunces';
+  font-family: 'Pixelify Sans';
   font-style: normal;
-  font-weight: 300 900;
+  font-weight: 400 700;
   font-display: swap;
-  src: url('fonts/fraunces-variable.woff2') format('woff2-variations'),
-       url('fonts/fraunces-variable.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  src: url('fonts/pixelify-sans-variable.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Fraunces';
-  font-style: italic;
-  font-weight: 300 900;
-  font-display: swap;
-  src: url('fonts/fraunces-italic-variable.woff2') format('woff2-variations'),
-       url('fonts/fraunces-italic-variable.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'Work Sans';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('fonts/work-sans-variable.woff2') format('woff2-variations'),
-       url('fonts/work-sans-variable.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Silkscreen';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('fonts/ibm-plex-mono-400.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  src: url('fonts/silkscreen-400.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
+  font-family: 'Silkscreen';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 700;
   font-display: swap;
-  src: url('fonts/ibm-plex-mono-500.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+  src: url('fonts/silkscreen-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/vt323-400.woff2') format('woff2');
 }
 
 /* ---------------------------------------------------------------------------
-   2. Tokens
+   2. Tokens — Cozy Autumn Lantern (HD-2D Isometric JRPG)
    ------------------------------------------------------------------------- */
 
 :root {
   color-scheme: dark;
 
-  /* --- primitives (tier 1: raw values, never referenced by components) --- */
-  --crust-950: #1a130f;
-  --crust-900: #22190f;
-  --crumb-850: #2b2015;
-  --crumb-800: #362819;
-  --gold-500: #dda25c;
-  --gold-400: #e8b876;
-  --gold-700: #a86f34;
-  /* --gold-800 is a deviation from the locked palette: measured, gold-700 on
-     flour-50/flour-100 is 3.2-3.6:1, which clears the 3:1 floor for large
-     text/icons/borders but fails the 4.5:1 floor for body-sized text. Rather
-     than reinterpret gold-700's value, we add one darker step so inline links
-     and other body-sized accent text in the flour theme have a contrast-safe
-     home; gold-700 stays reserved for non-text/large-text uses. See --text-accent
-     usage rule below. */
-  --gold-800: #83552a;
-  --cream-100: #f5ead9;
-  --cream-300: #cbb79c;
-  /* flour-50/flour-100: nudged one small step darker than the original
-     locked-palette values (#faf3e8 / #f2e6d2) — "a tiny bit less bright" in
-     the light theme, ~6% lower relative luminance, tuned in OKLCH so hue and
-     chroma hold exactly and only lightness moves. Every dependent contrast
-     pairing in the flour theme was re-measured against the new values, not
-     assumed safe by extrapolation — darkening a light background always
-     *reduces* its contrast against fixed-dark text (the gap closes, it
-     doesn't widen), which is the opposite of the first intuition and is
-     exactly what tightened --bg-deep and --surface-hover below enough to
-     need their own mix-ratio corrections. */
-  --flour-50: #f3ece1;
-  --flour-100: #ebdfcc;
-  --ink-900: #241a12;
-  /* --ink-700 fills a gap the locked palette left open: it names a primary
-     light-theme text color (--ink-900) but no secondary. cream-300 is
-     explicitly "warm-tinted, never neutral gray" for the dark theme; ink-700
-     is its light-theme counterpart, built the same way (warm brown, not gray),
-     measured at >=5.2:1 on both flour surfaces. */
-  --ink-700: #6b5642;
+  /* --- primitives (tier 1: mahogany, antique gold, twilight, autumn morning) --- */
+  --crust-950: #14101c;
+  --crust-900: #0e0b14;
+  --crumb-850: #251a14;
+  --crumb-800: #332319;
+  --gold-500: #f3b34c;
+  --gold-400: #ffd275;
+  --gold-700: #9e7848;
+  --gold-800: #8a3e11;
+  --cream-100: #f7ebd4;
+  --cream-300: #cbb595;
+  --flour-50: #efe3ce;
+  --flour-100: #f8f0df;
+  --ink-900: #21150e;
+  --ink-700: #5c4533;
+  --border-gold: #9e7848;
+  --border-gold-bright: #e0ad5e;
+  --border-ink: #0a0709;
+  --pixel-cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath fill='%230a0709' d='M1 1h2v1h1v1h1v1h2v2h1v3H3V8H2V6H1V1z'/%3E%3Cpath fill='%23f7ebd4' d='M2 2h1v3h1V3h1v2h1V4h1v4H3V7H2V2z'/%3E%3Cpath fill='%23f3b34c' d='M2 2h1v1H2z'/%3E%3C/svg%3E") 2 2, pointer;
   /* ember-500/700: the second hue this palette carries, and the only one.
      Added rather than borrowed because of what it is for -- the panel a skill
      wraps around its one non-negotiable rule -- and gold is this site's
@@ -219,8 +175,8 @@
   /* usage: label text on a --critical fill, nowhere else */
   --text-on-critical: var(--crust-950);
   /* usage: hairline dividers, card borders at rest */
-  --border-subtle: rgb(245 234 217 / 10%);
-  --border-strong: rgb(245 234 217 / 20%);
+  --border-subtle: rgb(158 120 72 / 36%);
+  --border-strong: #9e7848;
   /* usage: focus outline, always painted with an offset onto the surrounding
      bg so it never has to fight the focused element's own fill for contrast */
   --focus-ring: var(--gold-400);
@@ -258,25 +214,24 @@
   --space-8: 4rem;      /* 64px */
   --space-9: 6rem;      /* 96px */
 
-  /* --- radius: soft/organic, not sharp-corporate, not pill-everything --- */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-full: 999px;
+  /* --- radius: strictly 0px everywhere for authentic SNES/GBA pixel geometry --- */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-full: 0px;
 
-  /* --- type scale: ~1.25 through body sizes, opening up to ~1.4 at the
-     display end (type.md sanctions this for editorial/display work) --- */
-  --text-1: 0.8rem;      /* 12.8px — meta, mono tags, fine print   */
-  --text-2: 0.9rem;      /* 14.4px — secondary UI, breadcrumb      */
-  --text-3: 1rem;        /* 16px   — body                          */
-  --text-4: 1.25rem;     /* 20px   — lede, h3, card name            */
-  --text-5: 1.75rem;     /* 28px   — h2                             */
-  --text-6: 2.5rem;      /* 40px   — h1 / skill-name page title     */
-  --text-7: clamp(2.25rem, 1.4rem + 3.6vw, 4rem); /* hero headline  */
+  /* --- type scale: tuned for crisp self-hosted pixel faces --- */
+  --text-1: 0.78rem;
+  --text-2: 0.90rem;
+  --text-3: 1.05rem;
+  --text-4: 1.25rem;
+  --text-5: 1.65rem;
+  --text-6: 2.2rem;
+  --text-7: clamp(1.7rem, 1.1rem + 2.4vw, 3rem);
 
-  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
-  --font-body: 'Work Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-display: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
+  --font-body: 'Pixelify Sans', ui-monospace, monospace;
+  --font-mono: 'VT323', 'Silkscreen', ui-monospace, monospace;
 
   --leading-tight: 1.1;
   --leading-normal: 1.5;
@@ -330,8 +285,11 @@
   --critical: var(--ember-700);
   --critical-surface: color-mix(in oklch, var(--critical) 4%, var(--surface));
   --text-on-critical: var(--flour-50);
-  --border-subtle: rgb(36 26 18 / 10%);
-  --border-strong: rgb(36 26 18 / 20%);
+  --border-subtle: rgb(125 83 45 / 32%);
+  --border-strong: #7d532d;
+  --border-gold: #7d532d;
+  --border-gold-bright: #b66524;
+  --border-ink: #1a110c;
   --focus-ring: var(--gold-700);
   --shadow-ink: 30 25% 14%;
 
@@ -2825,5 +2783,480 @@ a.skill-link--bare:focus-visible {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation-duration: 0.15s;
+  }
+}
+
+
+/* ===========================================================================
+   23. Full Pixelated JRPG Interface — Cozy Autumn Lantern Courtyard
+   Zero rounded corners, zero blurry glass, pixel fonts, beveled mahogany &
+   antique-gold RPG frames, crisp 16x16 pixel icons, and pixel glove cursor.
+   ======================================================================== */
+
+*, *::before, *::after {
+  border-radius: 0px !important;
+}
+
+html, body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgb(158 120 72 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(158 120 72 / 5%) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+[data-theme='flour'] body {
+  background-image:
+    linear-gradient(rgb(125 83 45 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(125 83 45 / 7%) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+em, i, .hero__lede, .mods-intro__lede {
+  font-style: normal;
+}
+
+code, pre, kbd, samp, .install__command, .tag, .wordmark-version, .page-rail__invoke, .skill-cites__chip {
+  font-family: var(--font-mono);
+  font-size: 1.18em;
+  letter-spacing: 0.02em;
+}
+
+a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
+  cursor: var(--pixel-cursor-pointer);
+}
+
+.icon {
+  fill: currentColor;
+  stroke: none;
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
+}
+
+/* RPG beveled mahogany & antique-gold window frame */
+.install-frame,
+.card,
+.page-rail,
+.skill-cites,
+.search__field,
+.search__empty,
+.update-modal,
+.prose pre,
+.prose blockquote,
+.tabs__panel,
+.notes,
+.fresh {
+  border: 2px solid var(--border-gold);
+  outline: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0 rgb(255 224 160 / 16%),
+    inset -2px -2px 0 rgb(0 0 0 / 48%),
+    0 4px 0 rgb(0 0 0 / 46%);
+}
+
+[data-theme='flour'] :is(.install-frame, .card, .page-rail, .skill-cites, .search__field, .search__empty, .prose pre, .prose blockquote, .tabs__panel, .notes, .fresh) {
+  box-shadow:
+    inset 2px 2px 0 rgb(255 255 255 / 60%),
+    inset -2px -2px 0 rgb(92 69 51 / 24%),
+    0 4px 0 rgb(33 21 14 / 22%);
+}
+
+/* Top RPG Header Bar matching Target #03 */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border-gold);
+  outline: 2px solid var(--border-ink);
+  box-shadow:
+    inset 0 2px 0 rgb(255 224 160 / 18%),
+    inset 0 -2px 0 rgb(0 0 0 / 50%),
+    0 4px 0 rgb(0 0 0 / 42%);
+  backdrop-filter: none;
+}
+
+.site-header__band {
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--border-gold-bright) 0 8px,
+    var(--border-gold) 8px 16px,
+    var(--surface-hover) 16px 24px
+  );
+}
+
+.site-header__inner {
+  min-height: 58px;
+  gap: var(--space-3);
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.88rem, 0.72rem + 0.65vw, 1.15rem);
+  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  text-shadow: 2px 2px 0 var(--border-ink);
+}
+
+[data-theme='flour'] .wordmark {
+  text-shadow: none;
+}
+
+.wordmark__icon {
+  color: var(--accent);
+  width: 20px;
+  height: 20px;
+}
+
+.wordmark-version {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--accent);
+  color: #1a110c;
+  border: 2px solid var(--border-ink);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.05;
+  box-shadow: inset 1px 1px 0 rgb(255 250 220 / 55%), inset -1px -1px 0 rgb(110 52 12 / 45%);
+}
+
+.site-header__nav {
+  gap: 6px;
+}
+
+.site-header__nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border: 2px solid var(--border-gold);
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), inset -1px -1px 0 rgb(0 0 0 / 45%);
+}
+
+.site-header__nav-link:hover,
+.site-header__nav-link[aria-current='page'],
+.site-header__nav-link[aria-current='true'] {
+  background: linear-gradient(180deg, #ffda85 0%, #e5a13e 100%);
+  color: #1a110c;
+  border-color: var(--border-ink);
+  box-shadow: inset 2px 2px 0 rgb(255 252 224 / 60%), inset -2px -2px 0 rgb(138 72 16 / 45%);
+}
+
+.site-header__nav-link:hover .graph-mark,
+.site-header__nav-link[aria-current='page'] .graph-mark {
+  color: #1a110c;
+}
+
+.site-header__updated {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.theme-toggle {
+  min-width: 38px;
+  min-height: 38px;
+  background: var(--surface-hover);
+  border: 2px solid var(--border-gold);
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 18%), inset -1px -1px 0 rgb(0 0 0 / 48%);
+}
+
+.theme-toggle:hover {
+  background: var(--accent);
+  color: #1a110c;
+  border-color: var(--border-ink);
+}
+
+/* Honey-gold RPG COPY button */
+.install__copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 18px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #ffe08a 0%, #e8a43e 100%);
+  color: #1a110c;
+  border: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0 rgb(255 252 224 / 70%),
+    inset -2px -2px 0 rgb(138 72 16 / 55%),
+    0 3px 0 #0a0709;
+  transition: transform 60ms steps(2);
+}
+
+.install__copy:hover {
+  background: linear-gradient(180deg, #fff0b8 0%, #f5b951 100%);
+  transform: translateY(-1px);
+}
+
+.install__copy:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 2px 2px 0 rgb(138 72 16 / 50%),
+    0 1px 0 #0a0709;
+}
+
+/* Typography & reading comfort for all 104 SKILL.md grimoire pages */
+h1, h2, h3, h4, .skill-article__title, .category-section__title, .skills__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.prose {
+  font-family: var(--font-body);
+  font-size: 1.06rem;
+  line-height: 1.65;
+  max-width: 66ch;
+}
+
+.prose pre {
+  background: #140f0c;
+  color: #f7ebd4;
+  padding: var(--space-4);
+  overflow-x: auto;
+  line-height: 1.38;
+}
+
+[data-theme='flour'] .prose pre {
+  background: #231811;
+  color: #f7ebd4;
+}
+
+.prose table {
+  border: 2px solid var(--border-gold);
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.prose th, .prose td {
+  border: 1px solid var(--border-gold);
+  padding: 8px 12px;
+}
+
+.prose th {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  background: var(--surface-hover);
+}
+
+.tag, .change-badge {
+  border: 1px solid var(--border-gold);
+  background: var(--surface-hover);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  padding: 1px 8px;
+}
+
+.change-badge--new {
+  background: var(--accent);
+  color: #1a110c;
+  border-color: var(--border-ink);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  background: var(--surface-hover);
+  border-color: var(--border-gold-bright);
+  box-shadow:
+    inset 2px 2px 0 rgb(255 224 160 / 28%),
+    inset -2px -2px 0 rgb(0 0 0 / 48%),
+    0 6px 0 rgb(0 0 0 / 50%);
+}
+
+/* Crisp pixel focus ring (single ring) */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.site-footer {
+  background: var(--surface);
+  border-top: 2px solid var(--border-gold);
+  box-shadow: inset 0 2px 0 rgb(255 224 160 / 16%);
+}
+
+/* Keep icons crisp inside pixel badges on mods/graph/skills pages */
+.site-header__nav-icon,
+.mods-climb__spark {
+  image-rendering: pixelated;
+}
+
+/* --- Polish pass: crisp single-row header, zero faux-italic, clean tab faces --- */
+html, body, h1, h2, h3, h4, p, a, span, code, pre, button {
+  font-synthesis: none;
+}
+
+code, .tag, .skill-cites__chip, .page-rail__invoke {
+  font-family: var(--font-body);
+  font-size: 0.96em;
+  font-weight: 500;
+}
+
+pre, pre code, .install__command, .wordmark-version, .site-header__updated, .mod-install code {
+  font-family: var(--font-mono);
+}
+
+.site-header__band {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: auto;
+  height: 3px;
+  z-index: 2;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--border-gold-bright) 0 8px,
+    var(--border-gold) 8px 16px,
+    var(--surface-hover) 16px 24px
+  );
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  padding-block: 10px 8px;
+}
+
+.site-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.site-header__actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.site-header__nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Uniform single-border RPG buttons for all 4 nav tabs (no double-nested Mods/Graph inner boxes) */
+.site-header__nav-link,
+.site-header__nav-link--mods,
+.site-header__nav-link--graph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border: 2px solid var(--border-gold);
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), inset -1px -1px 0 rgb(0 0 0 / 45%);
+  white-space: nowrap;
+}
+
+.site-header__mods-face,
+.site-header__graph-face {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: inherit !important;
+}
+
+.site-header__nav-link[aria-current],
+.site-header__nav-link[aria-current]:not(.site-header__nav-link--mods, .site-header__nav-link--graph),
+.site-header__nav-link:hover {
+  background: linear-gradient(180deg, #ffda85 0%, #e5a13e 100%) !important;
+  color: #1a110c !important;
+  border-color: var(--border-ink) !important;
+  box-shadow: inset 2px 2px 0 rgb(255 252 224 / 65%), inset -2px -2px 0 rgb(138 72 16 / 45%) !important;
+}
+
+.site-header__nav-link[aria-current] .site-header__mods-face,
+.site-header__nav-link[aria-current] .site-header__graph-face,
+.site-header__nav-link:hover .site-header__mods-face,
+.site-header__nav-link:hover .site-header__graph-face {
+  color: #1a110c !important;
+}
+
+.graph-mark {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.graph-mark__tie,
+.graph-mark__flow {
+  stroke: currentColor;
+  fill: none;
+}
+
+.graph-mark__node {
+  fill: currentColor;
+  stroke: none;
+}
+
+.site-header__updated {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  font-size: 0.85rem;
+  margin: 0;
+  padding-left: 4px;
+}
+
+@media (max-width: 1220px) {
+  .site-header__updated {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .site-header__inner {
+    flex-wrap: wrap;
+    padding-block: 10px;
+  }
+  .site-header__actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .site-header__nav {
+    flex-wrap: wrap;
   }
 }

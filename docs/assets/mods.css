@@ -1289,3 +1289,32 @@
   .moves-art__option,
   .claim-art__mine { stroke: Highlight; }
 }
+
+
+/* ===========================================================================
+   Pixelated JRPG Theme — /mods/ & mod detail pages
+   Zero rounded corners, mahogany & antique-gold frames, crisp pixel typography.
+   ======================================================================== */
+
+*, *::before, *::after {
+  border-radius: 0px !important;
+}
+
+.mod-card,
+.climb-replay,
+.climb-table,
+.climb-facts,
+.mod-install {
+  border: 2px solid var(--border-gold);
+  outline: 2px solid var(--border-ink);
+  box-shadow:
+    inset 2px 2px 0 rgb(255 224 160 / 15%),
+    inset -2px -2px 0 rgb(0 0 0 / 46%),
+    0 4px 0 rgb(0 0 0 / 44%);
+}
+
+.mods-intro__title,
+.mod-card__title {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}

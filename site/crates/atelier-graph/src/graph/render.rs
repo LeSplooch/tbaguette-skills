@@ -47,9 +47,9 @@ fn dash(values: &[f64]) -> JsValue {
     a.into()
 }
 
-const DISPLAY: &str = "\"Fraunces\", ui-serif, Georgia, serif";
-const MONO: &str = "\"IBM Plex Mono\", ui-monospace, monospace";
-const BODY: &str = "\"Work Sans\", ui-sans-serif, system-ui, sans-serif";
+const DISPLAY: &str = "\"Silkscreen\", \"Pixelify Sans\", ui-monospace, monospace";
+const MONO: &str = "\"VT323\", \"Silkscreen\", ui-monospace, monospace";
+const BODY: &str = "\"Pixelify Sans\", ui-monospace, monospace";
 
 pub(crate) fn label_font(weight: u32, size: f64, family: &str) -> String {
     let f = match family {
@@ -797,7 +797,7 @@ impl App {
             return Ok(());
         }
         ctx.set_font(&format!(
-            "italic 500 {}px {DISPLAY}",
+            "700 {}px {DISPLAY}",
             if self.compact { 15 } else { 19 }
         ));
         ctx.set_text_align("center");
@@ -1146,7 +1146,7 @@ impl App {
         if self.compact {
             return Ok(());
         }
-        ctx.set_font(&format!("italic 500 13px {DISPLAY}"));
+        ctx.set_font(&format!("700 12px {DISPLAY}"));
         ctx.set_text_align("center");
         ctx.set_text_baseline("middle");
         for w in &wheel.cats {
@@ -1565,7 +1565,7 @@ impl App {
         let r = l.big_r * k;
         let ring = ease_out_cubic(self.ring);
         ctx.set_line_cap("round");
-        ctx.set_font(&format!("italic 500 12.5px {DISPLAY}"));
+        ctx.set_font(&format!("700 11.5px {DISPLAY}"));
         ctx.set_text_baseline("middle");
         for b in &l.bands {
             let a0 = b.a0 + 0.01;

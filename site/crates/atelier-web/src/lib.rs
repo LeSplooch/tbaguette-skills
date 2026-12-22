@@ -10,6 +10,7 @@ use wasm_bindgen::prelude::*;
 
 mod banners;
 mod counter;
+mod courtyard;
 mod coverflow;
 mod dom;
 mod family_index;
@@ -58,6 +59,7 @@ const FEATURES: &[(&str, Init)] = &[
     ("loop ring", loop_ring::init),
     ("counter", counter::init),
     ("family index", family_index::init),
+    ("courtyard", courtyard::init),
     ("version check", version_check::init_version_check),
 ];
 

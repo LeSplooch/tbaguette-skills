@@ -226,9 +226,47 @@ fn hero(ctx: &PageCtx, graph: &BannerSummary, mods: &[String]) -> String {
         ctx.skills.len(),
         ctx.categories.len(),
     );
+    let grimoire_links: String = [
+        "formidable",
+        "clairvoyance",
+        "atomic-commits",
+        "threat-modeling",
+    ]
+    .iter()
+    .filter(|slug| ctx.skills.contains_key(**slug))
+    .map(|slug| {
+        format!(
+            "          <li><a class=\"grimoire__link\" href=\"{}\">{slug}</a></li>",
+            ctx.skill_url(slug),
+            slug = escape_html(slug),
+        )
+    })
+    .collect::<Vec<_>>()
+    .join("\n");
+    let mod_bars: String = (1..=7)
+        .map(|i| {
+            format!(
+                "<span class=\"grimoire__bar\" style=\"--step:{i}\" aria-hidden=\"true\"></span>"
+            )
+        })
+        .collect();
+    let mods_line = if mods.is_empty() {
+        String::new()
+    } else {
+        escape_html(&mods.join(" · "))
+    };
     format!(
         r##"<section class="hero">
-  <div class="container">
+  <div class="courtyard" data-courtyard>
+    <canvas class="courtyard__canvas" aria-label="Interactive isometric autumn courtyard of TBaguette’s Atelier"></canvas>
+    <div class="courtyard__controls" role="toolbar" aria-label="Courtyard controls">
+      <span class="courtyard__hint" aria-hidden="true">WASD / Click</span>
+      <button class="courtyard__btn" type="button" data-courtyard-sfx aria-pressed="false">SFX: OFF</button>
+      <button class="courtyard__btn" type="button" data-courtyard-explore aria-pressed="false">Explore</button>
+    </div>
+    <p class="courtyard__toast" data-courtyard-toast aria-live="polite" hidden></p>
+  </div>
+  <div class="container hero__hud">
     {card}
     <div class="hero__grid">
       <div class="hero__main">
@@ -236,7 +274,23 @@ fn hero(ctx: &PageCtx, graph: &BannerSummary, mods: &[String]) -> String {
         <p class="hero__lede">{lede}</p>
         {install}
       </div>
-      {counter}
+      <div class="hero__side">
+        <div class="grimoire" aria-label="Grimoire">
+          <div class="grimoire__head">
+            {lantern_icon}
+            <span class="grimoire__title">Grimoire</span>
+          </div>
+          <ul class="grimoire__list">
+{grimoire_links}
+          </ul>
+          <a class="grimoire__mods" href="{mods_url}">
+            <span class="grimoire__mods-label">Mods</span>
+            <span class="grimoire__bars" aria-hidden="true">{mod_bars}</span>
+            <span class="grimoire__mods-names">{mods_line}</span>
+          </a>
+        </div>
+        {counter}
+      </div>
     </div>
   </div>
 </section>"##,
@@ -244,6 +298,8 @@ fn hero(ctx: &PageCtx, graph: &BannerSummary, mods: &[String]) -> String {
         headline = escape_html(strings::HERO_HEADLINE),
         install = install_frame(ctx, true),
         lede = escape_html(&lede),
+        lantern_icon = ctx.icon("icon-crust", "icon grimoire__icon"),
+        mods_url = ctx.url(MODS_PATH),
         counter = counter_strip(ctx, graph, mods),
     )
 }
@@ -602,6 +658,34 @@ pub(crate) fn install_frame(ctx: &PageCtx, getting_started_pointer: bool) -> Str
     };
     let icons = ctx.asset_url("icons.svg");
     let check = ctx.icon("icon-check", "icon");
+    let notes_html = format!(
+        r#"<p class="install__hint">{hint}</p>
+    <p class="install-frame__note">
+      {check}
+      <span>{verified} <a href="{verify_url}">{see_how}</a>{sentence_end}</span>
+    </p>
+    <p class="install-frame__note">
+      {check}
+      <span>{restart_note_html}</span>
+    </p>
+    <p class="install-frame__note">
+      {check}
+      <span>{session_note_html}</span>
+    </p>
+    {pointer_html}"#,
+        hint = escape_html(install::INSTALL_PROMPT_HINT),
+        verified = escape_html(strings::INSTALL_NOTE_VERIFIED_TEXT),
+        verify_url = ctx.url("verify-install/"),
+        see_how = escape_html(strings::INSTALL_NOTE_SEE_HOW),
+        sentence_end = escape_html(strings::SENTENCE_END),
+    );
+    let body_notes = if getting_started_pointer {
+        format!(
+            "<details class=\"install-frame__details\"><summary class=\"install-frame__summary\">Prompt &amp; install notes</summary><div class=\"install-frame__details-body\">{notes_html}</div></details>"
+        )
+    } else {
+        notes_html
+    };
     format!(
         r#"<div class="install-frame">
   <p class="install-frame__label">
@@ -620,20 +704,7 @@ pub(crate) fn install_frame(ctx: &PageCtx, getting_started_pointer: bool) -> Str
         <span data-copy-label>{copy_label}</span>
       </button>
     </div>
-    <p class="install__hint">{hint}</p>
-    <p class="install-frame__note">
-      {check}
-      <span>{verified} <a href="{verify_url}">{see_how}</a>{sentence_end}</span>
-    </p>
-    <p class="install-frame__note">
-      {check}
-      <span>{restart_note_html}</span>
-    </p>
-    <p class="install-frame__note">
-      {check}
-      <span>{session_note_html}</span>
-    </p>
-    {pointer_html}
+    {body_notes}
   </div>
 </div>"#,
         crust = ctx.icon("icon-crust", "icon"),
@@ -641,11 +712,6 @@ pub(crate) fn install_frame(ctx: &PageCtx, getting_started_pointer: bool) -> Str
         prompt = escape_html(install::INSTALL_PROMPT),
         copy_aria = escape_html(strings::INSTALL_COPY_ARIA_LABEL),
         copy_label = escape_html(strings::INSTALL_COPY_LABEL),
-        hint = escape_html(install::INSTALL_PROMPT_HINT),
-        verified = escape_html(strings::INSTALL_NOTE_VERIFIED_TEXT),
-        verify_url = ctx.url("verify-install/"),
-        see_how = escape_html(strings::INSTALL_NOTE_SEE_HOW),
-        sentence_end = escape_html(strings::SENTENCE_END),
     )
 }
 

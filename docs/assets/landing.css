@@ -2299,3 +2299,610 @@ html.has-notes-dialog { overflow: hidden; }
   .unfold__ring-value { stroke: Highlight; }
   .unfold__chip { border-color: LinkText; }
 }
+
+
+/* ===========================================================================
+   25. Cozy Autumn Lantern Courtyard Hero & Pixelated Landing Overrides
+   Matches Design #03: full-bleed interactive isometric 3D courtyard canvas,
+   docked bottom mahogany command bar, right Grimoire panel & 7-bar Mods gauge.
+   ======================================================================== */
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(610px, calc(100svh - 62px), 840px);
+  padding: 0;
+  overflow: hidden;
+  background: #14101c;
+  border-bottom: 3px solid var(--border-gold);
+  box-shadow: 0 4px 0 var(--border-ink);
+}
+
+[data-theme='flour'] .hero {
+  background: #e5d1b0;
+}
+
+.courtyard {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.courtyard__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  cursor: var(--pixel-cursor-pointer);
+  touch-action: manipulation;
+}
+
+.courtyard[data-courtyard-state='fallback'] {
+  background:
+    radial-gradient(circle at 46% 58%, rgb(243 179 76 / 26%), transparent 42%),
+    linear-gradient(180deg, #1b1526 0%, #24191e 58%, #16111c 100%);
+}
+
+/* Top-left tiny pixel toolbar for controls */
+.courtyard__controls {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.courtyard__hint,
+.courtyard__btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 3px 10px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+  color: var(--cream-100);
+  background: rgb(37 26 20 / 88%);
+  border: 2px solid var(--border-gold);
+  outline: 2px solid var(--border-ink);
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), 0 2px 0 rgb(0 0 0 / 50%);
+}
+
+.courtyard__btn:hover,
+.courtyard__btn[aria-pressed='true'] {
+  background: #f3b34c;
+  color: #1a110c;
+  border-color: var(--border-ink);
+}
+
+/* Live landmark RPG dialogue toast */
+.courtyard__toast {
+  position: absolute;
+  top: 56px;
+  left: 16px;
+  z-index: 4;
+  max-width: min(36ch, calc(100% - 32px));
+  margin: 0;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 0.96rem;
+  color: #f7ebd4;
+  background: rgb(37 26 20 / 94%);
+  border: 2px solid #e0ad5e;
+  outline: 2px solid #0a0709;
+  box-shadow: inset 2px 2px 0 rgb(255 224 160 / 18%), 0 4px 0 rgb(0 0 0 / 55%);
+}
+
+.courtyard__toast[hidden] {
+  display: none;
+}
+
+/* HUD overlay container positioned over the living 3D courtyard */
+.hero__hud {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding-top: 64px;
+  padding-bottom: 18px;
+  pointer-events: none;
+}
+
+.hero__hud > *,
+.hero__main,
+.hero__side,
+.unfold {
+  pointer-events: auto;
+}
+
+/* Explore mode lets visitors stroll freely across the unobstructed courtyard */
+.hero[data-hud-hidden] .hero__hud {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+}
+
+.hero[data-hud-hidden] .hero__hud * {
+  pointer-events: none;
+}
+
+.hero__hud {
+  transition: opacity 160ms steps(4), transform 160ms steps(4);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  grid-template-areas: "main side";
+  gap: 18px;
+  align-items: end;
+  margin-top: 0;
+}
+
+/* Bottom-left/center mahogany & gold RPG command box */
+.hero__main {
+  grid-area: main;
+  max-width: 720px;
+  padding: 16px 20px;
+  background: rgb(37 26 20 / 92%);
+  border: 2px solid #9e7848;
+  outline: 2px solid #0a0709;
+  box-shadow:
+    inset 2px 2px 0 rgb(255 224 160 / 18%),
+    inset -2px -2px 0 rgb(0 0 0 / 52%),
+    0 6px 0 rgb(0 0 0 / 55%);
+}
+
+[data-theme='flour'] .hero__main {
+  background: rgb(248 240 223 / 94%);
+  border-color: #7d532d;
+  outline-color: #1a110c;
+  box-shadow:
+    inset 2px 2px 0 rgb(255 255 255 / 65%),
+    inset -2px -2px 0 rgb(92 69 51 / 25%),
+    0 6px 0 rgb(33 21 14 / 30%);
+}
+
+.hero__headline {
+  margin: 0 0 6px 0;
+  opacity: 1;
+  animation: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 0.9rem + 0.9vw, 1.58rem);
+  line-height: 1.2;
+  color: var(--text-primary);
+  text-shadow: 2px 2px 0 #0a0709;
+}
+
+[data-theme='flour'] .hero__headline {
+  text-shadow: none;
+}
+
+.hero__lede {
+  margin: 0 0 12px 0;
+  opacity: 1;
+  animation: none;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* Strip nested double borders on hero's inner install frame so it reads as one clean command bar */
+.hero__main .install-frame {
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  background: transparent;
+  margin-top: 0;
+  padding: 0;
+}
+
+.hero__main .install-frame__label {
+  display: none;
+}
+
+.hero__main .install-frame__body {
+  padding: 0;
+}
+
+.hero__main .install {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.hero__main .install__command {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 44px;
+  padding: 9px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+  background: #140f0c;
+  border: 2px solid #6b4e34;
+  box-shadow: inset 2px 2px 0 rgb(0 0 0 / 55%);
+}
+
+[data-theme='flour'] .hero__main .install__command {
+  background: #231811;
+  color: #f7ebd4;
+  border-color: #5c4533;
+}
+
+.install-frame__details {
+  margin-top: 8px;
+}
+
+.install-frame__summary {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.98rem;
+  color: var(--text-accent);
+  list-style: none;
+}
+
+.install-frame__summary::before {
+  content: "▸ ";
+}
+
+.install-frame__details[open] .install-frame__summary::before {
+  content: "▾ ";
+}
+
+.install-frame__details-body {
+  margin-top: 8px;
+  padding: 10px 12px;
+  background: rgb(20 15 12 / 78%);
+  border: 1px solid var(--border-gold);
+  font-size: 0.9rem;
+}
+
+[data-theme='flour'] .install-frame__details-body {
+  background: rgb(239 227 206 / 90%);
+}
+
+/* Right-hand Grimoire RPG Panel (mirrors Target #03!) */
+.hero__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grimoire {
+  padding: 12px 14px;
+  background: rgb(37 26 20 / 92%);
+  border: 2px solid #9e7848;
+  outline: 2px solid #0a0709;
+  box-shadow:
+    inset 2px 2px 0 rgb(255 224 160 / 18%),
+    inset -2px -2px 0 rgb(0 0 0 / 52%),
+    0 6px 0 rgb(0 0 0 / 55%);
+}
+
+[data-theme='flour'] .grimoire {
+  background: rgb(248 240 223 / 94%);
+  border-color: #7d532d;
+  outline-color: #1a110c;
+  box-shadow:
+    inset 2px 2px 0 rgb(255 255 255 / 65%),
+    inset -2px -2px 0 rgb(92 69 51 / 25%),
+    0 6px 0 rgb(33 21 14 / 30%);
+}
+
+.grimoire__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--border-subtle);
+}
+
+.grimoire__icon {
+  color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+
+.grimoire__title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.grimoire__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grimoire__link {
+  display: block;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  line-height: 1.1;
+  color: var(--text-primary);
+  text-decoration: none;
+  background: var(--surface-hover);
+  border: 2px solid var(--border-gold);
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 12%);
+}
+
+.grimoire__link:hover {
+  background: #f3b34c;
+  color: #1a110c;
+  border-color: var(--border-ink);
+}
+
+.grimoire__mods {
+  display: block;
+  text-decoration: none;
+  color: var(--text-primary);
+  padding-top: 8px;
+  border-top: 2px solid var(--border-subtle);
+}
+
+.grimoire__mods-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  margin-bottom: 6px;
+  color: var(--text-accent);
+}
+
+.grimoire__bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 3px;
+  height: 36px;
+  padding: 4px;
+  background: #140f0c;
+  border: 1px solid var(--border-gold);
+}
+
+.grimoire__bar {
+  display: block;
+  height: calc(var(--step) * 14%);
+  background: linear-gradient(180deg, #ffd87d 0%, #c87b2d 100%);
+  border: 1px solid #0a0709;
+}
+
+.grimoire__mods-names {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.15;
+  color: var(--text-secondary);
+}
+
+/* Compact pixel counter strip sitting cleanly under Grimoire */
+.hero__side .counter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.hero__side .counter__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  min-height: 44px;
+  background: rgb(37 26 20 / 92%);
+  border: 2px solid #9e7848;
+  outline: 2px solid #0a0709;
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), 0 3px 0 rgb(0 0 0 / 48%);
+}
+
+[data-theme='flour'] .hero__side .counter__item {
+  background: rgb(248 240 223 / 94%);
+  border-color: #7d532d;
+  outline-color: #1a110c;
+}
+
+.hero__side .counter__item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-gold-bright);
+}
+
+.hero__side .counter__figure,
+.hero__side .counter__note,
+.hero__side .counter__arrow {
+  display: none;
+}
+
+.hero__side .counter__label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  color: var(--text-primary);
+}
+
+/* Below-the-fold sections inherit pixel mahogany framing */
+.news {
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-4);
+}
+
+.fresh,
+.notes {
+  padding: var(--space-5);
+  background: var(--surface);
+}
+
+.skills__title {
+  font-family: var(--font-display);
+}
+
+.family-index__link {
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+}
+
+.family-index__link:hover,
+.family-index__link.is-active {
+  background: var(--surface-hover);
+  border-color: var(--border-gold);
+}
+
+.search__field {
+  background: var(--surface);
+}
+
+/* Responsive tablet & phone layout: keep courtyard crisp 16:9 stage above HUD */
+@media (max-width: 980px) {
+  .hero {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: auto;
+  }
+
+  .courtyard {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 240px;
+  }
+
+  .hero__hud {
+    padding-top: 14px;
+    padding-bottom: 18px;
+    background: var(--bg-deep);
+  }
+
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "main"
+      "side";
+  }
+
+  .hero__main {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .courtyard__hint {
+    display: none;
+  }
+
+  .hero__main .install {
+    flex-direction: column;
+  }
+
+  .hero__main .install__copy {
+    width: 100%;
+  }
+
+  .hero__side .counter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__hud {
+    transition: none;
+  }
+}
+
+/* --- Polish pass: fit entire courtyard + command box + Grimoire + counter above 900px fold --- */
+@media (min-width: 981px) {
+  .hero {
+    min-height: clamp(600px, calc(100svh - 62px), 810px);
+    height: clamp(600px, calc(100svh - 62px), 810px);
+  }
+
+  .hero__hud {
+    padding-top: 18px;
+    padding-bottom: 14px;
+  }
+
+  .hero__main {
+    padding: 13px 16px;
+    max-width: 680px;
+  }
+
+  .hero__headline {
+    font-size: clamp(1.02rem, 0.72rem + 0.7vw, 1.32rem);
+    margin-bottom: 4px;
+  }
+
+  .hero__lede {
+    font-size: 0.88rem;
+    line-height: 1.32;
+    margin-bottom: 9px;
+  }
+
+  .grimoire {
+    padding: 10px 12px;
+  }
+
+  .grimoire__list {
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .grimoire__link {
+    padding: 5px 8px;
+    font-size: 0.96rem;
+    font-family: var(--font-body);
+  }
+
+  .grimoire__bars {
+    height: 30px;
+  }
+
+  .hero__side .counter__item {
+    min-height: 32px;
+    padding: 5px 8px;
+  }
+
+  .hero__side .counter__label {
+    font-size: 0.62rem;
+  }
+}
+
+.hero__main .install__command {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  line-height: 1.3;
+  padding: 10px 12px;
+}
+
+.grimoire__mods-names {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+}
+
+/* Crisp pixel styling on Update Notes headings */
+.notes__entry-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}

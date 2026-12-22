@@ -155,8 +155,8 @@ fn head(ctx: &PageCtx, page: &Page) -> String {
 <meta property="og:description" content="{desc}">
 <link rel="canonical" href="{canonical}">
 <link rel="icon" type="image/svg+xml" href="{base}/assets/favicon.svg">
-<link rel="preload" href="{base}/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{base}/assets/fonts/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}/assets/fonts/pixelify-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{base}/assets/fonts/silkscreen-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{styles}">{page_styles}
 <script>{bootstrap}</script>"#,
         canonical = ctx.url(page.path_suffix),
