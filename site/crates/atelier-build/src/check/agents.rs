@@ -211,9 +211,11 @@ pub fn render_claude(root: &Path) -> Result<BTreeMap<String, String>> {
             }
             // Skill is Claude Code's alone: without it these roles could not
             // use the library they ship in, and Copilot reaches a skill by
-            // description instead.
+            // description instead. Emit a YAML flow sequence so Antigravity
+            // (which requires []string) parses the same agents/ files cleanly.
             tools.push(SKILL_TOOL);
-            lines.push(format!("tools: {}", tools.join(", ")));
+            let quoted_tools: Vec<String> = tools.iter().map(|t| format!("\"{t}\"")).collect();
+            lines.push(format!("tools: [{}]", quoted_tools.join(", ")));
         }
         let file = format!("{}.md", name.trim_end_matches(".agent.md"));
         out.insert(file, format!("---\n{}\n---\n{body}", lines.join("\n")));
@@ -438,8 +440,11 @@ pub fn claude_profiles(repo: &Repo) -> Result<Vec<String>> {
         let tools: Vec<&str> = fm
             .get("tools")
             .map_or("", String::as_str)
+            .trim()
+            .trim_start_matches('[')
+            .trim_end_matches(']')
             .split(',')
-            .map(str::trim)
+            .map(|t| t.trim().trim_matches('"'))
             .collect();
         if tools.iter().all(|t| t.is_empty()) || tools.iter().any(|t| !known.contains(t)) {
             problems.push(format!(

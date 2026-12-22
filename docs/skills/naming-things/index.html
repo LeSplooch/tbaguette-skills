@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>naming-things — Reading code — TBaguette’s Atelier</title>
-<meta name="description" content="Use when choosing an identifier for a variable, function, type, module, flag, config key, table, or event; when a name is misleading…">
+<meta name="description" content="Use when choosing identifiers, names, flags, config keys, tables, or events; when names are misleading, abbreviated, inconsistent…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="naming-things — Reading code — TBaguette’s Atelier">
-<meta property="og:description" content="Use when choosing an identifier for a variable, function, type, module, flag, config key, table, or event; when a name is misleading…">
+<meta property="og:description" content="Use when choosing identifiers, names, flags, config keys, tables, or events; when names are misleading, abbreviated, inconsistent…">
 <link rel="canonical" href="/tbaguette-skills/skills/naming-things/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">naming-things</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Reading code</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=naming-things"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when choosing an identifier for a variable, function, type, module, flag, config key, table, or event; when a name is misleading, abbreviated, inconsistent with the rest of the codebase, or inherited from something it no longer describes; when weighing whether a rename is worth its cost; when the name being renamed is also a token something resolves — a path segment, a URL, a manifest field, an invocation prefix — so a search-and-replace would break it silently; or when code needs a comment to explain what a thing holds or what a function actually does. Covers partitioning occurrences by whether a human reads them or something resolves them, and pinning the ones deliberately left alone.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when choosing identifiers, names, flags, config keys, tables, or events; when names are misleading, abbreviated, inconsistent, or inherited; when weighing renames that are also path segments, URLs, manifest fields, or invocation prefixes; or when comments explain what names hide. Covers human-read vs machine-resolved occurrences and pinning untouched ones.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=naming-things">Cited by 2</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=naming-things">Cites 2</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/refactoring-safely/">refactoring-safely</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -129,7 +129,7 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/orienting-in-unfamiliar-code/">
       <span class="see-also__name">orienting-in-unfamiliar-code</span>
-      <span class="see-also__summary">Use when opening a codebase for the first time, inheriting an unfamiliar or legacy repo, onboarding onto a new project…</span>
+      <span class="see-also__summary">Use when opening an unfamiliar or legacy repo, onboarding, inheriting code…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/tracing-data-flow/">
       <span class="see-also__name">tracing-data-flow</span>
@@ -145,7 +145,7 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/mapping-dependencies/">
       <span class="see-also__name">mapping-dependencies</span>
-      <span class="see-also__summary">Use when assessing what a change will break, estimating blast radius, chasing circular imports or build cycles…</span>
+      <span class="see-also__summary">Use when assessing blast radius, build cycles…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/finding-the-seam/">
       <span class="see-also__name">finding-the-seam</span>

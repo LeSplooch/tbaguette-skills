@@ -1,6 +1,6 @@
 ---
 name: offering-the-next-move
-description: Use at the end of every task that produced something — a change, an artifact, an answer someone will act on — and before the turn that reports it ends; when a run is about to close with a summary and a general invitation to say what's next; when the ledger holds a surrendered line, the record holds a ruling that could have gone the other way, or something turned up in passing and was never pursued; when the options in hand would fit any task of this shape; or when landing is about to tear down the plan and record those options would have come from. Covers keeping the full report and putting the offer underneath it, delivering it through the harness's own question tool rather than as prose, harvesting options from what the run already wrote down instead of inventing them, ranking by what it costs the reader not to be asked, the anatomy of a real option and the four never to offer, recommending without hedging, one question rather than four, and routing the answer back through the track selector.
+description: Use at the end of every task that produced something, before closing with a summary and a general invitation to say what's next; when the ledger holds a surrendered line, a debatable ruling, or an unpursued finding; or when teardown is about to discard those options. Covers keeping the full report intact above the offer, delivering via the harness question tool, harvesting and ranking concrete options, avoiding four anti-patterns, recommending without hedging, and one question.
 ---
 
 # Offering the next move
@@ -121,7 +121,7 @@ The most common legitimate second axis is *what next* alongside *how this lands*
 
 ## Mechanics
 
-Find out what your harness actually gives you before writing a single option into prose. Where there is a structured question tool — `AskUserQuestion`, an elicitation call, a multiple-choice prompt, whatever yours calls it — the offer goes through it. Not into the message body beside it, and not into a numbered list because that was easier to write.
+Find out what your harness actually gives you before writing a single option into prose. Where there is a structured question tool — `AskUserQuestion`, `ask_question`, an elicitation call, a multiple-choice prompt, whatever yours calls it — the offer goes through it. Not into the message body beside it, and not into a numbered list because that was easier to write.
 
 That is not a formatting preference. An option in a tool is a decision the reader makes by picking it; the same words in a paragraph are a decision they make by retyping them. That gap is the handover itself: a reader who has to reconstruct the option before choosing it has been handed a summary again, whatever the words say.
 

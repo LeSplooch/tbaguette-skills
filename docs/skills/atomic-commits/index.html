@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>atomic-commits — Landing changes — TBaguette’s Atelier</title>
-<meta name="description" content="Use when a working tree has grown several unrelated changes, when deciding what belongs in one commit…">
+<meta name="description" content="Use when a working tree holds unrelated changes, splitting commits by file or hunk, separating renames/reformats from logic…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="atomic-commits — Landing changes — TBaguette’s Atelier">
-<meta property="og:description" content="Use when a working tree has grown several unrelated changes, when deciding what belongs in one commit…">
+<meta property="og:description" content="Use when a working tree holds unrelated changes, splitting commits by file or hunk, separating renames/reformats from logic…">
 <link rel="canonical" href="/tbaguette-skills/skills/atomic-commits/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">atomic-commits</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Landing changes</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=atomic-commits"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when a working tree has grown several unrelated changes, when deciding what belongs in one commit, when a diff mixes a rename or a reformat with a logic change, when a bisect lands on a commit too large to reason about, when a revert or a backport drags in changes nobody asked for, when the checkout is shared with another agent, a colleague, or a tool that writes to it, or when a reviewer cannot find the real change in a diff. Covers splitting by file and by hunk, mechanical versus semantic separation, staging in a tree you do not solely own, clearing a foreign edit versus sweeping it in, proving each split commit builds and passes without disturbing a shared tree, and commit granularity.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when a working tree holds unrelated changes, splitting commits by file or hunk, separating renames/reformats from logic, isolating a messy bisect, handling reverts or backports, or staging in a shared checkout without sweeping in foreign edits. Covers splitting mechanical from semantic changes, proofs per split commit, and clean rollback without disturbing shared trees.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=atomic-commits">Cited by 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/routing-around-capability-gaps/">routing-around-capability-gaps</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-commit-messages/">writing-commit-messages</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/refactoring-safely/">refactoring-safely</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/landing-a-finished-branch/">landing-a-finished-branch</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=atomic-commits">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-commit-messages/">writing-commit-messages</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/refactoring-safely/">refactoring-safely</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/isolating-work-with-worktrees/">isolating-work-with-worktrees</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/landing-a-finished-branch/">landing-a-finished-branch</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/bisecting-failures/">bisecting-failures</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -155,7 +155,7 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/landing-a-finished-branch/">
       <span class="see-also__name">landing-a-finished-branch</span>
-      <span class="see-also__summary">Use when implementation is done and its tests are green and it&#x27;s time to decide how the branch lands, when choosing between a local merge…</span>
+      <span class="see-also__summary">Use when implementation is done and tests are green — deciding how the branch lands (merge, rebase, squash)…</span>
     </a></li>
   </ul>
 </div>

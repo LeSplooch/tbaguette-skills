@@ -1,6 +1,6 @@
 ---
 name: finishing-what-you-started
-description: Use when a task is big enough that stopping short would go unnoticed — a sweep across many files, a long autonomous run, a multi-part request, a multi-sitting build; when a recurring run drops the same clause each pass; when a report is about to say done while part of the request was quietly dropped, sampled, or narrowed; when a summary states counts or coverage from memory rather than from a measurement; when a zero came from an instrument whose host never ran; when work on this keeps coming back unfinished; when the acceptance criteria exist only in your head and the context is getting long; or when a run is about to close while a build, server, watcher, or dispatched agent it started is still running. Also use when a process is about to be left running. Covers writing the acceptance ledger to a file first, watching each check fail before trusting it, surrendering a criterion visibly rather than deleting it, re-measuring every number at report time, and a disposition for every process the run started.
+description: Use for multi-part requests, sweeps, long autonomous runs, or multi-sitting builds where stopping short or narrowing scope could go unnoticed; when recurring runs drop the same clause; when stating counts or coverage from memory; when an unawakened instrument returns zero; when mid-run amendments arrive; or when background processes remain running. Covers file-backed acceptance ledgers, failing-first checks, visible surrenders, re-measured counts, and process dispositions.
 ---
 
 # Finishing what you started
@@ -52,6 +52,8 @@ A1 is the shape to copy, because it measures the deliverable against the input. 
 Nothing needs to parse this. Its job is to be unambiguous to whoever reads it next, including you in an hour, and mechanical enough that filling it in is not a judgment call — which also makes the open items greppable, `grep -n 'pending\|\[ \]' LEDGER.md`, so "is anything still open" costs nothing to ask.
 
 State outcomes, not activities: "every config classified in the report" can be settled; "review the configs" cannot. Size the list by whether a partial delivery would visibly break one of its lines. If the whole thing could be half-done with every line still arguably true, the lines are stated too coarsely; if no single reader could hold the list in one glance, this is several units of work sharing one ledger, and their failures will hide in each other.
+
+**Mid-run instructions and amendments enter the ledger when they arrive.** A long task rarely ends with the exact request it began with: the person adds a requirement, narrows a constraint, or reverses an earlier line while work is already underway. Treat that message as a ledger write in the same turn — append the new item (or mark the replaced line superseded with a pointer to the amendment, never silently deleted) before resuming execution. An instruction that stays only in chat scrollback evaporates at the next compaction, and the close-out ticks every original box while shipping none of the amendment.
 
 ## A check you have never seen fail is not a check
 

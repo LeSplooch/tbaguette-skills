@@ -1,6 +1,6 @@
 ---
 name: auditing-dependencies
-description: Use when adding, upgrading, replacing, or removing a third-party package or library, when a lockfile diff adds transitive entries, when a vulnerability scanner or advisory alert fires and needs triage, when a dependency looks unmaintained, abandoned, or has changed owners, when deciding whether to install a third-party agent skill, plugin, extension bundle, or tool server whose payload is prose the agent will obey, when a connected tool provider's descriptions can change after you approved them or several are connected at once, or when weighing supply chain risk, install and postinstall scripts, typosquatting and dependency confusion, concealed instructions, vendoring, pinning, mirrors, and provenance.
+description: Use when adding, upgrading, replacing, or removing third-party packages, lockfiles, or transitive entries; triaging vulnerability alerts; evaluating unmaintained packages or changed owners; or deciding whether to install third-party skills, plugins, extension bundles, or tool servers whose payload is prose. Covers supply chain risk, install scripts, typosquatting, dependency confusion, concealed instructions, vendoring, pinning, mirrors, and provenance.
 ---
 
 # Auditing Dependencies

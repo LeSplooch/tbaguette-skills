@@ -71,6 +71,14 @@ Two live implementations, each half-understood, with every new feature written t
 - Budget the last 5% as its own project. The stragglers are strange for a reason, and that reason is the whole remaining risk.
 - If remaining call sites have not dropped in two iterations, either re-staff it or abandon it and delete the new path. Carrying both is worse than either finishing or reverting.
 
+## Relocating a service or singleton between hosts
+
+Moving a running service from one machine to another fails on the dependencies that never appear in its source tree:
+
+- **Enumerate implicit host dependencies before cutover:** both IPv4 `A` and IPv6 `AAAA` DNS records (forgetting `AAAA` leaves dual-stack clients hitting the dead host), NAT/firewall port forwards, TLS certificates and renewal hooks, boot/reboot timers and supervisor units, hardcoded hostnames or IPs in configs, and OS keyrings/auth tokens.
+- **Disable the old instance instead of deleting it** until the new host has survived a real reboot *and* handled real external traffic (checked from outside the host, not from `localhost`). Stopping and disabling preserves an instant rollback path while preventing split-brain.
+- **For singletons (bots, schedulers, unique lock holders, single-writer databases):** stop the old instance, **prove it is stopped** (no live process, lock released, heartbeat gone), and only then start the new one. Never run both in parallel to "warm up" a singleton — duplicate side effects or corrupted state happen immediately.
+
 ## Common mistakes
 
 | Symptom | Real cause |

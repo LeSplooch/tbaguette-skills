@@ -348,6 +348,7 @@ the memory of it.
 | `calibrating-confidence` | Claims are going in that are inferred, and the reader will treat every sentence as verified |
 | `naming-things` | The document introduces vocabulary the codebase will inherit from it |
 | `confirming-before-claiming-done` | The verify phase: every command, path, and count in the document run and read now |
+| `verifying-perceptual-output` | Checking rendered UI, 3D scenes, animation, audio/TTS, video, or generated assets directly |
 | `offering-the-next-move` | Always — the document lands with the choice it implies |
 | `clairvoyance` | At *frame the reader*, and again before verify — who else reads this, and what it makes impossible to say later |
 

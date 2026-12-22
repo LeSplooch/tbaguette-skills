@@ -1,6 +1,6 @@
 ---
 name: designing-apis
-description: Use when defining an interface other code will call — a public function or library entry point, an HTTP or RPC endpoint, an IPC or wire message, a plugin contract, an exported module boundary, or a tool, command, or server an agent will call. Also use when a design keeps per-client state on the serving instance, when session affinity is what makes it scale, or when a call to someone else's interface has to turn a setting off. Covers naming and granularity, required versus optional parameters, statelessness and per-request identity, defaults, pagination and ordering, per-item caps that must fit the transport limit, growing an enum, opaque tokens, separating write paths by data provenance, deprecation and sunset, versioning, and judging whether a proposed change is breaking.
+description: Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages, plugin contracts, module boundaries, or agent tools. Also for per-client state, session affinity, turning off settings, or breaking changes. Covers naming, granularity, required vs optional, statelessness, defaults, pagination, transport-fitted batch caps, growing enums, opaque tokens, write provenance, deprecation, and versioning.
 ---
 
 # Designing APIs

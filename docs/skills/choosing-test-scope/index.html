@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>choosing-test-scope — Testing — TBaguette’s Atelier</title>
-<meta name="description" content="Use when deciding whether a behavior belongs in a unit, integration, contract, or end-to-end test…">
+<meta name="description" content="Use when choosing unit, integration, contract, or e2e test layers, when e2e suites are slow or untrusted, when bugs escape tests…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="choosing-test-scope — Testing — TBaguette’s Atelier">
-<meta property="og:description" content="Use when deciding whether a behavior belongs in a unit, integration, contract, or end-to-end test…">
+<meta property="og:description" content="Use when choosing unit, integration, contract, or e2e test layers, when e2e suites are slow or untrusted, when bugs escape tests…">
 <link rel="canonical" href="/tbaguette-skills/skills/choosing-test-scope/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">choosing-test-scope</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Testing</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=choosing-test-scope"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when deciding whether a behavior belongs in a unit, integration, contract, or end-to-end test, when the end-to-end suite is slow or nobody trusts it, when a bug escaped every layer of tests, when mocks are re-implementing a real dependency, when fixtures were written from a specification rather than captured from a real response, when tests break on refactors that changed no behavior, when a check passes because the setup it runs in is too small to show the difference it was written to catch, when writing or auditing a list of deliberately excluded cases — skipped tests, ignored rules, allowlists — or asking whether such an entry's reason is merely well-formed rather than still true, when a redaction, permission, validation or rate-limit step has a green unit suite and nothing proves it is wired into the path it guards or a source scan finds itself, when arguing about the testing pyramid, coverage targets, and test ratios, or when a check has returned the same verdict on every record of a real population.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when choosing unit, integration, contract, or e2e test layers, when e2e suites are slow or untrusted, when bugs escape tests, mocks re-implement dependencies, fixtures are spec-invented, tests break on behavior-preserving refactors, setups are too small to catch defects, or checks return uniform verdicts. Also for auditing skipped tests, allowlists, or excluded cases, proving guards are wired into live paths (or self-matching source scans), and testing pyramid or coverage arguments.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=choosing-test-scope">Cited by 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/revalidating-decisions/">revalidating-decisions</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/evaluating-llm-output/">evaluating-llm-output</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-ci-pipelines/">designing-ci-pipelines</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=choosing-test-scope">Cites 3</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/testing-the-untestable/">testing-the-untestable</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/evaluating-llm-output/">evaluating-llm-output</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -158,11 +158,11 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-test-data/">
       <span class="see-also__name">designing-test-data</span>
-      <span class="see-also__summary">Use when a test&#x27;s setup is longer than its assertions, when fixtures are shared across files…</span>
+      <span class="see-also__summary">Use when test setup exceeds assertions, fixtures are shared across files, failure origins are unclear…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-new-input-categories/">
       <span class="see-also__name">auditing-new-input-categories</span>
-      <span class="see-also__summary">Use when extending a system to handle a new category of input — a new script or writing system, file format, payment method…</span>
+      <span class="see-also__summary">Use when extending a system to a new category of input — scripts, writing systems, file formats, payment methods, protocol versions…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/property-based-testing/">
       <span class="see-also__name">property-based-testing</span>
@@ -186,15 +186,15 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/grounding-test-doubles/">
       <span class="see-also__name">grounding-test-doubles</span>
-      <span class="see-also__summary">Use when writing a mock, stub, fake, or fixture for something you do not control — an HTTP API, a vendor SDK, a queue, a device…</span>
+      <span class="see-also__summary">Use when writing mocks, stubs, fakes, or fixtures for external HTTP APIs, SDKs, queues, devices…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/writing-the-failing-test-first/">
       <span class="see-also__name">writing-the-failing-test-first</span>
-      <span class="see-also__summary">Use when implementing any new feature, fixing a bug, or changing existing behavior — before any production code gets written.</span>
+      <span class="see-also__summary">Use when implementing features, fixing bugs, or changing behavior before writing production code; when optimizing cost (caches, batches…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/evaluating-llm-output/">
       <span class="see-also__name">evaluating-llm-output</span>
-      <span class="see-also__summary">Use when a feature&#x27;s correctness depends on text, a label, a decision…</span>
+      <span class="see-also__summary">Use when correctness depends on LLM output — text, labels, decisions, or tool calls — writing evals, changing prompts, models, retrieval…</span>
     </a></li>
   </ul>
 </div>

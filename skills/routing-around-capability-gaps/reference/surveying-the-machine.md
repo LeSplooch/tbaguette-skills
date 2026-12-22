@@ -82,7 +82,7 @@ Vendor-documented as of August 2026. Confirm against `--help` before use.
 | Codex CLI | `codex` | `codex exec "prompt"` | `--json`, `--output-schema`, `--output-last-message` |
 | Gemini CLI | `gemini` | `gemini -p "prompt"`, also reads stdin | `--output-format json` |
 | Qwen Code | `qwen` | `qwen -p "prompt"`, also stdin | documented headless mode |
-| Antigravity | `agy` | `agy --print="prompt"` | `--output-format json`, `--json-schema` |
+| Antigravity | `agy` | `agy -p "prompt"` / `agy --print="prompt"` | `--output-format json\|stream-json`, `--json-schema`, `--model`, `--effort` |
 | Cursor CLI | `cursor-agent` | `cursor-agent -p "prompt"` | documented headless mode |
 | Amp | `amp` | `amp -x "prompt"` | — |
 | Droid (Factory) | `droid` | `droid exec "prompt"` | documented exec mode |

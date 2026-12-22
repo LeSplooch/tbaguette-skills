@@ -171,7 +171,7 @@ def _build_bootstrap(skills_dir: str) -> str:
         preamble, sections = _split_sections(_strip_frontmatter(f.read()))
 
     tools_path = os.path.join(
-        skills_dir, "using-tbaguette", "references", "hermes-tools.md"
+        skills_dir, "using-tbaguette", "reference", "hermes-tools.md"
     )
     with open(tools_path, encoding="utf-8") as f:
         tool_mapping = f.read().strip()
@@ -253,7 +253,7 @@ def _assemble(kept, left_out, skills_dir, tool_mapping) -> str:
             if tool_mapping
             else "This harness's tool mapping — which Hermes tool each action "
             "a skill names resolves to — did not fit either. Read it at "
-            f"`{skills_dir}/using-tbaguette/references/hermes-tools.md`."
+            f"`{skills_dir}/using-tbaguette/reference/hermes-tools.md`."
         )
         + f"\n</EXTREMELY_IMPORTANT>"
     )

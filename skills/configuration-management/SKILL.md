@@ -1,6 +1,6 @@
 ---
 name: configuration-management
-description: Use when adding an environment variable, setting, toggle, or config file entry, when secrets and configuration are tangled together, when something works in staging but not in production, when a missing or malformed setting surfaces as a null or a crash hours after startup, when standing up a new environment or deployment target, when deciding whether a value belongs in code, config, a secret store, or a feature flag system, when a config file was placed where a project's naming convention implied rather than where the tool actually searches, when every shipped default passes validation yet the system rejects every real input once running, or when an opt-in or consent switch guards a feature and nobody has traced how a user turns it on in the shipped build. Covers a rule that is individually valid but jointly unsatisfiable given a fact fixed for the instance running it, and a switch whose only writer is a developer channel.
+description: Use when adding env vars, settings, toggles, or config entries; separating secrets from config; debugging staging-vs-prod gaps, missing defaults, or malformed settings; standing up environments; choosing code/config/secret/flag storage; placing config at tool-searched paths; or when valid defaults reject real inputs or developer-only switches block opt-in. Covers jointly unsatisfiable rules and unreachable consent switches.
 ---
 
 # Configuration management

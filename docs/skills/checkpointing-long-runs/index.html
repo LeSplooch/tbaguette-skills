@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>checkpointing-long-runs — Planning and delegation — TBaguette’s Atelier</title>
-<meta name="description" content="Use when work will outlive the context holding it — a plan spanning days or sessions, a sweep across hundreds of files…">
+<meta name="description" content="Use when work outlives its context — multi-session plans, wide sweeps, impending compaction…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="checkpointing-long-runs — Planning and delegation — TBaguette’s Atelier">
-<meta property="og:description" content="Use when work will outlive the context holding it — a plan spanning days or sessions, a sweep across hundreds of files…">
+<meta property="og:description" content="Use when work outlives its context — multi-session plans, wide sweeps, impending compaction…">
 <link rel="canonical" href="/tbaguette-skills/skills/checkpointing-long-runs/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">checkpointing-long-runs</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Planning and delegation</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=checkpointing-long-runs"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when work will outlive the context holding it — a plan spanning days or sessions, a sweep across hundreds of files, a run whose conversation is getting long enough to be compacted, or work about to be handed to another agent, another session, or a person. Also use the moment a compaction has already happened and the run has to decide what it still knows, or when something started in an earlier session — a job, a build, a spawned agent — has no record of finishing, or when a dead end is about to be written down with nothing saying what it ruled out. Also use when a verdict or approval recorded before a boundary is relied on after it, or when the work is measured against a document the run only remembers or only grepped. Covers where the durable state lives, which seams are worth a checkpoint, writing the expensive things down first, re-reading rather than recalling at every boundary, bounding a negative by what it left standing, and leaving a successor a brief, not an archaeology problem.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when work outlives its context — multi-session plans, wide sweeps, impending compaction, or handoffs to another agent or person; right after compaction; when prior background jobs lack completion records; when recording dead ends; or when relying on pre-boundary approvals or recalled docs. Covers durable state placement, checkpoint seams, recording expensive facts first, re-reading at boundaries, bounding negatives, and successor briefs.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=checkpointing-long-runs">Cited by 7</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reading-specifications/">reading-specifications</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/delegating-tasks-with-review-gates/">delegating-tasks-with-review-gates</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/bounding-autonomous-work/">bounding-autonomous-work</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/recovering-agent-context/">recovering-agent-context</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/knowing-when-to-stop/">knowing-when-to-stop</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-agent-instructions/">writing-agent-instructions</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=checkpointing-long-runs">Cites 10</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/calibrating-confidence/">calibrating-confidence</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/bounding-autonomous-work/">bounding-autonomous-work</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/recovering-agent-context/">recovering-agent-context</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/finishing-what-you-started/">finishing-what-you-started</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/confirming-before-claiming-done/">confirming-before-claiming-done</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-durable-docs/">writing-durable-docs</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/crouton/">crouton</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handing-off-for-review/">handing-off-for-review</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/automating-repetition/">automating-repetition</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -160,23 +160,23 @@ Rests on:    how many trials, against what base rate — or &quot;not measured&q
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/delegating-tasks-with-review-gates/">
       <span class="see-also__name">delegating-tasks-with-review-gates</span>
-      <span class="see-also__summary">Use when executing a multi-task implementation plan task by task in the current session…</span>
+      <span class="see-also__summary">Use when executing a multi-task plan with fresh zero-context subagents per task, choosing model tiers per role…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/fanning-out-independent-work/">
       <span class="see-also__name">fanning-out-independent-work</span>
-      <span class="see-also__summary">Use when two or more tasks look independent enough to hand to separate agents — unrelated failures, disjoint subsystems…</span>
+      <span class="see-also__summary">Use when two or more tasks are independent enough to hand to separate agents — unrelated failures, disjoint subsystems…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/routing-around-capability-gaps/">
       <span class="see-also__name">routing-around-capability-gaps</span>
-      <span class="see-also__summary">Use when the work needs something the current model or harness cannot do — audio or video input, image or speech output…</span>
+      <span class="see-also__summary">Use when the current model or harness lacks a needed modality, tool, browser, GPU, offline inference…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/bounding-autonomous-work/">
       <span class="see-also__name">bounding-autonomous-work</span>
-      <span class="see-also__summary">Use when a stretch of work will finish before any human reads a word of it — a delegated task, a goal handed over instead of a plan…</span>
+      <span class="see-also__summary">Use when work finishes before a human reads it — delegated tasks, goal runs, detached jobs, hooks, crons, loops…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-verifiable-goals/">
       <span class="see-also__name">designing-verifiable-goals</span>
-      <span class="see-also__summary">Use when a run is about to be handed a goal to iterate toward on its own — a loop re-prompting itself until a condition holds…</span>
+      <span class="see-also__summary">Use when handing a run an autonomous goal to iterate toward — looping until a condition holds, overnight ports…</span>
     </a></li>
   </ul>
 </div>

@@ -383,6 +383,26 @@ fn codex_report_counts_oversized_skills_and_names_the_largest() {
 }
 
 #[test]
+fn limits_antigravity_24k_holds() {
+    passes("limits-antigravity-24k");
+}
+
+#[test]
+fn limits_antigravity_24k_names_an_oversized_skill_body() {
+    breaks(
+        "limits-antigravity-24k",
+        "skills/karen-and-the-manager/SKILL.md: body is",
+        |c| {
+            let text = c.read("skills/karen-and-the-manager/SKILL.md");
+            c.write(
+                "skills/karen-and-the-manager/SKILL.md",
+                &format!("{text}\n{}", "padding words ".repeat(2000)),
+            );
+        },
+    );
+}
+
+#[test]
 fn codex_report_reports_a_growing_skill_without_failing_anything() {
     let copy = Copy::new();
     let before = check::limits::codex_report(&Repo::new(copy.root())).unwrap();
@@ -404,7 +424,8 @@ fn codex_report_reports_a_growing_skill_without_failing_anything() {
     assert!(
         check::run_all(copy.root())
             .iter()
+            .filter(|o| o.id != "limits-antigravity-24k")
             .all(|o| o.problems.is_empty()),
-        "an oversized SKILL.md must not fail a gate"
+        "an oversized SKILL.md must not fail any gate other than limits-antigravity-24k"
     );
 }

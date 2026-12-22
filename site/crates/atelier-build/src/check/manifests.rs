@@ -23,6 +23,7 @@ const JSON_MANIFESTS: &[&str] = &[
     ".kimi-plugin/plugin.json",
     "com.github.copilot/hooks/hooks.json",
     "gemini-extension.json",
+    "hooks.json",
     "hooks/hooks.json",
     "hooks/hooks-codex.json",
     "hooks/hooks-copilot.json",
@@ -417,6 +418,38 @@ pub fn hook_scripts(repo: &Repo) -> Result<Vec<String>> {
             if commands.contains(script) && !repo.is_file(&format!("hooks/{script}")) {
                 problems.push(format!("{rel} names hooks/{script}, which does not exist"));
             }
+        }
+    }
+    // Root hooks.json uses Antigravity's named-hook protojson schema.
+    let agy = repo.json("hooks.json")?;
+    let mut agy_events = BTreeSet::new();
+    let mut agy_commands = String::new();
+    if let Some(obj) = agy.as_object() {
+        for spec in obj.values() {
+            if let Some(spec_obj) = spec.as_object() {
+                for (event, val) in spec_obj {
+                    if event != "enabled" {
+                        agy_events.insert(event.clone());
+                        agy_commands.push_str(&val.to_string());
+                    }
+                }
+            }
+        }
+    }
+    let expected_agy = set_of(&["SessionStart", "PreInvocation"]);
+    if agy_events != expected_agy {
+        problems.push(format!(
+            "hooks.json: events are {agy_events:?}, expected {expected_agy:?}"
+        ));
+    }
+    if !agy_commands.contains("run-hook.cmd") {
+        problems.push("hooks.json does not route through run-hook.cmd".to_string());
+    }
+    for script in ["session-start", "user-prompt-submit"] {
+        if agy_commands.contains(script) && !repo.is_file(&format!("hooks/{script}")) {
+            problems.push(format!(
+                "hooks.json names hooks/{script}, which does not exist"
+            ));
         }
     }
     Ok(problems)

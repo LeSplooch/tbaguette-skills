@@ -1,6 +1,6 @@
 ---
 name: calibrating-confidence
-description: Use when stating a fact, a cause, a version detail, or an API name that was not checked in this session, when asked whether a claim is certain or being pushed back on, when a conclusion rests on recalled knowledge rather than something read, when every sentence has acquired a hedge, when the accurate answer is that you do not know, when a field with no data source of its own is about to be mapped onto a named concept as a proxy, when a search's hit list or match count is about to be reported as the answer to the question it was run for, when a ranked match returns multiple plausible candidates and the top one is about to be trusted, or when a tool result that may have been truncated on its way to you is about to be treated as the whole of what the tool produced. Covers evidence tiers, telling a capped tool result from a complete one, false precision, probability language, proxies that inherit the name of the thing they stand in for, reading the hits rather than the result set, and unearned certainty.
+description: Use when stating an unchecked fact, cause, version, default, or API name; when asked if you are sure or pushed back on; when relying on recall, a proxy field, a search hit list or match count, a ranked top candidate, or a possibly truncated tool result; or when hedging everywhere. Covers verified/inferred/assumed tiers, checking local authoritative artifacts, reading hits instead of counts, spotting capped output, false precision, and stating uncertainty plainly.
 ---
 
 # Calibrating confidence
@@ -35,6 +35,7 @@ Rules that make the tiers real:
 - **Verify the claim, not its neighbour.** Reading a signature does not verify what the function returns. Reading an import does not verify the symbol exists. This is the most common way a careful answer ends in a wrong leaf fact.
 - **Your own prior output is not evidence.** Confidence that rises when you reread your own summary is laundering an assumption into a fact.
 - **Load-bearing assumptions get checked first.** If the plan cannot survive being wrong about it, check before building on it. Everything else may stay marked and unchecked.
+- **Extract from the local authoritative artifact rather than approximating from memory.** When a local binary, database, lockfile, schema, captured recording, or installed tool holds the real answer — exact constants, wire format, version, geometry, or runtime behavior — extract it directly instead of reconstructing an approximation from recall or paraphrased docs.
 
 ## A search result is the input to a check, not the check
 

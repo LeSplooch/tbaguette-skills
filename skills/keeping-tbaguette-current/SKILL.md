@@ -22,19 +22,23 @@ report**.
 ## Where things live
 
 - The installed plugin: the path the session-start check reports as
-  `Installed plugin path:` — `~/.claude/skills/TBaguette` on Claude Code, and
-  wherever the harness installed it on any other (a git clone tracking
-  `origin/master` of `github.com/LeSplooch/tbaguette-skills`). With no report
-  in view, it is the directory two levels above this skill's own `SKILL.md`.
+  `Installed plugin path:` — `~/.claude/skills/TBaguette` on Claude Code, a
+  clone outside `~/.gemini/` (such as `~/.local/share/TBaguette`) on
+  Antigravity (its system protection boundary blocks `read_file` under
+  `~/.gemini/config/plugins/`), and wherever the harness installed it on any
+  other (a git clone tracking `origin/master` of
+  `github.com/LeSplooch/tbaguette-skills`). With no report in view, it is the
+  directory two levels above this skill's own `SKILL.md`.
   The commands below write it as `<install>`: put the real path in its place,
   never Claude Code's by default. It is deliberately not a shell variable —
   shell state does not survive from one command to the next, and an empty
   `git -C ""` runs in the user's own project, not in the plugin.
 - The changelog this skill maintains: `tbaguette-update-log.md` in the
   harness's own user directory — `~/.claude/` on Claude Code, `~/.copilot/` on
-  GitHub Copilot — outside the plugin's own directory on purpose, since that
-  directory gets overwritten by every pull and is no place to keep state that
-  needs to survive one.
+  GitHub Copilot, or a path outside protected config dirs such as
+  `~/.local/state/tbaguette/` on Antigravity — outside the plugin's own
+  directory on purpose, since that directory gets overwritten by every pull and
+  is no place to keep state that needs to survive one.
 
 If `<install>/.git` doesn't exist, there's nothing to do — stop quietly. The
 session-start check says so in as many words when the install is not a
@@ -218,7 +222,7 @@ on its own, going back as far as this skill has been running.
 - **The plugin's `SessionStart` hook only ever reads.** It runs step 1
   (fetch, compare, `status --porcelain`) and nothing past it — no merge, no
   changelog write, no settings change. Steps 2–6 stay exactly as documented
-  above, run by Claude, not by the hook script. This was previously a "we
+  above, run by the agent, not by the hook script. This was previously a "we
   deliberately don't install a hook for this" line; it changed on purpose —
   see `superpowers/specs/2026-08-15-using-tbaguette-hook-design.md` for why
   a plugin-shipped, read-only check was judged worth reversing that stance,

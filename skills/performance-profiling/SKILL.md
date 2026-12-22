@@ -1,6 +1,6 @@
 ---
 name: performance-profiling
-description: Use when something is slow and the cause is unknown, when an optimization needs proof that it helped, when latency, throughput, tail behavior, p95 or p99 must be characterized, when reading a flame graph, sampling profile, or benchmark result, when a micro-benchmark reports an impossible speedup, or when a significance test, regression gate, or autotuning loop is about to adopt a change on consistency alone with no minimum effect size beside it. Also use when an A/B comparison is run through a router, pool, gateway, or provider layer that may serve a different backend per call, or when a benchmark result is tight and reproducible in one session and gone in the next. Covers baselines, targets, percentiles, benchmark artifacts, and pairing a significance threshold with an effect size written in the units of the thing being decided.
+description: Use when code is slow, optimizations need proof, latency/throughput/p95/p99 must be measured, or reading flame graphs, profiles, or benchmarks; when micro-benchmarks look impossible; when autotuning or significance tests lack minimum effect sizes; or when routers, pools, or gateways serve varying backends across A/B runs. Covers golden equivalence before lossless optimizations, slow-target measurement, baselines, percentiles, and effect sizes.
 ---
 
 # Performance profiling
@@ -26,6 +26,12 @@ Write down five things: workload, metric, current value, target value, environme
 - The target comes from a requirement, not from "faster". Useful anchors: 16.7 ms per frame at 60 Hz, ~100 ms for an interaction to feel instantaneous, ~1 s before attention drifts, ~10 s before abandonment, and whatever the SLO already promises.
 - The baseline is a distribution, not a number. Run ≥ 30 iterations; record p50, p95, p99, and the run-to-run spread. **If the variance between two baseline runs exceeds the improvement you are hunting, fix the measurement before touching the code** — otherwise every result you produce afterward is noise you will interpret as signal.
 - Confirm the workload is representative before profiling it. Profiling a fixture optimizes the fixture, and the resulting change frequently makes production slower.
+
+## Pin equivalence before a lossless optimization pass
+
+When an optimization is supposed to keep output unchanged — a faster renderer, encoder, DSP graph, query, or batch job — capture a golden equivalence check **before** touching the code: representative frames, checkpoints, audio buffers, or output hashes/checksums from the unoptimized build. Re-run it after every change so a "speedup" that quietly skipped work, altered precision, or dropped output is rejected immediately.
+
+Measure before and after on the **actual slow target device class** (not only a fast developer workstation, where cache sizes and CPU/GPU ratios invert which bottleneck dominates), and revert any optimization that fails equivalence or produces no measurable gain there.
 
 ## Latency and throughput pull in opposite directions
 

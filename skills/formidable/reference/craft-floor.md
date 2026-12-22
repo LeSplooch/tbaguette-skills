@@ -34,6 +34,15 @@ Checks on what rendered, not on what you intended. Run them together in one batc
 - **Density is a target, not a leftover.** Decide how much should be visible at once before you decide how it looks.
 - **The default state is the design.** Most users see the empty, the one-item, and the truncated cases far more than your populated mock.
 
+## Interactive input and shell-leakage floor
+
+Defects that pass every static screenshot and break on the first minute of real use:
+
+- **Global keyboard shortcuts** check whether focus is inside an editable input, textarea, contenteditable, or modal before firing, and ignore `AltGraph` / dead-key compose chords so international typing never triggers app commands.
+- **Overlays and popovers** ignore clicks originating inside the overlay or its trigger on click-outside/blur handlers (avoiding close-then-reopen flicker), and closed overlays remove themselves from hit-testing (`pointer-events: none`, `hidden`, or unmount) so they never swallow clicks meant for controls underneath.
+- **Embedded shells** (desktop WebViews, mobile PWAs, fullscreen canvases) suppress raw browser context menus, unwanted pinch-zoom or overscroll bounce, and uncollapsible sidebars; respect display cutouts and safe-area insets; and wire hardware Back to close the top overlay or navigate within the app rather than exiting unexpectedly.
+- **Sticky-bottom feeds and logs** auto-scroll on new output only while the viewport is already at or within a small threshold of the bottom. Once the reader scrolls up to read earlier output, hold their position until they scroll back down or press a jump-to-latest control.
+
 ## Finishing
 
 Every deliverable ships with: real content (not lorem, not placeholder names), working interactive states, the full theme set the stack supports, and behavior at the smallest and largest size the surface can take. Anything missing is called out explicitly, never quietly left.

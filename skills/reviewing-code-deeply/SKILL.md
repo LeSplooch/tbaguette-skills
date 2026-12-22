@@ -1,6 +1,6 @@
 ---
 name: reviewing-code-deeply
-description: Use when reviewing someone else's change — a pull request, patch, diff, or commit series — deciding what deserves a comment, whether to block or approve, or how to phrase a concern. Also when a review is generating dozens of comments, when a diff is too large to review carefully, or when reviews keep passing code that later breaks. Also use when a diff applies a guard to every case but one, or when a rule lightens review for changes under a path such as generated output or docs. Also use when the author is something that will revise on command, when a review round has produced instructions but no verdict, or when several rounds have gone by without the change being judged. Covers review priority order, reviewing tests, finding absent cases, and blocking versus non-blocking.
+description: Use when reviewing a PR, patch, diff, or commit series — deciding what deserves a comment, blocking vs approving, or phrasing concerns; when reviews generate too many comments, diffs are too large, or reviews keep passing bugs; when guards omit one case or light review skips generated/docs paths; or when revision rounds lack verdicts. Covers review priority order, reviewing tests, absent cases, and blocking vs non-blocking.
 ---
 
 # Reviewing Code Deeply

@@ -1,6 +1,6 @@
 ---
 name: revalidating-decisions
-description: Use when a recorded decision — an ADR, design doc, wontfix, runbook line, or a comment saying "we can't do X because Y" — appears to rule out the work in front of you, when a constraint is quoted as settled without a date, when a workaround has outlived the thing it worked around, when deciding whether an old choice is still the right one, when an item has sat in a backlog across several passes and each pass re-reads it and re-queues it, or when a recurring or scheduled run keeps re-deriving a question it has already answered. Also use when a step that has always worked is about to be relied on again, when an outcome arrived but the step that was supposed to produce it was refused. Covers separating a decision's principle from its premise, judging which premises decay, re-verifying cheaply, revalidating a deferral before repeating it, and overturning a colleague's call without treating it as an error.
+description: Use when a recorded decision, ADR, wontfix, or constraint appears to rule out current work; when a constraint lacks a date or a workaround outlived its cause; when backlog items or scheduled runs keep re-queuing or re-deriving answered questions; or when relying on a previously working step or outcome whose producing step was refused. Covers separating principles from premises, decaying premises, cheap re-verification, and overturning decisions without blame.
 ---
 
 # Revalidating decisions

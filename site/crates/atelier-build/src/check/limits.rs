@@ -432,6 +432,33 @@ pub fn lfs(repo: &Repo) -> Result<Vec<String>> {
     Ok(problems)
 }
 
+/// Antigravity truncates any SKILL.md body (everything after frontmatter) past
+/// 24,000 bytes, cutting off closing tables and Red flags silently.
+const ANTIGRAVITY_BODY_CAP: usize = 24_000;
+
+pub fn antigravity_24k(repo: &Repo) -> Result<Vec<String>> {
+    let mut problems = Vec::new();
+    for slug in repo.skill_dirs()? {
+        let rel = format!("skills/{slug}/SKILL.md");
+        if !repo.is_file(&rel) {
+            continue;
+        }
+        let text = repo.read(&rel)?;
+        let body = if let Some(rest) = text.strip_prefix("---\n") {
+            rest.split_once("\n---\n").map_or(text.as_str(), |(_, b)| b)
+        } else {
+            text.as_str()
+        };
+        let len = body.len();
+        if len > ANTIGRAVITY_BODY_CAP {
+            problems.push(format!(
+                "{rel}: body is {len} bytes, over Antigravity's {ANTIGRAVITY_BODY_CAP}-byte cap"
+            ));
+        }
+    }
+    Ok(problems)
+}
+
 // ---- the Codex size report ----
 
 /// Codex truncates any SKILL.md loaded through an Agent Plugin manifest at

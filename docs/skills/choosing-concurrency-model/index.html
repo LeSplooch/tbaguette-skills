@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -114,15 +114,15 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-apis/">
       <span class="see-also__name">designing-apis</span>
-      <span class="see-also__summary">Use when defining an interface other code will call — a public function or library entry point, an HTTP or RPC endpoint…</span>
+      <span class="see-also__summary">Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/modeling-errors/">
       <span class="see-also__name">modeling-errors</span>
-      <span class="see-also__summary">Use when deciding how a failure should be represented or handled — choosing between exceptions, result or either types, error codes…</span>
+      <span class="see-also__summary">Use when designing error types, contracts, catch/recover blocks, or choosing exceptions, result types, error codes, panics…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-for-idempotency/">
       <span class="see-also__name">designing-for-idempotency</span>
-      <span class="see-also__summary">Use when an operation can arrive more than once — retries after a timeout with an unknown outcome, at-least-once queues…</span>
+      <span class="see-also__summary">Use when operations can run twice — retries after unknown timeouts, at-least-once queues, restarts, replayed webhooks, double-clicks…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/modeling-state-machines/">
       <span class="see-also__name">modeling-state-machines</span>
@@ -130,15 +130,15 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/drawing-boundaries/">
       <span class="see-also__name">drawing-boundaries</span>
-      <span class="see-also__summary">Use when deciding what belongs together — module, package, crate, library, process…</span>
+      <span class="see-also__summary">Use when deciding module, package, crate, library, process…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/caching-strategy/">
       <span class="see-also__name">caching-strategy</span>
-      <span class="see-also__summary">Use when adding a cache, memo table, CDN layer, or precomputed read path, when users report stale or wrong data after saving a change…</span>
+      <span class="see-also__summary">Use when adding caches, memos, CDNs, or precomputed reads; fixing stale data after saves; choosing TTLs or cache keys; preventing hot-key…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/schema-evolution/">
       <span class="see-also__name">schema-evolution</span>
-      <span class="see-also__summary">Use when changing a contract that is already in production — adding, removing, renaming, or retyping a field in a database schema…</span>
+      <span class="see-also__summary">Use when changing production contracts — DB schemas, serialized formats, stored docs, API payloads…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/data-migrations/">
       <span class="see-also__name">data-migrations</span>
@@ -146,27 +146,27 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/configuration-management/">
       <span class="see-also__name">configuration-management</span>
-      <span class="see-also__summary">Use when adding an environment variable, setting, toggle, or config file entry, when secrets and configuration are tangled together…</span>
+      <span class="see-also__summary">Use when adding env vars, settings, toggles, or config entries; separating secrets from config; debugging staging-vs-prod gaps…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/instrumenting-for-observability/">
       <span class="see-also__name">instrumenting-for-observability</span>
-      <span class="see-also__summary">Use when deciding what to log, measure, or trace, when an incident could not be explained from the telemetry that existed…</span>
+      <span class="see-also__summary">Use when choosing logs, metrics, traces, log levels, alerts, SLIs, or SLOs; when telemetry missed an incident, label cardinality spiked…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">
       <span class="see-also__name">rate-limiting-and-backpressure</span>
-      <span class="see-also__summary">Use when a system is receiving more load than it can serve, when designing throttling, quotas, or 429 responses…</span>
+      <span class="see-also__summary">Use when load exceeds capacity, designing throttling, quotas, or 429s; when queues grow, starve patient work, or fail under retry storms…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/tracking-data-provenance/">
       <span class="see-also__name">tracking-data-provenance</span>
-      <span class="see-also__summary">Use when a record can be written from more than one kind of source — measured, imported, inferred, user-asserted…</span>
+      <span class="see-also__summary">Use when records come from multiple sources (measured, imported, inferred, user-asserted, backfilled)…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/keeping-copies-in-sync/">
       <span class="see-also__name">keeping-copies-in-sync</span>
-      <span class="see-also__summary">Use when the same fact — a version number, a policy document, a lockfile entry…</span>
+      <span class="see-also__summary">Use when a version, policy, lockfile, manifest, or other fact lives in multiple places, when copies drift or a second copy is added…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/building-llm-features/">
       <span class="see-also__name">building-llm-features</span>
-      <span class="see-also__summary">Use when code calls a language model at runtime — adding the first call, choosing or changing the model identifier…</span>
+      <span class="see-also__summary">Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls…</span>
     </a></li>
   </ul>
 </div>

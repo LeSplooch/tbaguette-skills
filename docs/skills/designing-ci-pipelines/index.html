@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>designing-ci-pipelines — Environment and tooling — TBaguette’s Atelier</title>
-<meta name="description" content="Use when building or reworking a CI pipeline, when the build is too slow or nobody trusts its result, when a check fails only in CI…">
+<meta name="description" content="Use when building or fixing CI pipelines, slow or flaky builds, CI-only failures, stale caches, merge gates, retries, fork PR permissions…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="designing-ci-pipelines — Environment and tooling — TBaguette’s Atelier">
-<meta property="og:description" content="Use when building or reworking a CI pipeline, when the build is too slow or nobody trusts its result, when a check fails only in CI…">
+<meta property="og:description" content="Use when building or fixing CI pipelines, slow or flaky builds, CI-only failures, stale caches, merge gates, retries, fork PR permissions…">
 <link rel="canonical" href="/tbaguette-skills/skills/designing-ci-pipelines/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">designing-ci-pipelines</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Environment and tooling</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=designing-ci-pipelines"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when building or reworking a CI pipeline, when the build is too slow or nobody trusts its result, when a check fails only in CI, when a stale cache produces a wrong result, when deciding which checks block a merge, when retries are proposed to make a build green, when a pull request from a fork needs access it must not have, when a job runs an agent over an issue, comment, or pull request someone else wrote, when a scheduled, nightly, or cron job is added, when a slow-cycle job keeps failing on one missing secret, credential, or tool after another, when one that was supposed to be running turns out never to have run, or when a release-time check runs only if the caller sets a flag. Covers stage ordering, enumerating a job's prerequisites in one preflight step rather than one failure per cycle, feedback budgets, cache keys, required versus advisory checks, runner permissions, forcing a scheduled job's first run, making missing proof the failure, and age of last success rather than status of last run.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when building or fixing CI pipelines, slow or flaky builds, CI-only failures, stale caches, merge gates, retries, fork PR permissions, agent jobs over untrusted issues or PRs, scheduled or cron jobs missing secrets or never running, or flag-gated release checks. Covers stage ordering, preflight prerequisite checks, feedback budgets, cache keys, required vs advisory gates, runner permissions, forcing first scheduled runs, and age of last success.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=designing-ci-pipelines">Cited by 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/evaluating-llm-output/">evaluating-llm-output</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-agent-instructions/">writing-agent-instructions</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reproducible-environments/">reproducible-environments</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/automating-repetition/">automating-repetition</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=designing-ci-pipelines">Cites 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/flaky-test-triage/">flaky-test-triage</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/choosing-test-scope/">choosing-test-scope</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/configuration-management/">configuration-management</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/confirming-before-claiming-done/">confirming-before-claiming-done</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reproducible-environments/">reproducible-environments</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -139,11 +139,11 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/portable-shell-scripting/">
       <span class="see-also__name">portable-shell-scripting</span>
-      <span class="see-also__summary">Use when writing or reviewing a shell script, when a script works in one shell but fails in another…</span>
+      <span class="see-also__summary">Use when writing or reviewing shell scripts, fixing shell portability, quoting or word-splitting bugs, silent failures…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/reproducible-environments/">
       <span class="see-also__name">reproducible-environments</span>
-      <span class="see-also__summary">Use when a build or test passes on one machine and fails on another, when an old tag or release can no longer be rebuilt…</span>
+      <span class="see-also__summary">Use when builds or tests differ across machines, tags cannot be rebuilt, setup fails without docs, builds drift without commits…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/upgrading-dependencies/">
       <span class="see-also__name">upgrading-dependencies</span>
@@ -155,11 +155,11 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/tending-tbaguette/">
       <span class="see-also__name">tending-tbaguette</span>
-      <span class="see-also__summary">Use at the start of every conversation, in any project or repo…</span>
+      <span class="see-also__summary">Use at the start of every conversation, in any repo, to capture project-agnostic lessons while using TBaguette — generalizable corrections…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/automating-repetition/">
       <span class="see-also__name">automating-repetition</span>
-      <span class="see-also__summary">Use when a manual sequence has been repeated often enough to consider scripting it, when deciding whether a task is worth automating…</span>
+      <span class="see-also__summary">Use when a manual sequence repeats enough to script, a script is untrusted or half-succeeded, a scheduled job fails silently…</span>
     </a></li>
   </ul>
 </div>

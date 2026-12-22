@@ -1,6 +1,6 @@
 ---
 name: red-teaming-your-own-work
-description: Use when a change, plan, design, recommendation, or answer is finished and has been examined only by whoever produced it, when nothing looks wrong and nothing has been tried to make it look wrong, before handing off work someone will act on, or after a previous delivery came back with a defect a single skeptical pass would have caught. Also use when a measurement has just confirmed a result you are about to act on, when a search or benchmark came back with nothing and that null is about to be reported as nothing being there, when a draft cites a document, spec, or API from memory rather than a reopened copy, or when an artifact built for the author and a few testers is about to be published to end users. Covers adversarial self-review, attack checklists, re-testing a confirmed number for its shape, reopening every cross-reference, auditing what a shipped artifact does on a stranger’s machine, bounding a null by the smallest effect the search could have seen, and bounded review passes.
+description: Use when a change, plan, design, or recommendation has been reviewed only by its author, before handing off work others act on, or after defects slipped through; when trusting a confirmed measurement, a null search/benchmark, or a recalled citation; or before publishing an internal artifact to end users. Covers adversarial self-review, attack checklists, result-shape checks, reopening cross-references, stranger-machine audits, and bounding nulls.
 ---
 
 # Red-teaming your own work

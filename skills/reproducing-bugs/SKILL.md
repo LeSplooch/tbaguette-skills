@@ -1,6 +1,6 @@
 ---
 name: reproducing-bugs
-description: Use when a bug report must be turned into a failure that happens on demand, when a defect cannot be reproduced locally, when it only occurs in production or for a single user, when a failure is intermittent or shows up at a low rate, when a probe or measurement returns plausible values that might just be defaults, when a search of a built or transformed artifact for a changed string comes back absent, or when a fix has no test that proves it. Covers missing report variables, minimal reproductions, input reduction, flake rates, validating the harness before trusting it, and capturing evidence instead of guessing.
+description: Use when a bug report must be turned into a failure on demand, when a defect cannot be reproduced locally, when it occurs only in production or for a single user, when it is intermittent or low-rate, when probes return plausible values that might be defaults, or when a search of a built artifact returns absent. Covers missing report variables, minimal reproductions, input reduction, flake rates, validating the harness, and capturing evidence.
 ---
 
 # Reproducing bugs

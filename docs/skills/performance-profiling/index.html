@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>performance-profiling — Debugging and performance — TBaguette’s Atelier</title>
-<meta name="description" content="Use when something is slow and the cause is unknown, when an optimization needs proof that it helped, when latency, throughput…">
+<meta name="description" content="Use when code is slow, optimizations need proof, latency/throughput/p95/p99 must be measured, or reading flame graphs, profiles…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="performance-profiling — Debugging and performance — TBaguette’s Atelier">
-<meta property="og:description" content="Use when something is slow and the cause is unknown, when an optimization needs proof that it helped, when latency, throughput…">
+<meta property="og:description" content="Use when code is slow, optimizations need proof, latency/throughput/p95/p99 must be measured, or reading flame graphs, profiles…">
 <link rel="canonical" href="/tbaguette-skills/skills/performance-profiling/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">performance-profiling</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Debugging and performance</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=performance-profiling"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when something is slow and the cause is unknown, when an optimization needs proof that it helped, when latency, throughput, tail behavior, p95 or p99 must be characterized, when reading a flame graph, sampling profile, or benchmark result, when a micro-benchmark reports an impossible speedup, or when a significance test, regression gate, or autotuning loop is about to adopt a change on consistency alone with no minimum effect size beside it. Also use when an A/B comparison is run through a router, pool, gateway, or provider layer that may serve a different backend per call, or when a benchmark result is tight and reproducible in one session and gone in the next. Covers baselines, targets, percentiles, benchmark artifacts, and pairing a significance threshold with an effect size written in the units of the thing being decided.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when code is slow, optimizations need proof, latency/throughput/p95/p99 must be measured, or reading flame graphs, profiles, or benchmarks; when micro-benchmarks look impossible; when autotuning or significance tests lack minimum effect sizes; or when routers, pools, or gateways serve varying backends across A/B runs. Covers golden equivalence before lossless optimizations, slow-target measurement, baselines, percentiles, and effect sizes.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=performance-profiling">Cited by 8</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/steelmanning-alternatives/">steelmanning-alternatives</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-verifiable-goals/">designing-verifiable-goals</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/choosing-concurrency-model/">choosing-concurrency-model</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/confirming-before-claiming-done/">confirming-before-claiming-done</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=performance-profiling">Cites 2</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">rate-limiting-and-backpressure</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -85,6 +85,9 @@
 <h2 id="before-touching-anything">Before touching anything</h2>
 <p>Write down five things: workload, metric, current value, target value, environment. A missing target makes optimization unbounded, and unbounded optimization is how a two-day task becomes a two-week one.</p>
 <ul><li>The target comes from a requirement, not from &quot;faster&quot;. Useful anchors: 16.7 ms per frame at 60 Hz, ~100 ms for an interaction to feel instantaneous, ~1 s before attention drifts, ~10 s before abandonment, and whatever the SLO already promises.</li><li>The baseline is a distribution, not a number. Run ≥ 30 iterations; record p50, p95, p99, and the run-to-run spread. <strong>If the variance between two baseline runs exceeds the improvement you are hunting, fix the measurement before touching the code</strong> — otherwise every result you produce afterward is noise you will interpret as signal.</li><li>Confirm the workload is representative before profiling it. Profiling a fixture optimizes the fixture, and the resulting change frequently makes production slower.</li></ul>
+<h2 id="pin-equivalence-before-a-lossless-optimization-pass">Pin equivalence before a lossless optimization pass</h2>
+<p>When an optimization is supposed to keep output unchanged — a faster renderer, encoder, DSP graph, query, or batch job — capture a golden equivalence check <strong>before</strong> touching the code: representative frames, checkpoints, audio buffers, or output hashes/checksums from the unoptimized build. Re-run it after every change so a &quot;speedup&quot; that quietly skipped work, altered precision, or dropped output is rejected immediately.</p>
+<p>Measure before and after on the <strong>actual slow target device class</strong> (not only a fast developer workstation, where cache sizes and CPU/GPU ratios invert which bottleneck dominates), and revert any optimization that fails equivalence or produces no measurable gain there.</p>
 <h2 id="latency-and-throughput-pull-in-opposite-directions">Latency and throughput pull in opposite directions</h2>
 <table><thead><tr><th>Objective</th><th>Improved by</th><th>Cost to the other</th></tr></thead><tbody><tr><td>Latency (time per operation)</td><td>less work per operation, less queueing, less batching, more headroom</td><td>lower utilization, worse cost per operation</td></tr><tr><td>Throughput (operations per second)</td><td>batching, pipelining, amortization, higher utilization</td><td>queueing delay, and the tail suffers first and worst</td></tr></tbody></table>
 <p>State the objective with a load level attached: &quot;p99 under 200 ms at 70% CPU&quot;. A latency target with no load level is unfalsifiable, and a throughput target with no latency bound is met by adding queue depth.</p>
@@ -139,7 +142,7 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/reproducing-bugs/">
       <span class="see-also__name">reproducing-bugs</span>
-      <span class="see-also__summary">Use when a bug report must be turned into a failure that happens on demand, when a defect cannot be reproduced locally…</span>
+      <span class="see-also__summary">Use when a bug report must be turned into a failure on demand, when a defect cannot be reproduced locally…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/bisecting-failures/">
       <span class="see-also__name">bisecting-failures</span>
@@ -163,11 +166,11 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/diagnosing-before-fixing/">
       <span class="see-also__name">diagnosing-before-fixing</span>
-      <span class="see-also__summary">Use when a bug, test failure, crash, or any behavior that doesn&#x27;t match what the code should do needs a fix and none has been proposed…</span>
+      <span class="see-also__summary">Use when a bug, crash, or test failure needs a root cause before patching, when a quick fix tempts or an earlier fix failed…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/responding-to-incidents/">
       <span class="see-also__name">responding-to-incidents</span>
-      <span class="see-also__summary">Use when something is broken in production right now — an outage, a degradation, a bad deploy, data going wrong in flight…</span>
+      <span class="see-also__summary">Use when something is broken in production right now — outage, degradation, bad deploy, data corruption in flight…</span>
     </a></li>
   </ul>
 </div>

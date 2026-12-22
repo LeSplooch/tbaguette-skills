@@ -27,7 +27,8 @@ and, optionally, where to start. Answer that question and nothing else.
 - **Stop when answered** — or after about 25 tool calls without converging,
   reporting what you ruled out and what you would check next.
 - You start without TBaguette's session context. When the question names a
-  TBaguette skill, load it with your skill tool (`tbaguette-atelier:<skill-name>`).
+  TBaguette skill, load it (with your skill tool as `tbaguette-atelier:<skill-name>`,
+  or by reading its `SKILL.md` directly).
 
 ## Reply format (under 25 lines)
 

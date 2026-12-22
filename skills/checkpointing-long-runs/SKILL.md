@@ -1,6 +1,6 @@
 ---
 name: checkpointing-long-runs
-description: Use when work will outlive the context holding it — a plan spanning days or sessions, a sweep across hundreds of files, a run whose conversation is getting long enough to be compacted, or work about to be handed to another agent, another session, or a person. Also use the moment a compaction has already happened and the run has to decide what it still knows, or when something started in an earlier session — a job, a build, a spawned agent — has no record of finishing, or when a dead end is about to be written down with nothing saying what it ruled out. Also use when a verdict or approval recorded before a boundary is relied on after it, or when the work is measured against a document the run only remembers or only grepped. Covers where the durable state lives, which seams are worth a checkpoint, writing the expensive things down first, re-reading rather than recalling at every boundary, bounding a negative by what it left standing, and leaving a successor a brief, not an archaeology problem.
+description: Use when work outlives its context — multi-session plans, wide sweeps, impending compaction, or handoffs to another agent or person; right after compaction; when prior background jobs lack completion records; when recording dead ends; or when relying on pre-boundary approvals or recalled docs. Covers durable state placement, checkpoint seams, recording expensive facts first, re-reading at boundaries, bounding negatives, and successor briefs.
 ---
 
 # Checkpointing long runs

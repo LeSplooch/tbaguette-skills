@@ -1,6 +1,6 @@
 ---
 name: reproducible-environments
-description: Use when a build or test passes on one machine and fails on another, when an old tag or release can no longer be rebuilt, when onboarding needs undocumented setup steps, when a build breaks though no commit changed, when two builds of the same commit produce different artifacts, when a script or recipe that reproduces an expensive step lives only in a scratch or temp directory, or when choosing between a version manager, a container, and a hermetic build. Covers pinning, lockfiles, toolchain declaration, isolation, and determinism. Also use when a verification step launches the real built artifact, when a check that was supposed to touch nothing may have run against a real profile, store, or credential, or when a client, device, or test build is about to be pointed at a copy of a service isolated by its own ports and config.
+description: Use when builds or tests differ across machines, tags cannot be rebuilt, setup fails without docs, builds drift without commits, artifacts differ per run, scripts live in scratch dirs, or choosing containers vs version managers vs hermetic builds. Covers pinning, lockfiles, toolchain declaration, isolation, determinism, launching real artifacts, and protecting real profiles, stores, or credentials during checks.
 ---
 
 # Reproducible environments

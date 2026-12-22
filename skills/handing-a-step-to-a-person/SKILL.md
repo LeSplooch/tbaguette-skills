@@ -1,6 +1,6 @@
 ---
 name: handing-a-step-to-a-person
-description: Use when about to tell the person to run a command, click something, open a page, paste a value, or do any part of the work by hand, especially when they delegated it, when they have already said yes once and the next sentence would ask again, when they have said where they are or what they cannot reach, or when several machines, accounts, or windows are in play. Also use when a person asks "can't you do it?", says "run it yourself", or asks which machine or which window was meant, or when what they said go-ahead to is about to be stretched to cover the next step. Covers checking whether the step is really theirs, not re-asking a grant, scoping a go-ahead to the step it named, writing a step that can be done from where the reader is, batching what is blocked into one ask, and confirming the result yourself.
+description: Use when about to ask a person to run a command, click, open, paste, or finish delegated work; when they have already approved once, stated context or limits, or asked 'can't you do it?'; or when multiple machines, accounts, or windows are in play. Covers checking if a step is really theirs, not re-asking grants, scoped approvals, reachable instructions, batching blocked steps, and confirming results.
 ---
 
 # Handing a step to a person

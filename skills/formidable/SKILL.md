@@ -1,6 +1,6 @@
 ---
 name: formidable
-description: Use when a UI, an idea for a UI, or a project with no interface yet should be taken past what was asked and made outstanding. Also use when designing, redesigning, critiquing, auditing, polishing, or hardening any user interface on any stack — web, native mobile, desktop, terminal or TUI, CLI output, game HUD, embedded and e-ink displays, XR and spatial, email, print and PDF, or voice and chat. Covers visual hierarchy, layout, spacing, typography, color, motion, iconography, information density, interaction states, accessibility, latency and perceived performance, theming and tokens, UX copy, error and empty states, internationalization, and cross-stack design systems. Also use when an interface feels generic, bland, cluttered, dated, or inconsistent, when a state or animation the code defines does not show in a capture, when someone wants to know what the best products in this domain do here or wants the design to draw on them, or when a design must be carried faithfully from one stack to another.
+description: Use when designing, elevating, redesigning, critiquing, auditing, polishing, or hardening any UI — web, native mobile, desktop, TUI, CLI output, game HUD, embedded/e-ink, XR, email, print/PDF, or voice/chat. Covers hierarchy, layout, type, color, motion, icons, density, states, accessibility, perceived latency, tokens, copy, i18n, input/shell boundaries, cross-stack porting, domain exemplars, and missing capture states.
 user-invocable: true
 argument-hint: "[elevate|shape|audit|critique|polish|harden|densify|calm|animate|typeset|colorize|port|tokens|onboard] [target]"
 ---
@@ -87,6 +87,7 @@ Read these in order and take the first that fits.
 - **The ask leaves the standard to you:** run `elevate`. Stack file, incumbent truth, the bar, then build past the ask.
 - **Two commands fit:** ask once, then commit. `elevate` does not get to absorb a request that wanted `shape`, `tokens`, or `calm` — `calm` especially, whose output is elevate's inverse.
 - **Ambiguous stack:** ask which surface. Never guess between web and native.
+- **Not for:** auditing perceptual non-UI artifacts — rendered audio waveforms, video timelines, 3D scenes, or generated assets. Use `verifying-perceptual-output`.
 
 ## Non-negotiables across every stack
 
@@ -100,6 +101,7 @@ These survive the envelope. A stack that cannot satisfy one owes an explicit sub
 - **Perceived latency is design.** Under ~100ms feels instant; acknowledge by ~1s; explain and offer escape past ~10s. Meeting the budget beats animating the wait.
 - **Motion respects the user's reduced-motion preference** wherever the platform exposes one, and never carries information that exists nowhere else.
 - **Text can grow.** Translations run 30–40% longer than English, users raise font sizes, and data is longer than your placeholder. Layouts that only fit the sample string are broken.
+- **Input and shell boundaries stay clean.** Global shortcuts ignore focused inputs and compose chords; closed overlays drop pointer events and click-outside ignores clicks inside; embedded shells suppress raw browser chrome and respect safe areas and hardware Back; auto-scrolling feeds stay put once the reader scrolls up (see [reference/craft-floor.md](reference/craft-floor.md)).
 - **Ambition never spends a non-negotiable.** An elevated surface still measures its contrast, still designs every state, still honors reduced motion. Every rule above survives every level of ambition.
 
 ## Refuse

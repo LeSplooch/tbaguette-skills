@@ -1,6 +1,6 @@
 ---
 name: caching-strategy
-description: Use when adding a cache, memo table, CDN layer, or precomputed read path, when users report stale or wrong data after saving a change, when choosing a TTL or cache key, when an expiring hot key or a cold restart floods the origin, when one tenant or locale sees another's data, when deciding whether a TTL should be chosen by the consumer or declared by each response, or when latency work tempts a cache in front of a slow query. Also use when a cached or memoized value has to come out the same on two machines, when a key is derived from an object's identity rather than its content, or when a hit rate stays low and the requests are routed or load-balanced before they reach the cache. Also use when reuse is decided by how long a leading run of the material matches rather than by a whole key, or when a cache whose inputs barely change is missing far more often than that should allow.
+description: Use when adding caches, memos, CDNs, or precomputed reads; fixing stale data after saves; choosing TTLs or cache keys; preventing hot-key floods, cold restarts, or cross-tenant/locale leaks; deciding consumer vs server TTLs; matching cross-machine memoization; or hashing identity over content. Also for low hit rates under load-balanced routing or prefix-based reuse.
 ---
 
 # Caching strategy

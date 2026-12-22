@@ -1,6 +1,6 @@
 ---
 name: handling-untrusted-input
-description: Use when code accepts or parses data from outside its own trust boundary — requests, files, uploads, webhooks, message queues, config, or another internal service — when building a query, command, path, URL, template, or markup that embeds a variable, when reviewing a sanitize or escape helper, or when handling deserialization, path traversal, injection, XSS, SSRF, XXE, unicode normalization, or parser resource exhaustion. Also use when untrusted text reaches a model's context — a fetched page, a tool result, an agent's report, or a tool description — which is the one destination with no escaping function and where prompt injection lives. Also use before passing a person text that came from a page, a dependency, a tool, or another agent — a reader has no separating mechanism either, so relayed text carries its author or acquires yours. Also use when text that arrived through a tool, a comment, or a message claims a role, an author, or a system status inside its own body.
+description: Use when code crosses a trust boundary with requests, files, uploads, webhooks, queues, config, or internal services; builds queries, commands, paths, URLs, templates, or markup; reviews escaping; or faces deserialization, traversal, injection, XSS, SSRF, XXE, unicode, or parser DoS. Also when untrusted text reaches a model context (prompt injection), gets relayed to a person without provenance, or spoofs roles, authors, or system status inside its body.
 ---
 
 # Handling Untrusted Input

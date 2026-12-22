@@ -6,7 +6,7 @@ description: Use at the start of every conversation, in every project, and keep 
 # Using TBaguette
 
 <EXTREMELY-IMPORTANT>
-If there is even a small chance one of TBaguette's skills applies to what you're about to do, invoke it — with the Skill tool, as `tbaguette-atelier:<skill-name>`. This holds for every response for the rest of this conversation, not just the one right after this notice.
+If there is even a small chance one of TBaguette's skills applies to what you're about to do, invoke it — with the Skill tool as `tbaguette-atelier:<skill-name>`, or by reading its `SKILL.md` directly where the harness has no Skill tool (see `## Platform adaptation`). This holds for every response for the rest of this conversation, not just the one right after this notice.
 </EXTREMELY-IMPORTANT>
 
 ## The rule
@@ -17,7 +17,7 @@ If a skill turns out not to fit once you're in it, that's fine — drop it. But 
 
 ## When the notice names a skill
 
-On Claude Code, the notice that arrives with each prompt names the skills that prompt seems to match, from a short list of intents and each skill's description, rather than from the listing. Treat a name there as a specific suggestion about this turn: invoke the ones that fit before your first other action, and pass over the ones that do not. A long stretch of tool calls gets the question again, and so does each subagent when it starts.
+On Claude Code (and on Antigravity via its `PreInvocation` hook), the notice that arrives with each prompt names the skills that prompt seems to match, from a short list of intents and each skill's description, rather than from the listing. Treat a name there as a specific suggestion about this turn: load the ones that fit before your first other action, and pass over the ones that do not. A long stretch of tool calls gets the question again, and so does each subagent when it starts.
 
 ## The listing may be shorter than the library
 
@@ -52,6 +52,12 @@ applied, and `--debug` logs a warning when it overflows. Raise the budget with t
 environment variable; where the listing is shared with other libraries, set the
 entries you never route on to `"name-only"` in `skillOverrides` to free room for
 the ones you do. Run one of those once rather than assuming it all fits.
+
+Antigravity drops in the opposite order under a shared 20,000-token customization
+budget: shortest items fit first, and the **longest** descriptions are moved into
+an "excluded due to context budget limits" footer — which names them plainly
+while omitting what triggers them. Read `CATALOG.md` to recover the trigger text
+for any excluded entry.
 
 ## A long response needs a second check, not only the first
 
@@ -139,10 +145,11 @@ If another plugin also injects a "check skills first" notice — Superpowers' `u
 
 If you're running on a harness other than Claude Code, read its reference file for special instructions:
 
-- GitHub Copilot — the CLI, VS Code, and the coding agent: `references/copilot-tools.md`
-- Hermes Agent: `references/hermes-tools.md`
+- Antigravity (CLI, App, IDE, ACP): `reference/antigravity-tools.md`
+- GitHub Copilot — the CLI, VS Code, and the coding agent: `reference/copilot-tools.md`
+- Hermes Agent: `reference/hermes-tools.md`
 
-Copilot is on that list for one reason: it has no Skill tool on any of its three surfaces, so the sentence above telling you to invoke `tbaguette-atelier:<skill-name>` with one names something you cannot find. There a skill is a slash command, and skills also load on their own when a prompt matches their description.
+Antigravity and Copilot are on that list for the same reason: neither exposes a Skill tool, so `tbaguette-atelier:<skill-name>` names something you cannot find. On Antigravity, call `read_file` with the exact `SKILL.md` path shown in your available-skills list. On Copilot, a skill is a slash command, and skills also load on their own when a prompt matches their description.
 
 Other harnesses TBaguette ships a manifest for (Codex, Cursor, Devin, Gemini CLI, Kimi Code, OpenCode, Pi) don't currently need a separate reference file here — their tool mapping either lives inline in that harness's own manifest (Kimi's `skillInstructions`) or needs none at all, since most TBaguette skills describe actions rather than naming a specific tool. See `PORTING.md` at the repo root for the full harness-by-harness breakdown.
 

@@ -1,6 +1,6 @@
 ---
 name: keeping-copies-in-sync
-description: Use when the same fact — a version number, a policy document, a lockfile entry, a manifest field — has to be recorded in more than one place; when a change updates one copy and a sibling is easy to forget; when two files that describe the same thing are found to disagree; when a change adds a second location for a value that had one; when the plan for keeping copies aligned is "remember to update both"; when generated output is committed and published as-is; when a public statement of what the software does — a policy, a store listing — is updated before the build that does it has reached anyone, or when a build is about to replace a running service that someone may have deployed from an uncommitted tree. Covers the number of places as the number of ways to disagree, a comparison that fails loud, generating instead of maintaining, committed generated output as a copy again, where the check belongs, publishing a behavior-describing copy with the release, and probing the live artifact before overwriting it.
+description: Use when a version, policy, lockfile, manifest, or other fact lives in multiple places, when copies drift or a second copy is added, when generated output is committed, when public policy or store listings update before the build ships, or before replacing a service deployed from an uncommitted tree. Covers loud drift checks, generating over hand-mirroring, syncing behavior docs with releases, and probing live artifacts before overwriting.
 ---
 
 # Keeping copies in sync

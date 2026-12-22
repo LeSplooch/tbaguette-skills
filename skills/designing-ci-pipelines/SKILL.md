@@ -1,6 +1,6 @@
 ---
 name: designing-ci-pipelines
-description: Use when building or reworking a CI pipeline, when the build is too slow or nobody trusts its result, when a check fails only in CI, when a stale cache produces a wrong result, when deciding which checks block a merge, when retries are proposed to make a build green, when a pull request from a fork needs access it must not have, when a job runs an agent over an issue, comment, or pull request someone else wrote, when a scheduled, nightly, or cron job is added, when a slow-cycle job keeps failing on one missing secret, credential, or tool after another, when one that was supposed to be running turns out never to have run, or when a release-time check runs only if the caller sets a flag. Covers stage ordering, enumerating a job's prerequisites in one preflight step rather than one failure per cycle, feedback budgets, cache keys, required versus advisory checks, runner permissions, forcing a scheduled job's first run, making missing proof the failure, and age of last success rather than status of last run.
+description: Use when building or fixing CI pipelines, slow or flaky builds, CI-only failures, stale caches, merge gates, retries, fork PR permissions, agent jobs over untrusted issues or PRs, scheduled or cron jobs missing secrets or never running, or flag-gated release checks. Covers stage ordering, preflight prerequisite checks, feedback budgets, cache keys, required vs advisory gates, runner permissions, forcing first scheduled runs, and age of last success.
 ---
 
 # Designing CI pipelines

@@ -419,6 +419,11 @@ pub fn gates() -> Vec<Gate> {
             limits::text_256kib
         ),
         gate!(
+            "limits-antigravity-24k",
+            "every SKILL.md body fits under Antigravity's 24,000-byte limit",
+            limits::antigravity_24k
+        ),
+        gate!(
             "limits-file-count",
             "no more than 512 tracked files",
             limits::file_count

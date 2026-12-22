@@ -1,6 +1,6 @@
 ---
 name: handing-off-for-review
-description: Use when completing a task or feature and about to hand it off before merging, when stuck and a fresh perspective would help, before a risky refactor to establish a baseline, after fixing a complex or subtle bug, or before sending a change to a project whose maintainers you do not work with. Covers what context a reviewer — human or subagent — needs up front, what to flag before they have to find it, when a request is premature, and what shape to ask the response back in. Also use when a change merged from parallel workers is too large for one reviewer and will be read by several, and their findings have to be ranked.
+description: Use when handing off a change before merging, when stuck and needing a fresh perspective, before a risky refactor, after fixing a complex bug, or before contributing to external repos. Covers context verification, upfront flags, premature requests, response shape, and ranking findings when parallel work splits across multiple reviewers.
 ---
 
 # Handing off for review

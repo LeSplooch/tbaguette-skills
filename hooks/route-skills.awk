@@ -50,9 +50,15 @@ FILENAME ~ /skill-index[.]tsv$/ {
 { payload = payload $0 " " }
 
 END {
-    if (!match(payload, /"prompt"[ ]*:[ ]*"([^"\\]|\\.)*"/)) exit 0
-    text = substr(payload, RSTART, RLENGTH)
-    sub(/^"prompt"[ ]*:[ ]*"/, "", text)
+    if (match(payload, /"prompt"[ ]*:[ ]*"([^"\\]|\\.)*"/)) {
+        text = substr(payload, RSTART, RLENGTH)
+        sub(/^"prompt"[ ]*:[ ]*"/, "", text)
+    } else if (match(payload, /"lastUserInput"[ ]*:[ ]*"([^"\\]|\\.)*"/)) {
+        text = substr(payload, RSTART, RLENGTH)
+        sub(/^"lastUserInput"[ ]*:[ ]*"/, "", text)
+    } else {
+        exit 0
+    }
     if (text ~ /^[ ]*</) exit 0     # a task notification or scheduled run, not a person asking
     if (text ~ /\[(watch|climb)\]|plugin sent a message/) exit 0     # a mod's own prompt
     if (length(text) > MAX_CHARS) exit 0

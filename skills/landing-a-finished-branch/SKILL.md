@@ -1,6 +1,6 @@
 ---
 name: landing-a-finished-branch
-description: Use when implementation is done and its tests are green and it's time to decide how the branch lands, when choosing between a local merge, a pushed pull request, or leaving a branch alone, or when a worktree and its branch need to be torn down after the work has actually landed. Also use when what is about to land carries work by another agent or colleague who has not said it is ready, or when a push on a shared branch would also publish another session's unpushed commits. Covers verifying the tree that's really about to ship, confirming the base branch, the merge/rebase/squash decision and what each does to history, and cleanup ownership for worktrees and branches.
+description: Use when implementation is done and tests are green — deciding how the branch lands (merge, rebase, squash), choosing a publisher or worktree cleanup ownership; when sharing a branch carrying another agent's or colleague's unfinished edits, or when planning to push on a shared branch would publish uncommitted or unpushed commits. Covers verifying the tree that ships, confirming the base branch, and cleanup ownership.
 ---
 
 # Landing a finished branch

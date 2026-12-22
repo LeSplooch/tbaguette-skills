@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>tracking-data-provenance — Designing systems — TBaguette’s Atelier</title>
-<meta name="description" content="Use when a record can be written from more than one kind of source — measured, imported, inferred, user-asserted…">
+<meta name="description" content="Use when records come from multiple sources (measured, imported, inferred, user-asserted, backfilled)…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="tracking-data-provenance — Designing systems — TBaguette’s Atelier">
-<meta property="og:description" content="Use when a record can be written from more than one kind of source — measured, imported, inferred, user-asserted…">
+<meta property="og:description" content="Use when records come from multiple sources (measured, imported, inferred, user-asserted, backfilled)…">
 <link rel="canonical" href="/tbaguette-skills/skills/tracking-data-provenance/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">tracking-data-provenance</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Designing systems</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=tracking-data-provenance"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when a record can be written from more than one kind of source — measured, imported, inferred, user-asserted, or backfilled — when a field encodes how strongly something is believed, when an outside recommendation could trip a threshold meant for first-party evidence, when designing an import or sync path, when a value's origin has to survive into an audit, a model, or an automated decision, when a source that still responds may be serving a frozen value, or when a version, source, or origin field is about to be given a default. Covers separating write paths by origin, provenance fields, confidence laundering, why a field defaulted to the current value can never record ignorance, two-sided compatibility checks where a version marks a change in meaning, and promotion rules.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when records come from multiple sources (measured, imported, inferred, user-asserted, backfilled), when confidence or provenance must survive audits, models, or decisions, when outside claims could trip thresholds meant for first-party evidence, when importing or syncing, when sources respond frozen, or when defaults hide ignorance. Covers separate write paths, provenance fields, confidence laundering, two-sided version checks, and promotion rules.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=tracking-data-provenance">Cited by 7</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/calibrating-confidence/">calibrating-confidence</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/routing-around-capability-gaps/">routing-around-capability-gaps</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracing-data-flow/">tracing-data-flow</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/schema-evolution/">schema-evolution</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=tracking-data-provenance">Cites 3</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracing-data-flow/">tracing-data-flow</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/schema-evolution/">schema-evolution</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -128,15 +128,15 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-apis/">
       <span class="see-also__name">designing-apis</span>
-      <span class="see-also__summary">Use when defining an interface other code will call — a public function or library entry point, an HTTP or RPC endpoint…</span>
+      <span class="see-also__summary">Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/modeling-errors/">
       <span class="see-also__name">modeling-errors</span>
-      <span class="see-also__summary">Use when deciding how a failure should be represented or handled — choosing between exceptions, result or either types, error codes…</span>
+      <span class="see-also__summary">Use when designing error types, contracts, catch/recover blocks, or choosing exceptions, result types, error codes, panics…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-for-idempotency/">
       <span class="see-also__name">designing-for-idempotency</span>
-      <span class="see-also__summary">Use when an operation can arrive more than once — retries after a timeout with an unknown outcome, at-least-once queues…</span>
+      <span class="see-also__summary">Use when operations can run twice — retries after unknown timeouts, at-least-once queues, restarts, replayed webhooks, double-clicks…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/choosing-concurrency-model/">
       <span class="see-also__name">choosing-concurrency-model</span>
@@ -148,15 +148,15 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/drawing-boundaries/">
       <span class="see-also__name">drawing-boundaries</span>
-      <span class="see-also__summary">Use when deciding what belongs together — module, package, crate, library, process…</span>
+      <span class="see-also__summary">Use when deciding module, package, crate, library, process…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/caching-strategy/">
       <span class="see-also__name">caching-strategy</span>
-      <span class="see-also__summary">Use when adding a cache, memo table, CDN layer, or precomputed read path, when users report stale or wrong data after saving a change…</span>
+      <span class="see-also__summary">Use when adding caches, memos, CDNs, or precomputed reads; fixing stale data after saves; choosing TTLs or cache keys; preventing hot-key…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/schema-evolution/">
       <span class="see-also__name">schema-evolution</span>
-      <span class="see-also__summary">Use when changing a contract that is already in production — adding, removing, renaming, or retyping a field in a database schema…</span>
+      <span class="see-also__summary">Use when changing production contracts — DB schemas, serialized formats, stored docs, API payloads…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/data-migrations/">
       <span class="see-also__name">data-migrations</span>
@@ -164,23 +164,23 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/configuration-management/">
       <span class="see-also__name">configuration-management</span>
-      <span class="see-also__summary">Use when adding an environment variable, setting, toggle, or config file entry, when secrets and configuration are tangled together…</span>
+      <span class="see-also__summary">Use when adding env vars, settings, toggles, or config entries; separating secrets from config; debugging staging-vs-prod gaps…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/instrumenting-for-observability/">
       <span class="see-also__name">instrumenting-for-observability</span>
-      <span class="see-also__summary">Use when deciding what to log, measure, or trace, when an incident could not be explained from the telemetry that existed…</span>
+      <span class="see-also__summary">Use when choosing logs, metrics, traces, log levels, alerts, SLIs, or SLOs; when telemetry missed an incident, label cardinality spiked…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">
       <span class="see-also__name">rate-limiting-and-backpressure</span>
-      <span class="see-also__summary">Use when a system is receiving more load than it can serve, when designing throttling, quotas, or 429 responses…</span>
+      <span class="see-also__summary">Use when load exceeds capacity, designing throttling, quotas, or 429s; when queues grow, starve patient work, or fail under retry storms…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/keeping-copies-in-sync/">
       <span class="see-also__name">keeping-copies-in-sync</span>
-      <span class="see-also__summary">Use when the same fact — a version number, a policy document, a lockfile entry…</span>
+      <span class="see-also__summary">Use when a version, policy, lockfile, manifest, or other fact lives in multiple places, when copies drift or a second copy is added…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/building-llm-features/">
       <span class="see-also__name">building-llm-features</span>
-      <span class="see-also__summary">Use when code calls a language model at runtime — adding the first call, choosing or changing the model identifier…</span>
+      <span class="see-also__summary">Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls…</span>
     </a></li>
   </ul>
 </div>

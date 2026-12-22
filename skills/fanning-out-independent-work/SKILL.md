@@ -1,6 +1,6 @@
 ---
 name: fanning-out-independent-work
-description: Use when two or more tasks look independent enough to hand to separate agents — unrelated failures, disjoint subsystems, a batch of scoped deliverables, parallel investigations. Also use when a fan-out costs noticeably more than expected, when several workers will run heavy builds or test suites on one machine, or when deciding how uniform sibling agents' models, tools, or working directories need to be. Covers telling genuine independence from work that only looks independent, avoiding collisions when agents share files or resources, writing prompts that stand alone, and reconciling results once parallel work returns.
+description: Use when two or more tasks are independent enough to hand to separate agents — unrelated failures, disjoint subsystems, parallel investigations, or scoped deliverables; when fan-out costs exceed expectations; when heavy builds run on shared machines; or when deciding models, tools, or working directories. Covers true independence, ownership boundaries, standalone briefs, and reconciling results.
 ---
 
 # Fanning out independent work

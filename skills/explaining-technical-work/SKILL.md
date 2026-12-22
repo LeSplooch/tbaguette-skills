@@ -1,6 +1,6 @@
 ---
 name: explaining-technical-work
-description: Use when writing an explanation of technical work for another person — a status update, a summary of a change or an investigation, a handoff, an escalation, a design walkthrough, or a recommendation. Also when the reader is not in the code, unsure how much detail to include, or when a draft has become a narrative of what was tried. Also use when the writing is a surface a reader watches while the work is still running — a progress pane, an activity log, a status line, a streaming update — or when a long operation has gone silent, or when what reaches the reader is the system's own internals because that is what was nearest to hand. Covers leading with the conclusion, altitude, naming uncertainty, length, and writing for a reader who cannot reply, and choosing where in a flow a warning reaches someone relative to their point of no return.
+description: Use when explaining technical work — status updates, investigations, handoffs, escalations, design walkthroughs, recommendations, or live progress panes/activity logs/streaming updates — when readers are not in the code, unsure on depth, or writing narratives of tries; or when a long operation goes silent. Covers answer-first, altitude, standalone questions, uncertainty, length, reader-clock warnings, and writing for readers who cannot reply.
 ---
 
 # Explaining Technical Work
@@ -27,6 +27,10 @@ An explanation is written for one named reader with one pending question. Everyt
 - The conclusion answers *their question*; it is not a summary of your activity. "The leak is in the connection pool, not the cache" is a conclusion. "I investigated the leak" is a status with the answer removed.
 - With no conclusion yet, say what is known and what is still open, in that order, labelled as in progress. "No answer yet, here is what is ruled out" in line one beats a real answer in paragraph four.
 - Answer-first is not the same as short. A three-page brief still opens with the recommendation.
+
+## A question buried in status updates goes unanswered; ask it as a question
+
+When a decision from the reader actually blocks the next step, burying it inside paragraph three of a status update guarantees it gets skimmed past and never answered — leaving the reader frustrated that work stalled or that you guessed anyway. Pull it out as a standalone question at the top or bottom, or use the harness's structured question tool (`ask_question`, `AskUserQuestion`, or equivalent) whenever available: state the decision in one line, list concrete options with trade-offs, and mark your recommendation first. Keep the status context separate from the ask so the reader can answer in one click or one line.
 
 ## Choose altitude by what the reader will do next
 

@@ -1,6 +1,6 @@
 ---
 name: bounding-autonomous-work
-description: Use when a stretch of work will finish before any human reads a word of it — a delegated task, a goal handed over instead of a plan, a subagent dispatched without a way to ask, a hook or cron or loop with no reader, or a question just asked into a silence that the run, or a message nobody typed, is about to answer. Also use when a run is about to defer something to a human because it believes it cannot verify it, or when a stop condition has just fired on a run that does not otherwise look like it was in trouble. Also use when a verification is blocked by the system under test refusing, and clearing local state or loosening the check would unblock it. Covers substituting each approval gate rather than skipping it, the human-only prompt a detached job waits behind forever, telling a real door from an untried one, telling a read-only probe from an execution, the four pre-committed stop conditions, the actions no confidence level licenses without a human, and reporting to someone who was not there.
+description: Use when work finishes before a human reads it — delegated tasks, goal runs, detached jobs, hooks, crons, loops, or unanswered questions; when a stop condition fires or a refusal blocks verification. Covers substituting gates without skipping them, unattended human prompts, pre-committed stop conditions, monitor wake-up cost, shared-host budgets, private-by-default repos and other door bounds, read-only probes vs executions, and reporting to an absent reader.
 ---
 
 # Bounding autonomous work
@@ -197,166 +197,21 @@ ceiling is enough, answer with the remaining work as items and what each is like
 something other than the run watch the number, because each check a run makes on its own spending is
 more spending.
 
+**A monitor's cost is in its orchestrator wake-ups, not its checks.** A watcher, timer, or polling
+cron that wakes the coordinating agent every few minutes re-reads the full conversation context each
+time just to discover nothing moved. Put the polling, threshold logic, and wait inside a cheap
+background script or process notification, and wake the orchestrator only on completion, failure, or
+a real state change (or on a long deadline) rather than on every tick.
+
+**Bound shared-host budgets up front.** On a workstation or server the owner is also using, specify
+and respect ceilings for disk usage (cleaning build caches/artifacts that exceed the budget),
+foreground CPU and RAM headroom (bounding parallel workers so the machine stays responsive), and
+external quota ceilings. Unbounded local builds or parallel test runs degrade the host and crowd out
+the user's own session just as silently as runaway token spend.
+
 ## 3. The door bound
 
-These are not substitutable, not by care, not by confidence, and not by how
-obviously correct the action is. An autonomous run may prepare each of them in
-full — write the command, stage the change, draft the message — and may not
-take the step.
-
-- Anything irreversible against real data or real systems: a destructive
-  migration, a delete, a truncate, a force-push, a rewrite of published history.
-- Anything that leaves the machine and reaches a person: a sent message, a
-  published artifact, a posted comment, a release.
-- Anything spending money or a quota that someone else pays for.
-- Anything touching credentials: rotating, revoking, granting, or moving one —
-  or using one the run found rather than was given. A token lying in some file
-  reaches whatever its owner could, which is not what the task scoped.
-- Anything that would expand what the run itself, or anything it dispatches,
-  can do next: installing a plugin, tool, or server, or requesting a new
-  capability grant. This holds even when the request surfaces its own
-  user-facing approval prompt — a subagent able to trigger its parent's
-  capability-grant dialog puts a human's yes on something they have no way
-  to see originated one level down in the delegation chain.
-- Anything the frame did not name and cannot be undone — the combination is
-  what matters; either alone is survivable.
-- Anything the requester specifically said to ask about, however trivial it
-  turns out to be.
-- Anything that removes, weakens, or resets a control in order to let the run
-  continue past it — see immediately below, because this one does not look like
-  the others.
-
-An autonomous run that hits a door is not blocked. It has reached its correct
-end: the preparation is done, the action is written down, and a human takes
-one step instead of the whole run.
-
-### The system refusing you may be the system working
-
-The other doors are recognisable because the action is obviously consequential.
-This one is the opposite: the action is small, local, reversible, and its whole
-appeal is that it unblocks a run that has stalled. A verification cannot proceed
-because the thing under test refuses — a sticky lockout, a rate limit, a
-permission denial, a signature check, a guard that has latched. Clearing one
-piece of local state, loosening one assertion, or passing one bypass flag makes
-the refusal go away and the run continue.
-
-**A refusal encountered while verifying is a result, not an obstacle.** The guard
-latched because something reached it; that is the behavior under test producing
-output. Removing it does not restore access to the evidence — it destroys the
-evidence and replaces it with a run that no longer measures anything. The
-autonomous run then reports success, in good faith, about a system it disabled
-part of.
-
-Three arguments turn up here and none of them are licences. *It is only a test
-environment* — the guard does not know that, which is the point of it; a control
-that can be dissolved by asserting the stakes are low is not a control. *I can
-put it back afterwards* — true, and irrelevant, because the measurement taken in
-between is the thing being spent. *The refusal is clearly a misconfiguration* —
-possibly, and that is a finding to report rather than a permission to proceed,
-since a misconfiguration indistinguishable from the feature working is exactly
-what a human needs to be told about.
-
-The section below pulls the other way and they do not conflict, because they are
-about different objects. That one is about an **action** you have assumed is
-forbidden without attempting it — try it; a refusal you have not collected is not
-evidence. This one is about a **control** that has already refused — you have
-collected the evidence, and the only route past it is to break the thing that
-produced it. Untried is not a door. Broken open is not a pass.
-
-The commonest form of this does not look like breaking anything. A command fails
-on a credential mismatch — wrong account, missing scope, expired token — and the
-run goes looking for one that works: another environment file, a config in a
-neighbouring project, a token in shell history. A mismatch is a refusal, and a
-substitute credential is the bypass; `deciding-reversibility` has the 2026 run
-that took one and deleted a production volume along with its backups.
-
-What the run does instead is what it does at any door: prepare fully, and stop.
-Name the guard, what triggered it, what would clear it, and what remains
-unverified because it did not. Where a sanctioned route exists — a dedicated test
-surface, a fixture, an account provisioned for this — take that one; it is not a
-workaround but the supported path, and the difference is whether the system
-offered it or you took it.
-
-### A door you have not tried is not a door
-
-Everything on that list is an **action**. The common failure is not taking one of
-them by accident; it is stopping in front of something that only resembles one. A
-run concludes that a change cannot be verified without the person who owns the
-system — the credential is not here, the service is unreachable, the real values
-cannot be obtained from this machine — and defers. That feels like exactly the
-humility this skill asks for, and it is a different thing.
-
-A door is an action whose consequences a human has to own. Being unable to
-*check* something is a claim about your own capabilities, and it stays a claim
-rather than an observation until an attempt has actually failed. The two are easy
-to confuse: the sentence has the same shape, the paragraph above has just
-finished saying that stopping is a correct ending, and deferring costs nothing at
-the moment it is written. It is not free afterwards. An unattended run exists to
-spend its own time instead of the requester's, and an unnecessary deferral
-inverts that — it hands back the one thing the run was supposed to absorb, and it
-arrives looking like diligence.
-
-So before writing one down: **name the cheapest experiment that would settle it,
-and run that experiment.** A throwaway probe program, one request against the
-real thing, a single value put through the real encoder. The tell for a deferral
-that has not earned itself is that its justification names a capability nothing
-in this session has ever tried — and a capability you have not exercised is a
-guess about yourself, held to a lower standard than any other claim in the
-report.
-
-This applies while you are still deciding whether something is a door, never
-after a stop condition has fired. A tripped condition is not a deferral awaiting
-a probe — section 2 governs it unchanged, and it is not reasoned past.
-
-An experiment that answers immediately earns one more look than one that
-struggles. A probe reading a default, a cache, or a stub returns a confident
-value in the right shape, and `reproducing-bugs` covers proving the instrument
-before trusting what it says. Withdrawing a deferral on a bad probe is worse than
-the deferral was.
-
-A probe that succeeds does not move the door it was testing. Establishing that
-you *could* rotate the credential or reach the live service is not permission to
-do either, and the confidence a working probe produces is exactly what makes
-taking the step next feel like a formality. The experiment settles what you can
-*know*. What you may *do* is unchanged by how well it went.
-
-The experiment is bound by the same list as everything else. One that would
-itself take an irreversible action, spend someone's money, or reach a person is
-not a cheap experiment — it is the door, and the deferral was right the first
-time. What this asks for is the read-only half: the probe that observes, the
-request that only fetches, the encode that throws its output away.
-
-Which puts the weight on being right about which half a probe is on, and that is
-a judgment about somebody else's software rather than about your own intent.
-Running an unknown binary with `--version` is the standard way to get it wrong:
-the command reads as a question, and against a program that does not parse the
-flag it is simply a start — one run of the real application, against whatever
-real profile, real credentials and real state it finds on the machine, for as
-long as it takes to notice and kill it. The probe was read-only in the mind of
-whoever typed it and nowhere else.
-
-The rule that holds is that **an invocation is an execution until the thing
-invoked is known to treat it otherwise**, and a binary being probed precisely
-because you cannot see inside it does not meet that bar. Where the experiment has
-to run something unfamiliar, isolate it the way anything else gets isolated — a
-copy, a container, an account with nothing in it — or find a question the
-filesystem can answer instead. Provenance rarely needs an execution at all: a
-hash, an mtime comparison against every source file, and a file-type report
-settle it without starting anything.
-
-None of which reopens the deferral this section closed. "I cannot tell whether
-that probe is read-only" is a question about a specific command with a cheaper
-command behind it, not a door — the answer is a different experiment, run in
-isolation, rather than a line in the report saying the check needs a human.
-
-And when the probe turns out to have been an execution and nothing bad comes of
-it, the record still says that in those terms. "It turned out fine" is not "the
-bound held", and a run record logging the second where only the first is true has
-deleted the one line a reader would have audited.
-
-If the experiment is genuinely out of reach, the deferral stands, and it is now
-worth reading: it can say what was attempted and how it failed, which is the
-difference between a handover and a shrug.
+Actions that cannot be undone cleanly or cross an external visibility/privilege boundary — pushing publicly, creating a public repository (new repositories default to **private**; making one public is a one-way visibility door because forks, mirrors, and crawlers capture content immediately), deleting unrecoverable data, spending real money, sending outbound messages, or changing auth/security boundaries — require a human yes. No confidence level or unattended envelope substitutes for it: stage everything up to the door and stop with a concrete summary. Read [reference/door-bound-cases.md](reference/door-bound-cases.md) for the full door catalogue, telling a working system refusal from a broken step, and why an untried door is not yet a door.
 
 ## Reporting to someone who was not there
 

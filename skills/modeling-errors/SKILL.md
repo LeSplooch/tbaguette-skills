@@ -1,6 +1,6 @@
 ---
 name: modeling-errors
-description: Use when deciding how a failure should be represented or handled — choosing between exceptions, result or either types, error codes, panics, and supervisors; writing a catch, rescue, or recover block; designing an error type or an error contract; deciding whether to wrap, log, rethrow, retry, or swallow. Also for silent failures, swallowed exceptions, a placeholder value that slips past the guard meant to stop it, undiagnosable production incidents, duplicated log noise, a retry whose reported error hides the failure that started it, and callers parsing error strings. Also use from the other side, when your own code must detect a state in a system you do not own and the only anchor on offer is a printed status word, a window title, or a generated class name, or when two different upstream failure causes render identically with no stable code to tell them apart, or when an eligibility, entitlement or block check against a remote service must decide what its own failed lookup means.
+description: Use when designing error types, contracts, catch/recover blocks, or choosing exceptions, result types, error codes, panics, or supervisors; handling silent failures, placeholder values slipping past guards, duplicate logs, lost root causes, or parsed error strings. Also when detecting third-party states from printed words, window titles, or generated names, distinguishing upstream causes, or handling failed remote eligibility checks.
 ---
 
 # Modeling errors

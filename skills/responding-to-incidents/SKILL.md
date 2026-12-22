@@ -1,6 +1,6 @@
 ---
 name: responding-to-incidents
-description: Use when something is broken in production right now — an outage, a degradation, a bad deploy, data going wrong in flight, an alert that is real — and there is a clock and an audience. Also use when a debugging session has quietly become an incident because users are affected while you investigate, or when deciding whether to roll back or fix forward. Covers mitigating before diagnosing, holding the three roles when you are the only responder, preserving the evidence your own mitigation would destroy, choosing reversible mitigations over correct fixes, communicating on a cadence, and handing back to an ordinary diagnosis once the bleeding stops.
+description: Use when something is broken in production right now — outage, degradation, bad deploy, data corruption in flight, or alert; when a debugging session becomes an incident because users are affected; or when choosing rollback vs fix forward. Covers mitigating before diagnosing, solitary responders, preserving evidence, reversible mitigations, and cadence.
 ---
 
 # Responding to incidents

@@ -1,6 +1,6 @@
 ---
 name: evaluating-llm-output
-description: Use when a feature's correctness depends on text, a label, a decision, or a tool call produced by a language model — when writing its first eval, when a prompt, model, retrieval step, or tool definition is about to change, when an eval dashboard shows scores nobody acts on, when one model is grading another's output, when deciding what a gate on model output should block, when a check on model output fails and then passes on rerun, when two prompts or models are being compared on a few dozen cases, or when a retrieval-backed answer is wrong and nobody knows whether retrieval or generation failed. Covers reading real outputs before choosing a metric, binary criteria over scales, code checks before model judges, measuring a judge against human labels, building the set from production, reporting a rate with its uncertainty, capability versus regression suites, and splitting retrieval failures from generation failures.
+description: Use when correctness depends on LLM output — text, labels, decisions, or tool calls — writing evals, changing prompts, models, retrieval, or tools, evaluating score dashboards, model judges, output gates, flaky reruns, or few-dozen-case comparisons, or diagnosing split retrieval vs generation failures. Covers reading real outputs first, binary criteria, code checks over judges, judge calibration, production sets, uncertainty, capability vs regression suites, and retrieval vs generation.
 ---
 
 # Evaluating LLM output

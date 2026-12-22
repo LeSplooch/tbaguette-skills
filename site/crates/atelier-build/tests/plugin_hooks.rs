@@ -1074,7 +1074,7 @@ fn session_start_copilot_envelope() {
     // for something it cannot find.
     assert!(ctx.contains("/tbaguette-atelier:<skill-name>"));
     assert!(!ctx.contains("use the 'Skill' tool"));
-    assert!(ctx.contains("references/copilot-tools.md"));
+    assert!(ctx.contains("reference/copilot-tools.md"));
 }
 
 #[test]
@@ -1121,6 +1121,62 @@ fn session_start_cursor_envelope() {
         ctx.contains("use the 'Skill' tool"),
         "keeps Claude Code's Skill-tool wording, which Cursor can follow"
     );
+}
+
+#[test]
+fn session_start_antigravity_envelope() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = make_plugin_root(tmp.path(), "plugin");
+    let payload = run_session_start(&root, Some("antigravity"));
+
+    assert_eq!(keys(&payload), set(&["injectSteps"]));
+    let ctx = payload["injectSteps"][0]["systemMessage"]["systemMessage"]
+        .as_str()
+        .expect("injectSteps[0].systemMessage.systemMessage is a string");
+    assert!(ctx.contains(USING_TBAGUETTE_FIXTURE.trim_end_matches('\n')));
+    assert!(ctx.contains("<TBAGUETTE_UPDATE_CHECK>"));
+    assert!(ctx.contains("read_file"));
+    assert!(ctx.contains("reference/antigravity-tools.md"));
+    assert!(!ctx.contains("use the 'Skill' tool"));
+}
+
+#[test]
+fn user_prompt_submit_antigravity_routes_and_throttles() {
+    let script = hooks_dir().join("user-prompt-submit");
+    let call = |input: &str| {
+        let out = bash(&script, &["antigravity"], Some(input), &[]);
+        assert!(out.status.success(), "exits 0: {}", String::from_utf8_lossy(&out.stderr));
+        stdout_json(&out)
+    };
+
+    // Omitted invocationNum counts as 0 (protojson omits zero-valued ints).
+    let opening = call(r#"{"lastUserInput":"There is a flaky test failing intermittently in CI"}"#);
+    assert_eq!(keys(&opening), set(&["injectSteps"]));
+    let ctx = opening["injectSteps"][0]["systemMessage"]["systemMessage"]
+        .as_str()
+        .expect("opening injectSteps message");
+    assert!(ctx.contains("<TBAGUETTE_SKILL_CHECK>"), "{ctx}");
+    assert!(ctx.contains("flaky-test-triage"), "{ctx}");
+    assert!(ctx.contains("read_file"), "{ctx}");
+
+    // Standing instruction at invocationNum 0.
+    let standing = call(r#"{"invocationNum":0,"lastUserInput":"Always build Windows when building Linux"}"#);
+    let s_ctx = standing["injectSteps"][0]["systemMessage"]["systemMessage"]
+        .as_str()
+        .expect("standing injectSteps message");
+    assert!(s_ctx.contains("writing-agent-instructions"), "{s_ctx}");
+
+    // Quiet on ordinary follow-up model calls inside the same turn.
+    let mid = call(r#"{"invocationNum":5,"lastUserInput":"Fix the failing test"}"#);
+    assert_eq!(mid, json!({}));
+
+    // Re-check every 20 model calls in a long turn.
+    let recheck = call(r#"{"invocationNum":20,"lastUserInput":"Fix the failing test"}"#);
+    let r_ctx = recheck["injectSteps"][0]["systemMessage"]["systemMessage"]
+        .as_str()
+        .expect("recheck injectSteps message");
+    assert!(r_ctx.contains("20 model calls"), "{r_ctx}");
+    assert!(r_ctx.contains("read_file"), "{r_ctx}");
 }
 
 // ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 ---
 name: mapping-dependencies
-description: Use when assessing what a change will break, estimating blast radius, chasing circular imports or build cycles, finding modules with too many dependents, checking whether layering or architecture rules still hold, planning to split, extract, or delete a module, or after a small local change caused a failure in something that never referenced it. Also use before adding a member to an enum, sealed type, or tagged union that other code switches on, lists, or parses — especially from another language — or when a new member compiled clean and still misbehaved. Covers the compile, runtime, and data graphs, blast radius by kind of change, and sorting a type's enumeration sites into the ones the compiler checks and the ones it cannot see.
+description: Use when assessing blast radius, build cycles, or circular imports; finding modules with too many dependents; checking layering or architecture rules; splitting, extracting, or deleting modules; or before adding enum, sealed-type, or tagged-union members switched on across languages. Covers compile, runtime, and data graphs, blast radius by change kind, and compiler-checked vs unchecked enumeration sites.
 ---
 
 # Mapping dependencies

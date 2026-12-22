@@ -205,6 +205,14 @@ fn every_claude_code_agent_can_use_the_skills() {
             .lines()
             .find_map(|line| line.strip_prefix("tools: "))
             .unwrap_or_else(|| panic!("{role} lists no tools"));
-        assert!(tools.split(", ").any(|t| t == "Skill"), "{role}: {tools}");
+        assert!(
+            tools
+                .trim()
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .split(',')
+                .any(|t| t.trim().trim_matches('"') == "Skill"),
+            "{role}: {tools}"
+        );
     }
 }

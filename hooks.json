@@ -1,0 +1,20 @@
+{
+  "tbaguette-session-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/run-hook.cmd session-start antigravity",
+        "timeout": 30
+      }
+    ]
+  },
+  "tbaguette-skill-check": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/run-hook.cmd user-prompt-submit antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}

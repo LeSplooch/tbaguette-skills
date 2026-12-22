@@ -1,6 +1,6 @@
 ---
 name: modeling-state-machines
-description: Use when something has a lifecycle — order, job, connection, upload, session, subscription, device, workflow step — or when several booleans and flags describe one thing. Also for status fields, impossible flag combinations, records stuck in a status forever, unexplained state changes, a crash partway through a transition, timeouts and cancellation, and adding or renaming a state that is already persisted. Also use when a trigger from outside — a deep link, a push action, a widget tap, a scheduled job — fires while the thing it acts on is still starting up. Also use when a protective or latching state — a tripped breaker, a lockout, a pairing or a binding — has no exit reachable by the party it is holding.
+description: Use when something has a lifecycle — order, job, connection, upload, session, subscription, device, or workflow step — or booleans and flags describe status; for impossible flag combinations, stuck records, unexplained transitions, crashes during shifts, timeouts, cancellation, or persisted states; or for external triggers firing during startup or protective/latching states without exits.
 ---
 
 # Modeling state machines

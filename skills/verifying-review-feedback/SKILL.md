@@ -1,6 +1,6 @@
 ---
 name: verifying-review-feedback
-description: Use when code review feedback lands on your own change — from a person, a bot, or an automated reviewer — before any of it gets implemented, especially when a suggestion is unclear, stated with more confidence than evidence, hard to reconcile with what the code actually does, or reported by an automated check as a precise number on something that looks visibly correct. Covers verifying a claim against the codebase before acting on it, treating a mechanical finding as a candidate until the specific instance is confirmed through the mechanism actually in use, choosing a fix versus a pushback versus a clarifying question, and responding to correct feedback without performative agreement.
+description: Use when code review feedback lands from a person, bot, or automated reviewer before implementing any of it — unclear, confident yet unconfirmed, or precise mechanical findings. Covers verifying claims against the codebase, testing mechanical findings through the real mechanism, choosing fix vs pushback vs clarifying question, and responding without performative agreement.
 ---
 
 # Verifying review feedback

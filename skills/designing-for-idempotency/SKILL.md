@@ -1,6 +1,6 @@
 ---
 name: designing-for-idempotency
-description: Use when an operation can arrive more than once — retries after a timeout with an unknown outcome, at-least-once queues, consumer restarts and redelivery, replayed webhooks, double-clicked buttons, resumed jobs, a crash partway through a write, or a confirmation, approval, or clarifying question being added partway through an operation that cannot pause. Also use when a setup, install, provisioning, or bootstrap step written to be safe to re-run may run again long afterwards, with someone having deliberately changed what it sets in between — a setting that keeps turning itself back on after every upgrade. Covers duplicate charges, duplicate emails and notifications, a second route re-sending what another already handled, idempotency keys, deduplication windows, retry safety under concurrency, why a mid-operation gate re-runs every effect before it, telling a default from an assertion when both compile to the same write, and claims of exactly-once delivery.
+description: Use when operations can run twice — retries after unknown timeouts, at-least-once queues, restarts, replayed webhooks, double-clicks, resumed jobs, mid-write crashes, or mid-operation approval gates. Also when idempotent setup/bootstrap steps overwrite settings a user later changed (re-enabling disabled features). Covers duplicate charges or notifications, alternate-route resends, idempotency keys, dedup windows, concurrency safety, defaults vs assertions, and exactly-once claims.
 ---
 
 # Designing for idempotency

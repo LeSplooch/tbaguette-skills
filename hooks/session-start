@@ -19,7 +19,7 @@
 #      report, log) are judgment calls and stay with Claude, following that
 #      skill's own instructions using the data injected here.
 #
-# Usage: session-start [claude|copilot|vscode|cursor]
+# Usage: session-start [claude|copilot|vscode|cursor|antigravity]
 #
 # The context it builds is identical in all four -- only the JSON envelope
 # around it differs, because the harnesses spell the same event differently.
@@ -127,7 +127,9 @@ update_check_escaped=$(escape_for_json "$update_check_block")
 # reachable.
 case "$OUTPUT_FORMAT" in copilot|vscode) copilot_style=1 ;; *) copilot_style=0 ;; esac
 if [ "$copilot_style" -eq 1 ]; then
-    invocation_sentence="**Below is the full content of your 'tbaguette-atelier:using-tbaguette' skill. Every other TBaguette skill loads automatically when a prompt matches its description, and you can invoke one deliberately as the slash command '/tbaguette-atelier:<skill-name>'; skills/using-tbaguette/references/copilot-tools.md in this plugin has the rest of the mapping:**"
+    invocation_sentence="**Below is the full content of your 'tbaguette-atelier:using-tbaguette' skill. Every other TBaguette skill loads automatically when a prompt matches its description, and you can invoke one deliberately as the slash command '/tbaguette-atelier:<skill-name>'; skills/using-tbaguette/reference/copilot-tools.md in this plugin has the rest of the mapping:**"
+elif [ "$OUTPUT_FORMAT" = "antigravity" ]; then
+    invocation_sentence="**Below is the full content of your 'using-tbaguette' skill. Antigravity has no separate Skill tool: activate any matching TBaguette skill by reading its SKILL.md with read_file (if any skill was omitted from <skills> due to budget limits, check CATALOG.md in this plugin). See skills/using-tbaguette/reference/antigravity-tools.md for the full Antigravity mapping:**"
 else
     invocation_sentence="**Below is the full content of your 'tbaguette-atelier:using-tbaguette' skill - for all other TBaguette skills, use the 'Skill' tool with 'tbaguette-atelier:<skill-name>':**"
 fi
@@ -149,6 +151,9 @@ case "$OUTPUT_FORMAT" in
         ;;
     cursor)
         printf '{\n  "additional_context": "%s"\n}\n' "$session_context"
+        ;;
+    antigravity)
+        printf '{\n  "injectSteps": [\n    {\n      "systemMessage": {\n        "systemMessage": "%s"\n      }\n    }\n  ]\n}\n' "$session_context"
         ;;
     vscode)
         printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "SessionStart",\n    "additionalContext": "%s"\n  },\n  "additionalContext": "%s"\n}\n' \

@@ -1,6 +1,6 @@
 ---
 name: atomic-commits
-description: Use when a working tree has grown several unrelated changes, when deciding what belongs in one commit, when a diff mixes a rename or a reformat with a logic change, when a bisect lands on a commit too large to reason about, when a revert or a backport drags in changes nobody asked for, when the checkout is shared with another agent, a colleague, or a tool that writes to it, or when a reviewer cannot find the real change in a diff. Covers splitting by file and by hunk, mechanical versus semantic separation, staging in a tree you do not solely own, clearing a foreign edit versus sweeping it in, proving each split commit builds and passes without disturbing a shared tree, and commit granularity.
+description: Use when a working tree holds unrelated changes, splitting commits by file or hunk, separating renames/reformats from logic, isolating a messy bisect, handling reverts or backports, or staging in a shared checkout without sweeping in foreign edits. Covers splitting mechanical from semantic changes, proofs per split commit, and clean rollback without disturbing shared trees.
 ---
 
 # Atomic commits

@@ -1,6 +1,6 @@
 ---
 name: tracking-data-provenance
-description: Use when a record can be written from more than one kind of source — measured, imported, inferred, user-asserted, or backfilled — when a field encodes how strongly something is believed, when an outside recommendation could trip a threshold meant for first-party evidence, when designing an import or sync path, when a value's origin has to survive into an audit, a model, or an automated decision, when a source that still responds may be serving a frozen value, or when a version, source, or origin field is about to be given a default. Covers separating write paths by origin, provenance fields, confidence laundering, why a field defaulted to the current value can never record ignorance, two-sided compatibility checks where a version marks a change in meaning, and promotion rules.
+description: Use when records come from multiple sources (measured, imported, inferred, user-asserted, backfilled), when confidence or provenance must survive audits, models, or decisions, when outside claims could trip thresholds meant for first-party evidence, when importing or syncing, when sources respond frozen, or when defaults hide ignorance. Covers separate write paths, provenance fields, confidence laundering, two-sided version checks, and promotion rules.
 ---
 
 # Tracking data provenance

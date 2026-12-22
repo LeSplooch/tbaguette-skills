@@ -1,6 +1,6 @@
 ---
 name: schema-evolution
-description: Use when changing a contract that is already in production — adding, removing, renaming, or retyping a field in a database schema, serialized format, stored document, API payload, or queue message. Also when a rolling deploy breaks deserialization, when old consumers cannot read new data, when a rollback fails on data the newer version wrote, when adding an enum value, when planning a version bump, or when a field goes missing after some component read a record and wrote the whole thing back. Also use when writing or reviewing the check that decides which stored versions a reader may accept, or when adding authentication to a channel that already-running clients depend on, especially one that tells them to update, or when a client starts asking an existing endpoint for an extra behavior that servers not yet updated will silently ignore.
+description: Use when changing production contracts — DB schemas, serialized formats, stored docs, API payloads, or queue messages; handling rolling deploys, backward/forward compatibility, rollbacks, new enum values, or version bumps; fixing read-modify-write dropping fields; checking accepted version ranges; or adding auth to live client channels. Covers additive changes, dual-write and migration compatibility.
 ---
 
 # Schema evolution

@@ -1,6 +1,6 @@
 ---
 name: grounding-test-doubles
-description: Use when writing a mock, stub, fake, or fixture for something you do not control — an HTTP API, a vendor SDK, a queue, a device, another team's service — when a fully green suite is followed by a failure on the first real call, when deciding between recorded and hand-written fixtures, when a parser and its test data were written by the same person from the same document, or when a benchmark's fixture describes a richer configuration than the shipping system actually produces. Also use when a test fails on code that works when performed by hand, or when something fails with a permission or authorization error only under automation, or when automation's synthetic input is silently ignored by the real target. Covers fixture provenance, capturing over composing, contract and live tests, making an unrecognized shape fail loudly, and the opposite failure where a stand-in is more restrictive than reality because it cannot reproduce the gate a real caller passes.
+description: Use when writing mocks, stubs, fakes, or fixtures for external HTTP APIs, SDKs, queues, devices, or services; when green suites fail on first real calls; when choosing recorded vs hand-written fixtures or realistic benchmark data; or when automation hits permission errors or silently ignored synthetic inputs that work by hand. Covers fixture provenance, capturing over composing, contract/live tests, failing loud on unknown shapes, and restrictive stand-ins.
 ---
 
 # Grounding test doubles

@@ -1,6 +1,6 @@
 ---
 name: writing-the-failing-test-first
-description: Use when implementing any new feature, fixing a bug, or changing existing behavior — before any production code gets written. Also use when the change is meant to alter a cost rather than a behavior — an optimization, a cache, a batch, a cheaper backend — so every behavioral test passes both before and after it and the loop looks inapplicable. Also use when the layer being changed has no test runner at all, or when a suite is green feature by feature and the features have never been exercised together, or when a fix-rerun loop has run long enough to be finding hacks rather than structure. Covers writing one failing test first, confirming it fails for the right reason, writing the minimal code that makes it pass, and refactoring only once the suite is green again.
+description: Use when implementing features, fixing bugs, or changing behavior before writing production code; when optimizing cost (caches, batches, cheaper backends) where existing tests pass; when a layer lacks a test runner; when features work individually yet fail together; or when fix loops drift into hacks. Covers writing one failing test first, confirming failure, minimal code to pass, and refactoring once green.
 ---
 
 # Writing the failing test first

@@ -1,6 +1,6 @@
 ---
 name: deciding-reversibility
-description: Use when a choice is blocking progress and the deliberation is costing more than the choice would, when picking a name, a library, a file layout, a schema, an interface, or a default, when a discussion has gone several rounds without new information entering it, or when an action would write data, publish an interface, delete something, overwrite a setting or a configuration file, or otherwise be expensive to undo. Covers one-way and two-way doors, cost of delay, and decision altitude. Also use when an action is being called reversible because a backup, snapshot, rollback, or kill switch exists, and nothing has checked whether that action can reach it, or when a retention rule is about to delete by age or count from a folder that holds more than one kind of file, or when a write is about to run with a credential or connection string nobody has read the target out of. Also use when artifacts are uploaded and a manifest or pointer that running clients poll is about to be published.
+description: Use when deliberation blocks progress more than the choice costs — names, libraries, layouts, schemas, interfaces, or defaults; when actions write data, publish interfaces, delete files, or overwrite configs; when calling an action reversible via an untested backup or kill switch; when age/count retention deletes from mixed folders; when writes lack verified credential targets; or before publishing manifests polling clients read. Covers one-way/two-way doors and cost of delay.
 ---
 
 # Deciding reversibility

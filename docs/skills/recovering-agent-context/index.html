@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">recovering-agent-context</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Reading code</span>
@@ -93,8 +93,8 @@
 <h2 id="three-shapes-not-thirty-paths">Three shapes, not thirty paths</h2>
 <p>Any list of concrete paths starts rotting the day it is written; vendors rename directories and ship new tools constantly. Find stores by shape instead, and treat the map below as a starting point you verify rather than a fact you trust.</p>
 <p><strong>In the repo.</strong> Instruction files at the root, dotdirs named for the tool, and — with Aider in particular — a complete plain-text transcript sitting in the working directory. Read <code>.gitignore</code> as evidence in its own right: an ignored <code>.aider*</code>, <code>.specstory</code>, or <code>.claude</code> entry proves a tool ran here even after every file it wrote is gone, and it survives the cleanup that removed them.</p>
-<p><strong>A tool dotdir under <code>$HOME</code>.</strong> CLI agents keep one JSON or JSONL file per session, almost always tagged with the working directory it ran in. <code>~/.codex/sessions/</code>, <code>~/.claude/projects/</code>, <code>~/.gemini/tmp/</code>, <code>~/.continue/sessions/</code>, <code>~/.copilot/</code>, <code>~/.aws/amazonq/</code>, <code>~/.codeium/</code>, <code>~/.local/share/goose/sessions/</code>, <code>~/.local/share/opencode/</code>.</p>
-<p><strong>A VS Code-family SQLite blob.</strong> Nearly every agentic IDE — Cursor, Windsurf, Antigravity, Kiro, and the extensions Cline, Roo, and Copilot — is a VS Code fork or lives inside one, so chat lands in <code>…/User/workspaceStorage/&lt;hash&gt;/state.vscdb</code> and <code>…/User/globalStorage/&lt;extension-id&gt;/</code>. Application support directories are <code>~/.config/&lt;App&gt;/</code> on Linux, <code>~/Library/Application Support/&lt;App&gt;/</code> on macOS, <code>%APPDATA%\&lt;App&gt;\</code> on Windows.</p>
+<p><strong>A tool dotdir under <code>$HOME</code>.</strong> CLI agents keep one JSON or JSONL file per session, almost always tagged with the working directory it ran in: <code>~/.codex/sessions/</code>, <code>~/.claude/projects/</code>, <code>~/.gemini/tmp/</code>, <code>~/.gemini/antigravity*/brain/&lt;id&gt;/.system_generated/logs/transcript.jsonl</code> (Antigravity CLI, and under ACP/multiplexer provider directories for wrapped runs), <code>~/.continue/sessions/</code>, <code>~/.copilot/</code>, <code>~/.aws/amazonq/</code>, <code>~/.codeium/</code>, <code>~/.local/share/goose/sessions/</code>, <code>~/.local/share/opencode/</code>.</p>
+<p><strong>A VS Code-family or multiplexer SQLite store.</strong> Nearly every agentic IDE — Cursor, Windsurf, Antigravity, Kiro, and the extensions Cline, Roo, and Copilot — is a VS Code fork or lives inside one, so chat lands in <code>…/User/workspaceStorage/&lt;hash&gt;/state.vscdb</code> and <code>…/User/globalStorage/&lt;extension-id&gt;/</code>. Multi-provider desktop frontends also aggregate threads into a single SQLite store (often <code>state*.sqlite</code> under the app's userdata directory), with projection tables for threads, runs, and message payloads — check <code>.tables</code> and <code>.schema</code> first, and read <code>payload_json</code>-style columns when indexed search-text fields are empty. Application support directories are <code>~/.config/&lt;App&gt;/</code> on Linux, <code>~/Library/Application Support/&lt;App&gt;/</code> on macOS, <code>%APPDATA%\&lt;App&gt;\</code> on Windows.</p>
 <p>The <code>&lt;hash&gt;</code> is opaque, and that stops most searches. It is not a dead end: each <code>workspaceStorage/&lt;hash&gt;/</code> holds a <code>workspace.json</code> naming the folder URI, which maps hash to repo directly.</p>
 <pre class="prose-code-block"><code>grep -rl &quot;$(pwd)&quot; ~/.codex ~/.claude ~/.gemini ~/.continue ~/.copilot ~/.codeium \
   ~/.local/share ~/.config/*/User/workspaceStorage 2&gt;/dev/null | head -50
@@ -109,7 +109,7 @@ sqlite3 state.vscdb &quot;select key from ItemTable where key like '%chat%'&quot
 <p>Transcripts are a record of <em>intent and attempt</em>, and nothing in the format marks which attempts landed. Every one of these appears in confident, well-formed prose — and a recovered plan carries its author's judgments compiled out, which is why <a class="skill-link" href="/tbaguette-skills/skills/clairvoyance/"><code>clairvoyance</code></a> sweeps it as a plan, before task one and never task by task:</p>
 <table><thead><tr><th>What you read</th><th>What may actually be true</th></tr></thead><tbody><tr><td>A detailed implementation plan</td><td>Never started; the session ended right after it was written</td></tr><tr><td>&quot;I've updated the handler to…&quot;</td><td>The edit failed, was reverted, or was made in a different branch</td></tr><tr><td>A firm architectural decision</td><td>Reversed by the human six turns later, in one line</td></tr><tr><td>An API, flag, or config key used throughout</td><td>Hallucinated, and the session ended before anyone ran it</td></tr><tr><td>A confident final summary</td><td>Written from the agent's intentions, not from the diff</td></tr></tbody></table>
 <p>So: <strong>every claim gets checked against the working tree before you act on it.</strong> Does the file exist, does the symbol exist, does the test pass, is the commit in <code>git log</code>. This is fast — it is the cheapest verification in this whole skill — and skipping it is how you inherit a hallucination and then defend it as a prior decision.</p>
-<p>Read the human's turns with more weight than the agent's — but know which turns those are. Most formats record tool output as a <code>user</code> turn as well, so filtering naively on the user role returns command output, file contents, and error text alongside the handful of messages a person actually typed. The human's real turns are the short ones between the long machine ones.</p>
+<p>Read the human's turns with more weight than the agent's — but know which turns those are. Most formats record tool output as a <code>user</code> turn as well, so filtering naively on the user role returns command output, file contents, and error text alongside the handful of messages a person actually typed. The reverse also happens: SDK-driven frontends can tag real human conversations with programmatic entrypoints (such as <code>entrypoint: &quot;sdk-cli&quot;</code>), so filtering out SDK markers wholesale drops actual human sessions alongside automation. Inspect a sample record before filtering either direction. The human's real turns are usually the short ones between the long machine ones.</p>
 <p>Corrections, refusals, and stated preferences are first-hand and durable; an agent's account of its own work is neither. When the two conflict, the human's last word wins. Carry the distinction into whatever you report — see <a class="skill-link" href="/tbaguette-skills/skills/calibrating-confidence/"><code>calibrating-confidence</code></a> for saying which is which.</p>
 <h2 id="what-you-are-extracting">What you are extracting</h2>
 <p>Not a summary of the sessions. Five things; anything fitting none of them stays out of the brief:</p>
@@ -141,7 +141,7 @@ sqlite3 state.vscdb &quot;select key from ItemTable where key like '%chat%'&quot
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/orienting-in-unfamiliar-code/">
       <span class="see-also__name">orienting-in-unfamiliar-code</span>
-      <span class="see-also__summary">Use when opening a codebase for the first time, inheriting an unfamiliar or legacy repo, onboarding onto a new project…</span>
+      <span class="see-also__summary">Use when opening an unfamiliar or legacy repo, onboarding, inheriting code…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/tracing-data-flow/">
       <span class="see-also__name">tracing-data-flow</span>
@@ -153,7 +153,7 @@ sqlite3 state.vscdb &quot;select key from ItemTable where key like '%chat%'&quot
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/mapping-dependencies/">
       <span class="see-also__name">mapping-dependencies</span>
-      <span class="see-also__summary">Use when assessing what a change will break, estimating blast radius, chasing circular imports or build cycles…</span>
+      <span class="see-also__summary">Use when assessing blast radius, build cycles…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/finding-the-seam/">
       <span class="see-also__name">finding-the-seam</span>
@@ -161,7 +161,7 @@ sqlite3 state.vscdb &quot;select key from ItemTable where key like '%chat%'&quot
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/naming-things/">
       <span class="see-also__name">naming-things</span>
-      <span class="see-also__summary">Use when choosing an identifier for a variable, function, type, module, flag, config key, table, or event; when a name is misleading…</span>
+      <span class="see-also__summary">Use when choosing identifiers, names, flags, config keys, tables, or events; when names are misleading, abbreviated, inconsistent…</span>
     </a></li>
   </ul>
 </div>

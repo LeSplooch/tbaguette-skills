@@ -1,6 +1,6 @@
 ---
 name: building-llm-features
-description: Use when code calls a language model at runtime — adding the first call, choosing or changing the model identifier, moving a prompt out of a string literal, parsing structured output or tool calls, handling a refusal, a truncated response, or a rate limit, or a provider announcing a model's retirement; when token spend or latency is higher than expected; when deciding what of a prompt and its completion to log; when model output flows into a query, a page, a shell, a file path, or a tool with side effects; when a model edits records it was shown only a redacted, truncated, or summarized view of; or when a test hits a hosted model or asserts on its exact wording. Covers the model as a pinned behavioral dependency, prompts as versioned code, the outcomes a call can have beyond success and error, output as untrusted input, token and time budgets, fallbacks that must pass the same evals, telemetry that keeps content out of spans, and where the test seam goes.
+description: Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls, handling refusals, truncation, rate limits, or model retirements, tuning spend or latency, logging prompts/completions, flowing output into queries, shells, paths, or side-effecting tools, editing redacted or summarized views, or testing hosted models. Covers pinned dependencies, versioned prompts, untrusted output, budgets, eval-gated fallbacks, and telemetry.
 ---
 
 # Building LLM features

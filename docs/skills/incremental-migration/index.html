@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">incremental-migration</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Landing changes</span>
@@ -103,6 +103,9 @@
 <h2 id="not-becoming-the-permanent-half-migration">Not becoming the permanent half-migration</h2>
 <p>Two live implementations, each half-understood, with every new feature written twice, is the most common terminal state of a migration and the most expensive place in any codebase to work.</p>
 <ul><li>Name an owner and a completion date <strong>before step 1</strong>, not after step 4.</li><li>Schedule the contract phase as work with a ticket. &quot;Cleanup when we have time&quot; is a decision to keep both forever, stated politely.</li><li>Enforce &quot;no new call sites of the old path&quot; mechanically — a lint error, a build failure, a CI count that may not increase. Social enforcement decays in about three weeks.</li><li>Migrate the weirdest low-traffic caller first, to buy unknowns cheaply. Never start with the highest-traffic one; you learn the same lessons at the maximum possible cost.</li><li>Budget the last 5% as its own project. The stragglers are strange for a reason, and that reason is the whole remaining risk.</li><li>If remaining call sites have not dropped in two iterations, either re-staff it or abandon it and delete the new path. Carrying both is worse than either finishing or reverting.</li></ul>
+<h2 id="relocating-a-service-or-singleton-between-hosts">Relocating a service or singleton between hosts</h2>
+<p>Moving a running service from one machine to another fails on the dependencies that never appear in its source tree:</p>
+<ul><li><strong>Enumerate implicit host dependencies before cutover:</strong> both IPv4 <code>A</code> and IPv6 <code>AAAA</code> DNS records (forgetting <code>AAAA</code> leaves dual-stack clients hitting the dead host), NAT/firewall port forwards, TLS certificates and renewal hooks, boot/reboot timers and supervisor units, hardcoded hostnames or IPs in configs, and OS keyrings/auth tokens.</li><li><strong>Disable the old instance instead of deleting it</strong> until the new host has survived a real reboot <em>and</em> handled real external traffic (checked from outside the host, not from <code>localhost</code>). Stopping and disabling preserves an instant rollback path while preventing split-brain.</li><li><strong>For singletons (bots, schedulers, unique lock holders, single-writer databases):</strong> stop the old instance, <strong>prove it is stopped</strong> (no live process, lock released, heartbeat gone), and only then start the new one. Never run both in parallel to &quot;warm up&quot; a singleton — duplicate side effects or corrupted state happen immediately.</li></ul>
 <h2 id="common-mistakes">Common mistakes</h2>
 <table><thead><tr><th>Symptom</th><th>Real cause</th></tr></thead><tbody><tr><td>&quot;We will switch everything in one release&quot;</td><td>Plan has no state between &quot;old&quot; and &quot;new&quot;, so it has no rollback either</td></tr><tr><td>Rolling back the cutover corrupts or loses data</td><td>Dual-write phase skipped; the old path cannot read what the new one wrote</td></tr><tr><td>Backfill reported done, new path returns different answers</td><td>Backfill verified by completion count instead of by equality</td></tr><tr><td>Shadow comparison drowns in noise, gets muted</td><td>Raw outputs compared without normalizing legitimate divergence</td></tr><tr><td>New path shipped; old one still there a year later</td><td>Contract phase was never scheduled as work</td></tr><tr><td>Unknown callers keep surfacing after cutover</td><td>No runtime counter on the old path before the decision</td></tr><tr><td>Every feature now implemented twice</td><td>The half-migrated state was accepted as the normal working condition</td></tr><tr><td>Migration &quot;90% done&quot; for the third month</td><td>The last 5% was budgeted as a rounding error</td></tr></tbody></table>
 <h2 id="red-flags">Red flags</h2>
@@ -126,7 +129,7 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/atomic-commits/">
       <span class="see-also__name">atomic-commits</span>
-      <span class="see-also__summary">Use when a working tree has grown several unrelated changes, when deciding what belongs in one commit…</span>
+      <span class="see-also__summary">Use when a working tree holds unrelated changes, splitting commits by file or hunk, separating renames/reformats from logic…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/writing-commit-messages/">
       <span class="see-also__name">writing-commit-messages</span>
@@ -158,7 +161,7 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/landing-a-finished-branch/">
       <span class="see-also__name">landing-a-finished-branch</span>
-      <span class="see-also__summary">Use when implementation is done and its tests are green and it&#x27;s time to decide how the branch lands, when choosing between a local merge…</span>
+      <span class="see-also__summary">Use when implementation is done and tests are green — deciding how the branch lands (merge, rebase, squash)…</span>
     </a></li>
   </ul>
 </div>

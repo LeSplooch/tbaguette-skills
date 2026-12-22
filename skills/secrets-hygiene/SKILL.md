@@ -1,6 +1,6 @@
 ---
 name: secrets-hygiene
-description: Use when handling API keys, tokens, passwords, private keys, certificates, or connection strings — adding one to a service, CI pipeline, container image, or client app, letting a program generate one on the device it runs on, or finding one in a commit, log line, screenshot, ticket, or error message, or learning one was stolen by something still running on a machine that held it. Also use when a credential would have to pass through you on its way to a service, when something you are about to run needs a request authenticated and the choice looks like handing it the credential or not running it, or when a transcript, context, or session summary may have held one. Covers leaked credential response, revocation and rotation, secret scanning, environment variable and dotenv handling, and pre-publication checks on a repository. Also use when a scanner's finding turns out to be your own fixture, or when a detector you wrote keeps flagging something legitimate.
+description: Use when handling API keys, tokens, passwords, private keys, certificates, or connection strings — in services, CI, containers, client apps, generated device keys, commits, logs, screenshots, tickets, or error messages; when a credential might pass through you or authenticate a request; when transcripts or summaries hold secrets; or after credential theft. Covers leaked credential response, revocation and rotation, secret scanning, dotenv handling, pre-publication checks, and fixture false positives.
 ---
 
 # Secrets Hygiene

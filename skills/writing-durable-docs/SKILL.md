@@ -1,6 +1,6 @@
 ---
 name: writing-durable-docs
-description: Use when writing or restructuring documentation — READMEs, guides, API references, onboarding material, architecture notes — when existing docs have gone stale or contradict the code, when a page is being corrected for a behaviour that changed, when deciding where a doc belongs or whether to delete one, when a doc is about to state that a platform or dependency cannot do something, when a single page is trying to be a tutorial and a reference at once, or when the same document exists in two places — a repo and a site, two repos, a wiki and a README — and nothing generates or diffs one against the other. Also use when writing a document a harness will carry across a compaction or handoff — a skill body, an agent instruction file, a plan a resumed session picks up — where anything past the opening may not survive the crossing. Covers doc types, rationale over mechanics, colocation, executable examples, stale-doc removal, and ordering rules so that what must hold longest comes first.
+description: Use when writing, restructuring, or auditing READMEs, guides, API references, onboarding, or architecture notes; fixing stale docs, doc-vs-code drift, or platform impossibility claims; separating tutorials from references; or maintaining mirrored docs without generation. Also for compaction- and handoff-surviving docs (skills, instruction files, plans). Covers doc types, rationale over mechanics, colocation, executable examples, and front-loaded ordering.
 ---
 
 # Writing Durable Docs

@@ -1,6 +1,6 @@
 ---
 name: designing-test-data
-description: Use when a test's setup is longer than its assertions, when fixtures are shared across files, when it is unclear which setup value causes a test to fail, when tests pass alone but fail in suite order, or when building factories, builders, object mothers, seed data, or bulk volume data for pagination and load tests. Also use when the fixtures for a rule that selects — a matcher, router, filter, alert condition, or suppression — were all written from the side that should match, or when such a rule fired on an input it should have ignored. Also use when a one-time step — a migration, a first-launch routine, a once-per-release notice — is made to run again by clearing the marker that says it ran, or when an anomaly appears after state was set by hand. Covers defaults, realistic versus minimal values, near-miss and negative corpora, re-running a guarded step from a reachable state, and unicode and locale inputs.
+description: Use when test setup exceeds assertions, fixtures are shared across files, failure origins are unclear, tests pass alone but fail in suite order, or building factories, builders, seed data, or bulk pagination/load data. Also when matcher, router, filter, or alert fixtures cover only positive hits, or when re-running one-time steps by clearing completion markers. Covers defaults, minimal vs realistic values, near-miss and negative corpora, reachable reruns, and unicode/locale inputs.
 ---
 
 # Designing test data

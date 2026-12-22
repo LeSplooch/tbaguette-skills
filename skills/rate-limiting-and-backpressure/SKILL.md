@@ -1,6 +1,6 @@
 ---
 name: rate-limiting-and-backpressure
-description: Use when a system is receiving more load than it can serve, when designing throttling, quotas, or 429 responses, when a queue keeps growing or drains hours late, when one class of queued work is never served while another keeps flowing, when retries amplify a partial failure into a full outage, when a connection or thread pool is exhausted, when latency climbs instead of requests failing, when every item in a fan-out times out while the same item on its own finishes comfortably, when an admission check is about to gate the rollback or drain path too, or when choosing between shedding load, queueing it, and slowing the producer down, or when a fixed shared capacity is split across several unrelated content types and one of them can grow enough to crowd out the rest. Covers deadline-first scheduling that starves patient work, deadlines that start while the item is still queued, bounding the resource rather than the batch, and reserving a floor per type in a shared, non-fungible budget.
+description: Use when load exceeds capacity, designing throttling, quotas, or 429s; when queues grow, starve patient work, or fail under retry storms, pool exhaustion, or fan-out timeouts; when admission checks risk blocking rollback or drain; or when shared capacity lets one type crowd out others. Covers deadline-first starvation, queue-included deadlines, bounding resources over batches, load shedding, and reserved floors per content type.
 ---
 
 # Rate limiting and backpressure

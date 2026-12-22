@@ -31,6 +31,47 @@ past the newest thirty into its month's archive, word for word. The ceiling is
 there because this file ships in the plugin, and Anthropic's plugin directory
 holds any text file over 256 KiB for a reviewer.
 
+## 2026-12-22 — Full Antigravity support, perceptual verification, and sharper skills
+- Full native Antigravity support (`agy 1.6.1`): root `hooks.json` wires
+  `SessionStart` and throttled `PreInvocation` skill routing, all 3 delegation
+  agents (`implementer`, `reviewer`, `investigator`) load cleanly alongside
+  Claude Code, every `SKILL.md` body fits under the 24,000-byte per-file cap
+  (with 12 large skills moving deep-dive sections verbatim into `reference/`),
+  and trigger descriptions were tightened across the library to fit inside the
+  20,000-token shared customization budget without dropping flagship skills.
+  Clone outside `~/.gemini/` (for example `~/.local/share/TBaguette`) because
+  `~/.gemini/config/plugins/` blocks `read_file`; see
+  `skills/using-tbaguette/reference/antigravity-tools.md`.
+- New skill `verifying-perceptual-output`: combines deterministic extraction
+  (waveforms, contact sheets, timelines, metrics, multi-angle renders) with
+  targeted inspection so audio, video, 3D scenes, and generated assets are
+  checked directly rather than inferred from passing unit tests or a single
+  still.
+- `using-tbaguette`, `keeping-tbaguette-current`, `tending-tbaguette`,
+  `offering-the-next-move`, `delegating-tasks-with-review-gates`,
+  `recovering-agent-context`, `writing-agent-instructions`, and
+  `routing-around-capability-gaps`: updated for Antigravity paths, tools,
+  caps, transcript layouts, and SDK-tagged human sessions.
+- `formidable`: adds an interactive input and shell-leakage floor covering
+  global shortcuts vs focused inputs and compose chords, overlay click-outside
+  and hit-testing, embedded shell chrome/safe areas/hardware Back, and
+  sticky-bottom scroll discipline.
+- `bounding-autonomous-work`: covers monitor wake-up cost (poll inside a
+  background script rather than waking the orchestrator every tick),
+  shared-host disk/CPU/RAM/quota budgets, and private-by-default new
+  repositories.
+- `confirming-before-claiming-done`: adds release shrinking stripping
+  FFI/JNI/reflection boundaries, client/daemon and JS/WASM version skew, and
+  auditing the exact commit/ref you will ship instead of a stale shared
+  checkout.
+- `finishing-what-you-started`, `explaining-technical-work`,
+  `incremental-migration`, `performance-profiling`, and
+  `calibrating-confidence`: capture mid-run amendments in the ledger when they
+  arrive, pull blocking questions out of status prose, enumerate dual-stack
+  DNS/host deps and stop singletons before starting the replacement, pin golden
+  equivalence before lossless optimizations on the slow target device class,
+  and extract constants from local authoritative artifacts instead of recall.
+
 ## 2026-12-15 — Codex gets the start-of-session bootstrap back
 - On Codex, the plugin installed its skills but none of its hooks, so nothing
   announced `using-tbaguette` at the start of a session or nudged it per turn.

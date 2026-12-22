@@ -1,6 +1,6 @@
 ---
 name: redacting-sensitive-output
-description: Use when secrets, credentials, tokens, or personal data could reach a log line, error message, stack trace, a value rendered by its type's own default formatter, a screenshot or recording of a surface that shows more than the task needs, crash dump, metric label, trace span, analytics event, support bundle, or a recorded test fixture. Covers what a redactor must not do with the match it found, allowlisting fields rather than denylisting patterns, scoping what an agent captures on someone else's device or session, partial reveals and re-identification, encoded and nested payloads, and testing by asserting the input is absent rather than the marker present.
+description: Use when secrets, credentials, tokens, or personal data could reach logs, errors, stack traces, default formatters, screenshots, recordings, crash dumps, metrics, trace spans, analytics, support bundles, or test fixtures. Covers redactor failure modes, allowlisting fields, scoping capture on devices, partial reveals, encoded payloads, and testing absence over marker presence.
 ---
 
 # Redacting sensitive output

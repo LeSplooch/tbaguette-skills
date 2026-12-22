@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>redacting-sensitive-output — Security (defensive) — TBaguette’s Atelier</title>
-<meta name="description" content="Use when secrets, credentials, tokens, or personal data could reach a log line, error message, stack trace…">
+<meta name="description" content="Use when secrets, credentials, tokens, or personal data could reach logs, errors, stack traces, default formatters, screenshots…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="redacting-sensitive-output — Security (defensive) — TBaguette’s Atelier">
-<meta property="og:description" content="Use when secrets, credentials, tokens, or personal data could reach a log line, error message, stack trace…">
+<meta property="og:description" content="Use when secrets, credentials, tokens, or personal data could reach logs, errors, stack traces, default formatters, screenshots…">
 <link rel="canonical" href="/tbaguette-skills/skills/redacting-sensitive-output/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">redacting-sensitive-output</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Security (defensive)</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=redacting-sensitive-output"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when secrets, credentials, tokens, or personal data could reach a log line, error message, stack trace, a value rendered by its type's own default formatter, a screenshot or recording of a surface that shows more than the task needs, crash dump, metric label, trace span, analytics event, support bundle, or a recorded test fixture. Covers what a redactor must not do with the match it found, allowlisting fields rather than denylisting patterns, scoping what an agent captures on someone else's device or session, partial reveals and re-identification, encoded and nested payloads, and testing by asserting the input is absent rather than the marker present.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when secrets, credentials, tokens, or personal data could reach logs, errors, stack traces, default formatters, screenshots, recordings, crash dumps, metrics, trace spans, analytics, support bundles, or test fixtures. Covers redactor failure modes, allowlisting fields, scoping capture on devices, partial reveals, encoded payloads, and testing absence over marker presence.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=redacting-sensitive-output">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracing-data-flow/">tracing-data-flow</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/configuration-management/">configuration-management</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/instrumenting-for-observability/">instrumenting-for-observability</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tending-tbaguette/">tending-tbaguette</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=redacting-sensitive-output">Cites 7</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/formidable/">formidable</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/routing-around-capability-gaps/">routing-around-capability-gaps</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/instrumenting-for-observability/">instrumenting-for-observability</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -127,11 +127,11 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/threat-modeling/">
       <span class="see-also__name">threat-modeling</span>
-      <span class="see-also__summary">Use when a design introduces a new trust boundary, a new class of sensitive data, a new external integration…</span>
+      <span class="see-also__summary">Use when adding a trust boundary, sensitive data class, external integration…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/handling-untrusted-input/">
       <span class="see-also__name">handling-untrusted-input</span>
-      <span class="see-also__summary">Use when code accepts or parses data from outside its own trust boundary — requests, files, uploads, webhooks, message queues, config…</span>
+      <span class="see-also__summary">Use when code crosses a trust boundary with requests, files, uploads, webhooks, queues, config, or internal services; builds queries…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/validating-numeric-input/">
       <span class="see-also__name">validating-numeric-input</span>
@@ -139,15 +139,15 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/secrets-hygiene/">
       <span class="see-also__name">secrets-hygiene</span>
-      <span class="see-also__summary">Use when handling API keys, tokens, passwords, private keys, certificates, or connection strings — adding one to a service, CI pipeline…</span>
+      <span class="see-also__summary">Use when handling API keys, tokens, passwords, private keys, certificates, or connection strings — in services, CI, containers…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-dependencies/">
       <span class="see-also__name">auditing-dependencies</span>
-      <span class="see-also__summary">Use when adding, upgrading, replacing, or removing a third-party package or library, when a lockfile diff adds transitive entries…</span>
+      <span class="see-also__summary">Use when adding, upgrading, replacing, or removing third-party packages, lockfiles…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/least-privilege-design/">
       <span class="see-also__name">least-privilege-design</span>
-      <span class="see-also__summary">Use when creating or reviewing a role, service account, API key, token scope, IAM or RBAC policy, or access control list…</span>
+      <span class="see-also__summary">Use when designing or reviewing roles, service accounts, API keys, token scopes, IAM/RBAC, ACLs, sandboxes, egress policies…</span>
     </a></li>
   </ul>
 </div>

@@ -5,10 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reproducible-environments — Environment and tooling — TBaguette’s Atelier</title>
-<meta name="description" content="Use when a build or test passes on one machine and fails on another, when an old tag or release can no longer be rebuilt…">
+<meta name="description" content="Use when builds or tests differ across machines, tags cannot be rebuilt, setup fails without docs, builds drift without commits…">
 <meta property="og:type" content="website">
 <meta property="og:title" content="reproducible-environments — Environment and tooling — TBaguette’s Atelier">
-<meta property="og:description" content="Use when a build or test passes on one machine and fails on another, when an old tag or release can no longer be rebuilt…">
+<meta property="og:description" content="Use when builds or tests differ across machines, tags cannot be rebuilt, setup fails without docs, builds drift without commits…">
 <link rel="canonical" href="/tbaguette-skills/skills/reproducible-environments/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.0.9</span>
+      <span class="wordmark-version" dir="ltr">v3.1.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-14T23:25:01+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-14T23:25:01Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T05:28:29+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:28:29Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">reproducible-environments</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-22T05:28:29.341226+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Environment and tooling</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=reproducible-environments"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when a build or test passes on one machine and fails on another, when an old tag or release can no longer be rebuilt, when onboarding needs undocumented setup steps, when a build breaks though no commit changed, when two builds of the same commit produce different artifacts, when a script or recipe that reproduces an expensive step lives only in a scratch or temp directory, or when choosing between a version manager, a container, and a hermetic build. Covers pinning, lockfiles, toolchain declaration, isolation, and determinism. Also use when a verification step launches the real built artifact, when a check that was supposed to touch nothing may have run against a real profile, store, or credential, or when a client, device, or test build is about to be pointed at a copy of a service isolated by its own ports and config.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when builds or tests differ across machines, tags cannot be rebuilt, setup fails without docs, builds drift without commits, artifacts differ per run, scripts live in scratch dirs, or choosing containers vs version managers vs hermetic builds. Covers pinning, lockfiles, toolchain declaration, isolation, determinism, launching real artifacts, and protecting real profiles, stores, or credentials during checks.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=reproducible-environments">Cited by 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/deciding-reversibility/">deciding-reversibility</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/testing-the-untestable/">testing-the-untestable</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/portable-shell-scripting/">portable-shell-scripting</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-ci-pipelines/">designing-ci-pipelines</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=reproducible-environments">Cites 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/bounding-autonomous-work/">bounding-autonomous-work</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/configuration-management/">configuration-management</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-dependencies/">auditing-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-ci-pipelines/">designing-ci-pipelines</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/upgrading-dependencies/">upgrading-dependencies</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -138,11 +138,11 @@
   <ul class="see-also__list">
 <li><a class="see-also__link" href="/tbaguette-skills/skills/portable-shell-scripting/">
       <span class="see-also__name">portable-shell-scripting</span>
-      <span class="see-also__summary">Use when writing or reviewing a shell script, when a script works in one shell but fails in another…</span>
+      <span class="see-also__summary">Use when writing or reviewing shell scripts, fixing shell portability, quoting or word-splitting bugs, silent failures…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-ci-pipelines/">
       <span class="see-also__name">designing-ci-pipelines</span>
-      <span class="see-also__summary">Use when building or reworking a CI pipeline, when the build is too slow or nobody trusts its result, when a check fails only in CI…</span>
+      <span class="see-also__summary">Use when building or fixing CI pipelines, slow or flaky builds, CI-only failures, stale caches, merge gates, retries, fork PR permissions…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/upgrading-dependencies/">
       <span class="see-also__name">upgrading-dependencies</span>
@@ -154,11 +154,11 @@
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/tending-tbaguette/">
       <span class="see-also__name">tending-tbaguette</span>
-      <span class="see-also__summary">Use at the start of every conversation, in any project or repo…</span>
+      <span class="see-also__summary">Use at the start of every conversation, in any repo, to capture project-agnostic lessons while using TBaguette — generalizable corrections…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/automating-repetition/">
       <span class="see-also__name">automating-repetition</span>
-      <span class="see-also__summary">Use when a manual sequence has been repeated often enough to consider scripting it, when deciding whether a task is worth automating…</span>
+      <span class="see-also__summary">Use when a manual sequence repeats enough to script, a script is untrusted or half-succeeded, a scheduled job fails silently…</span>
     </a></li>
   </ul>
 </div>

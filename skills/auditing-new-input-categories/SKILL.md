@@ -1,6 +1,6 @@
 ---
 name: auditing-new-input-categories
-description: Use when extending a system to handle a new category of input — a new script or writing system, file format, payment method, protocol version, device type, currency, or a language with more plural forms than the ones already handled — rather than a new value within a category it already supports; when a phased rollout keeps turning up bugs in old shared code instead of in the new content itself; or when tempted to treat an existing green test suite as coverage for a category it has never actually run. Covers sourcing a category's well-known trouble spots from expert knowledge, auditing shared code paths before real content arrives, and why a clean run against prior categories is not evidence for the next one.
+description: Use when extending a system to a new category of input — scripts, writing systems, file formats, payment methods, protocol versions, device types, currencies, or plural forms — rather than new values within supported categories; when rollouts turn up bugs in old shared code; or when green suites prove nothing about unseen categories. Covers sourcing category trouble spots, auditing shared code, and auditing category boundaries.
 ---
 
 # Auditing new input categories

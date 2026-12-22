@@ -1,6 +1,6 @@
 ---
 name: orienting-in-unfamiliar-code
-description: Use when opening a codebase for the first time, inheriting an unfamiliar or legacy repo, onboarding onto a new project, or being asked to change code that nobody present wrote. Covers where to start reading, locating entry points and real module boundaries, telling live code from dead, finding where the work actually happens, and reconciling documented architecture with the one the imports reveal. Also use when a text search for a common identifier returns too much to read, when the question is who calls this or whether anything still uses it, or when deciding how far to trust a resolver's zero-references answer. Also use before contributing a change to a project you do not own, when nothing has yet checked whether the idea has already been proposed and declined.
+description: Use when opening an unfamiliar or legacy repo, onboarding, inheriting code, or changing code nobody wrote; when searching for common identifiers returns too much; when finding callers, dead code, or zero-reference trust limits; or before proposing changes to external repos. Covers entry points, real boundaries, live vs dead code, tracing callers, and reading docs against imports.
 ---
 
 # Orienting in unfamiliar code

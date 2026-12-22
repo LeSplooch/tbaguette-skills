@@ -1,6 +1,6 @@
 # TBaguette's Atelier
 
-103 skills, shipped as the `tbaguette-atelier@skills-dir` plugin. Invoke any of them as
+104 skills, shipped as the `tbaguette-atelier@skills-dir` plugin. Invoke any of them as
 `tbaguette-atelier:<skill-name>` — they also load automatically when their `description:`
 matches the situation. This file is for humans browsing what exists.
 
@@ -144,6 +144,7 @@ Atelier skill hands off to a neighbour.
 |---|---|
 | `finishing-what-you-started` | The near side of the finish line: an acceptance ledger written before the work, checks watched failing first, numbers re-measured at report time |
 | `confirming-before-claiming-done` | Evidence before claiming done — running the check that proves it, not trusting a stale run or a subagent's report |
+| `verifying-perceptual-output` | Inspecting rendered UI, 3D scenes, animation, audio/TTS, and generated media directly — side-by-side target matching, constraint checklists, real device/audio environment checks |
 | `red-teaming-your-own-work` | A bounded adversarial pass before handing work off |
 | `karen-and-the-manager` | Persona-forced finishing pass: never-satisfied critique, then a triage pass on it. Invoke right after `knowing-when-to-stop` |
 | `knowing-when-to-stop` | Diminishing returns, gold-plating, bounded passes, explicit handoff |

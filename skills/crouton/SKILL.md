@@ -1,6 +1,6 @@
 ---
 name: crouton
-description: Use when asked for terse, compressed, or token-saving output — "caveman mode", "be brief", "keep it short", "stop explaining", "fewer tokens", "save context" — when a long session is running out of context budget, or when replies have bloated into preamble, tool narration, and closing summaries nobody reads. Also use when deciding whether a tool, plugin, hook, or server is worth keeping permanently available. Also use when a long command's output is about to be capped or piped through `head` or `tail`. Covers where a run's tokens actually go and why reading is the expensive half, the read rules that follow from it, why adding a tool to save tokens usually costs more than it saves, the words that must survive at any length, registers chosen by who reads the output, where compression has to stop, holding the mode across a long session, compressing in a language other than English, and how to tell whether a change actually saved anything rather than just sounding shorter.
+description: Use when asked for terse or token-saving output (caveman mode, brief replies, fewer tokens, save context), when sessions run low on context or bloat with preamble and narration, when evaluating always-on tools, plugins, hooks, or MCP servers, or before capping long output with `head`/`tail`. Covers token spend economics, read rules, context cost of tools, mandatory surviving words, audience registers, compression limits, non-English brevity, and measuring real savings.
 ---
 
 # Crouton

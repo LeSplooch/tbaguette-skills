@@ -1,6 +1,6 @@
 # TBaguette's Atelier
 
-103 skills for [Claude Code](https://claude.com/claude-code) — judgment calls, code
+104 skills for [Claude Code](https://claude.com/claude-code) and [Antigravity](#antigravity) — judgment calls, code
 comprehension, change discipline, testing, debugging, systems design, defensive
 security, communication, and tooling. Every one is project-agnostic, stack-agnostic,
 and language-agnostic, so the same skill works whether you're in a Rust firmware repo
@@ -71,10 +71,19 @@ about rather than overclaiming. Read the full walkthrough, the exact test source
 Command Prompt equivalent too at
 [lesplooch.github.io/tbaguette-skills/verify-install](https://lesplooch.github.io/tbaguette-skills/verify-install/).
 
+### Antigravity
+
+Clone outside `~/.gemini/` (Antigravity blocks `read_file` inside `~/.gemini/config/plugins/`), then register that directory in `~/.gemini/config/plugins.json` or `~/.gemini/config/skills.json`:
+
+```bash
+[ -d ~/.local/share/TBaguette/.git ] && git -C ~/.local/share/TBaguette pull || git clone https://github.com/LeSplooch/tbaguette-skills.git ~/.local/share/TBaguette
+```
+
+Native `hooks.json` wires `SessionStart` and throttled `PreInvocation` reminders automatically, all 3 delegation agents in `agents/` parse cleanly, every `SKILL.md` fits under the 24,000-byte per-file cap, and trigger descriptions are sized to stay inside the 20,000-token customization budget. See `skills/using-tbaguette/reference/antigravity-tools.md` for details.
+
 ### Other agents
 
-The commands above are the Claude Code install. The Atelier isn't Claude Code-only,
-though: this same repo ships an integration for Codex, Cursor, Devin, GitHub Copilot
+The commands above are the Claude Code and Antigravity installs. The Atelier also ships an integration for Codex, Cursor, Devin, GitHub Copilot
 in all three of its forms — the CLI, VS Code, and the coding agent — plus Gemini CLI,
 Hermes, Kimi Code, OpenCode, and Pi — see [`PORTING.md`](PORTING.md)
 for what each one loads and how, plus [`README.opencode.md`](README.opencode.md)

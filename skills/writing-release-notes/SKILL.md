@@ -1,6 +1,6 @@
 ---
 name: writing-release-notes
-description: Use when preparing release notes, a changelog, an upgrade guide, or a version announcement; when a release contains breaking changes, deprecations, removals, or anything a consumer must act on; when turning commit subjects into user-facing text; when an announced feature also depends on a remote flag, a server deploy, or app-store setup; or when consumers keep asking what they must change to upgrade. Also use when a note someone approved is about to be published. Covers ordering by reader impact, per-audience tagging, migration steps, deprecation timelines, checking each announced feature is live for its reader, re-checking the facts in an approved note, and what to leave out.
+description: Use when preparing release notes, changelogs, upgrade guides, or version announcements; when breaking changes, deprecations, removals, or migration steps affect consumers; when turning commit subjects into user-facing text; or when publishing approved notes. Covers impact ordering, per-audience tagging, migration steps, deprecation timelines, checking external flags/deploys, and re-checking approved facts.
 ---
 
 # Writing Release Notes

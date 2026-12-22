@@ -1376,7 +1376,7 @@ mod tests {
     };
 
     fn extent(stage: &Stage, open: bool) -> (f64, f64, f64, f64) {
-        let n = 103;
+        let n = 104;
         let points: Vec<_> = (0..n).map(|i| braid(stage, n, i, open, 0.0)).collect();
         let fold = |f: fn(f64, f64) -> f64, start: f64, by: fn(&(f64, f64)) -> f64| {
             points.iter().map(by).fold(start, f)

@@ -205,6 +205,7 @@ static CATEGORIES: [Category; 12] = [
         skill_slugs: &[
             "finishing-what-you-started",
             "confirming-before-claiming-done",
+            "verifying-perceptual-output",
             "red-teaming-your-own-work",
             "karen-and-the-manager",
             "knowing-when-to-stop",

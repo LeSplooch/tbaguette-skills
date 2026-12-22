@@ -1,6 +1,6 @@
 ---
 name: designing-verifiable-goals
-description: Use when a run is about to be handed a goal to iterate toward on its own — a loop re-prompting itself until a condition holds, "keep going until it passes", "do not stop until it is twice as fast", an overnight port — and nothing yet says, mechanically, whether an iteration got closer, or when the harness or judge such a run is graded by is being built. Also use when the only available check is a model or a screenshot judging "close enough", when a long run's results land just past its bar, when its visible and held-out scores diverge, when a climbing run has slowed and nobody has asked why, or when a speed, size or cost target is about to be added to work that does not yet pass. Covers the check as the real goal, the rungs from a reference oracle through measured and judged proxies to a person, failure parity, a held-out slice, stacking objectives as constraints, what a judged proxy gets optimized into, where the bar sits, and keeping the climb fed.
+description: Use when handing a run an autonomous goal to iterate toward — looping until a condition holds, overnight ports, or speedups — with no mechanical progress check yet; when building a harness or judge; when results cluster just past the bar or diverge from held-out scores; when a climb slows; or when adding speed, size, or cost targets to passing work. Covers oracle-to-person rungs, failure parity, held-out slices, stacked constraints, judged-proxy tuning, bars, and keeping climbs fed.
 ---
 
 # Designing verifiable goals
@@ -21,6 +21,7 @@ So the goal a long run pursues is not the sentence in its prompt. It is the chec
 - Not for: the stop, decision and door bounds every autonomous or unattended run needs. `bounding-autonomous-work` owns those, and a climb needs them as well as this.
 - Not for: measuring a shipped feature's model output. `evaluating-llm-output` owns that, and its judge rules apply here too, with the run's output in place of a shipped feature's.
 - Not for: catching a run that already gamed its check. That is `confirming-before-claiming-done`.
+- Not for: auditing perceptual outputs (audio, video, 3D scenes, generated assets) where metrics and stills miss human-visible defects. Use `verifying-perceptual-output`.
 
 ## Before the climb starts
 
