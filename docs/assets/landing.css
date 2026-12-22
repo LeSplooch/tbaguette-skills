@@ -2970,7 +2970,7 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-modal,
 .rpg-btn,
 .rpg-play-fab,
-.rpg-dpad__btn,
+.rpg-dpad__hit,
 .rpg-act-btn {
   border-radius: 0;
   font-synthesis: none;
@@ -3175,11 +3175,30 @@ html[data-game-mode='world'] .courtyard__canvas {
   font-size: 0.56rem;
 }
 
-/* Mobile Touch D-Pad + Action Button */
+/* Mobile Real Analog-Core GBA Pixel D-Pad + Action Button */
 .rpg-dpad,
 .rpg-act-btn {
   display: none;
   pointer-events: auto;
+}
+
+.rpg-dpad {
+  --dpad-well-edge: #080507;
+  --dpad-well-bg: rgba(14, 9, 12, 0.90);
+  --dpad-well-rim: #5d422d;
+  --dpad-diag-socket: #1d1416;
+  --dpad-outline: #080507;
+  --dpad-body: #2c2123;
+  --dpad-hi: #56423d;
+  --dpad-lo: #201719;
+  --dpad-skirt: #120c0e;
+  --dpad-groove: #171012;
+  --dpad-dimple-dark: #150e10;
+  --dpad-dimple-mid: #241a1c;
+  --dpad-dimple-hi: #4b3935;
+  --dpad-pip: #b58d58;
+  --dpad-pip-active: #ffd275;
+  --dpad-press: rgba(255, 210, 117, 0.16);
 }
 
 @media (max-width: 820px), (pointer: coarse) {
@@ -3188,41 +3207,136 @@ html[data-game-mode='world'] .courtyard__canvas {
   }
   .rpg-dpad {
     position: absolute;
-    left: 10px;
-    bottom: 92px;
-    display: grid;
-    grid-template-columns: repeat(3, 34px);
-    grid-template-rows: repeat(3, 34px);
-    gap: 2px;
-  }
-  .rpg-dpad__btn {
-    background: rgba(37, 26, 20, 0.88);
-    color: #ffd275;
-    border: 2px solid #9e7848;
-    font-family: 'Silkscreen', monospace;
-    font-size: 0.68rem;
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(84px, calc(76px + env(safe-area-inset-bottom)));
+    width: 120px;
+    height: 120px;
+    display: block;
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 4px 0 rgba(8, 5, 7, 0.85));
   }
-  .rpg-dpad__up { grid-column: 2; grid-row: 1; }
-  .rpg-dpad__left { grid-column: 1; grid-row: 2; }
-  .rpg-dpad__right { grid-column: 3; grid-row: 2; }
-  .rpg-dpad__down { grid-column: 2; grid-row: 3; }
+  .rpg-dpad__well-svg,
+  .rpg-dpad__rocker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .rpg-dpad__well-svg,
+  .rpg-dpad__cross-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .rpg-dpad__rocker {
+    perspective: 220px;
+  }
+  .rpg-dpad__cross-svg {
+    transform-origin: 50% 50%;
+    transform: rotateX(calc(var(--dpad-y, 0) * -18deg))
+      rotateY(calc(var(--dpad-x, 0) * 18deg))
+      translate3d(
+        calc(var(--dpad-x, 0) * 1.5px),
+        calc(var(--dpad-y, 0) * 1.5px),
+        calc(var(--dpad-mag, 0) * -4px)
+      );
+    transition: transform 90ms ease-out;
+    will-change: transform;
+  }
+  .rpg-dpad[data-dragging='true'] .rpg-dpad__cross-svg {
+    transition: none;
+  }
+  .rpg-dpad__well-edge { fill: var(--dpad-well-edge); }
+  .rpg-dpad__well-rim { fill: var(--dpad-well-rim); }
+  .rpg-dpad__well-bg { fill: var(--dpad-well-bg); }
+  .rpg-dpad__diag-socket { fill: var(--dpad-diag-socket); }
+  .rpg-dpad__diag {
+    fill: var(--dpad-pip-active);
+    opacity: 0;
+  }
+  .rpg-dpad__diag--ul { opacity: clamp(0, calc(var(--dpad-up, 0) * var(--dpad-left, 0) * 2.2), 1); }
+  .rpg-dpad__diag--ur { opacity: clamp(0, calc(var(--dpad-up, 0) * var(--dpad-right, 0) * 2.2), 1); }
+  .rpg-dpad__diag--dl { opacity: clamp(0, calc(var(--dpad-down, 0) * var(--dpad-left, 0) * 2.2), 1); }
+  .rpg-dpad__diag--dr { opacity: clamp(0, calc(var(--dpad-down, 0) * var(--dpad-right, 0) * 2.2), 1); }
+
+  .rpg-dpad__outline { fill: var(--dpad-outline); }
+  .rpg-dpad__skirt { fill: var(--dpad-skirt); }
+  .rpg-dpad__body { fill: var(--dpad-body); }
+  .rpg-dpad__hi { fill: var(--dpad-hi); }
+  .rpg-dpad__lo { fill: var(--dpad-lo); }
+  .rpg-dpad__groove { fill: var(--dpad-groove); }
+  .rpg-dpad__ridge-hi { fill: var(--dpad-hi); opacity: 0.72; }
+  .rpg-dpad__dimple-dark { fill: var(--dpad-dimple-dark); }
+  .rpg-dpad__dimple-mid { fill: var(--dpad-dimple-mid); }
+  .rpg-dpad__dimple-hi { fill: var(--dpad-dimple-hi); }
+
+  .rpg-dpad__press {
+    fill: var(--dpad-press);
+    opacity: 0;
+  }
+  .rpg-dpad__press--up { opacity: var(--dpad-up, 0); }
+  .rpg-dpad__press--down { opacity: var(--dpad-down, 0); }
+  .rpg-dpad__press--left { opacity: var(--dpad-left, 0); }
+  .rpg-dpad__press--right { opacity: var(--dpad-right, 0); }
+
+  .rpg-dpad__pip { fill: var(--dpad-pip); }
+  .rpg-dpad__pip-lit {
+    fill: var(--dpad-pip-active);
+    opacity: 0;
+  }
+  .rpg-dpad__pip-lit--up { opacity: clamp(0, calc(var(--dpad-up, 0) * 1.35), 1); }
+  .rpg-dpad__pip-lit--down { opacity: clamp(0, calc(var(--dpad-down, 0) * 1.35), 1); }
+  .rpg-dpad__pip-lit--left { opacity: clamp(0, calc(var(--dpad-left, 0) * 1.35), 1); }
+  .rpg-dpad__pip-lit--right { opacity: clamp(0, calc(var(--dpad-right, 0) * 1.35), 1); }
+
+  .rpg-dpad__hit {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    touch-action: none;
+    cursor: var(--pixel-cursor-pointer);
+  }
+  .rpg-dpad__hit:focus-visible {
+    outline: 2px solid #ffd275;
+    outline-offset: -3px;
+  }
+  .rpg-dpad__hit--up { left: 40px; top: 0; }
+  .rpg-dpad__hit--down { left: 40px; bottom: 0; }
+  .rpg-dpad__hit--left { left: 0; top: 40px; }
+  .rpg-dpad__hit--right { right: 0; top: 40px; }
 
   .rpg-act-btn {
     position: absolute;
-    right: 12px;
-    bottom: 100px;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(116px, calc(108px + env(safe-area-inset-bottom)));
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: 54px;
+    height: 54px;
     background: #f3b34c;
     color: #180f0a;
     border: 3px solid #0a0709;
     box-shadow: inset 0 2px 0 #fff2c6, 0 4px 0 #0a0709;
     font-family: 'Silkscreen', monospace;
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 700;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rpg-act-btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 2px 0 #fff2c6, 0 2px 0 #0a0709;
   }
   .rpg-kbd {
     display: none;
@@ -3230,6 +3344,13 @@ html[data-game-mode='world'] .courtyard__canvas {
   .rpg-dock__btn {
     padding: 5px 7px;
     font-size: 0.54rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-dpad__cross-svg {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -3900,6 +4021,25 @@ html[data-game-mode='world'] .courtyard__canvas {
   border-color: #9e6b36;
   outline-color: #3a2618;
   box-shadow: inset 0 1px 0 #fffaf0, 0 3px 0 #3a2618;
+}
+
+[data-theme='flour'] .rpg-dpad {
+  --dpad-well-edge: #1e130c;
+  --dpad-well-bg: rgba(34, 22, 14, 0.90);
+  --dpad-well-rim: #c4965b;
+  --dpad-diag-socket: #2e1d13;
+  --dpad-outline: #170e08;
+  --dpad-body: #463022;
+  --dpad-hi: #7c583d;
+  --dpad-lo: #322117;
+  --dpad-skirt: #1c120b;
+  --dpad-groove: #24170f;
+  --dpad-dimple-dark: #21150e;
+  --dpad-dimple-mid: #3a271b;
+  --dpad-dimple-hi: #6e4e37;
+  --dpad-pip: #e8be7a;
+  --dpad-pip-active: #fff1b8;
+  --dpad-press: rgba(255, 232, 160, 0.20);
 }
 
 [data-theme='flour'] .rpg-zone-plaque__name,

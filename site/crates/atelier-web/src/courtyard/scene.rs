@@ -63,6 +63,7 @@ pub struct WorldState {
     pub particles: Vec<Particle>,
     pub burst_timer: f32,
     pub keys: [bool; 4], // W/Up, S/Down, A/Left, D/Right
+    pub joy: (f32, f32), // Continuous screen-space analog vector (-1..1, +y down)
     pub near_spot: Option<Spot>,
 }
 
@@ -141,6 +142,7 @@ impl WorldState {
             particles,
             burst_timer: 0.0,
             keys: [false; 4],
+            joy: (0.0, 0.0),
             near_spot: nearest_spot(start.map, start.x, start.z),
         }
     }
@@ -237,55 +239,81 @@ impl WorldState {
             arrived = Some(spot.id);
         }
 
-        let mut kx = 0.0_f32;
-        let mut kz = 0.0_f32;
-        if self.keys[0] { kx -= 1.0; kz -= 1.0; }
-        if self.keys[1] { kx += 1.0; kz += 1.0; }
-        if self.keys[2] { kx -= 1.0; kz += 1.0; }
-        if self.keys[3] { kx += 1.0; kz -= 1.0; }
-
+        let (jx, jy) = self.joy;
+        let j_mag_sq = jx * jx + jy * jy;
         let speed = 3.9;
-        if kx != 0.0 || kz != 0.0 {
+        let mut walk_speed_factor = 1.0_f32;
+        if j_mag_sq > 0.0001 {
             self.target = None;
             self.target_spot = None;
-            let len = (kx * kx + kz * kz).sqrt();
-            let dx = kx / len * speed * dt;
-            let dz = kz / len * speed * dt;
-            self.move_baker(dx, dz);
-            self.facing_right = (dx - dz) > 0.0;
-            self.walking = true;
-        } else if let Some((tx, tz)) = self.target {
-            let rx = tx - self.baker_x;
-            let rz = tz - self.baker_z;
-            let dist = (rx * rx + rz * rz).sqrt();
-            if dist < 0.28 {
-                self.target = None;
-                self.walking = false;
-                if let Some(spot) = self.target_spot.take() {
-                    arrived = Some(spot.id);
-                }
+            let raw_mag = j_mag_sq.sqrt();
+            let mag = raw_mag.min(1.0);
+            // Clamp vector length to 1.0 while preserving exact 360° screen angle.
+            let (cx, cy) = if raw_mag > 1.0 {
+                (jx / raw_mag, jy / raw_mag)
             } else {
-                let step = (speed * dt).min(dist);
-                let prev = (self.baker_x, self.baker_z);
-                self.move_baker(rx / dist * step, rz / dist * step);
-                let moved = ((self.baker_x - prev.0).powi(2) + (self.baker_z - prev.1).powi(2)).sqrt();
-                if moved < 0.004 * dt * 60.0 && dist < 1.9 {
+                (jx, jy)
+            };
+            // Exact isometric screen->world transform: (wx, wz) = (cx + cy, cy - cx) / sqrt(2).
+            let scale = std::f32::consts::FRAC_1_SQRT_2 * speed * dt;
+            let dx = (cx + cy) * scale;
+            let dz = (cy - cx) * scale;
+            self.move_baker(dx, dz);
+            if cx.abs() > 0.08 {
+                self.facing_right = cx > 0.0;
+            }
+            self.walking = true;
+            walk_speed_factor = 0.45 + 0.55 * mag;
+        } else {
+            let mut kx = 0.0_f32;
+            let mut kz = 0.0_f32;
+            if self.keys[0] { kx -= 1.0; kz -= 1.0; }
+            if self.keys[1] { kx += 1.0; kz += 1.0; }
+            if self.keys[2] { kx -= 1.0; kz += 1.0; }
+            if self.keys[3] { kx += 1.0; kz -= 1.0; }
+
+            if kx != 0.0 || kz != 0.0 {
+                self.target = None;
+                self.target_spot = None;
+                let len = (kx * kx + kz * kz).sqrt();
+                let dx = kx / len * speed * dt;
+                let dz = kz / len * speed * dt;
+                self.move_baker(dx, dz);
+                self.facing_right = (dx - dz) > 0.0;
+                self.walking = true;
+            } else if let Some((tx, tz)) = self.target {
+                let rx = tx - self.baker_x;
+                let rz = tz - self.baker_z;
+                let dist = (rx * rx + rz * rz).sqrt();
+                if dist < 0.28 {
                     self.target = None;
                     self.walking = false;
                     if let Some(spot) = self.target_spot.take() {
                         arrived = Some(spot.id);
                     }
                 } else {
-                    self.facing_right = (rx - rz) > 0.0;
-                    self.walking = true;
+                    let step = (speed * dt).min(dist);
+                    let prev = (self.baker_x, self.baker_z);
+                    self.move_baker(rx / dist * step, rz / dist * step);
+                    let moved = ((self.baker_x - prev.0).powi(2) + (self.baker_z - prev.1).powi(2)).sqrt();
+                    if moved < 0.004 * dt * 60.0 && dist < 1.9 {
+                        self.target = None;
+                        self.walking = false;
+                        if let Some(spot) = self.target_spot.take() {
+                            arrived = Some(spot.id);
+                        }
+                    } else {
+                        self.facing_right = (rx - rz) > 0.0;
+                        self.walking = true;
+                    }
                 }
+            } else {
+                self.walking = false;
             }
-        } else {
-            self.walking = false;
         }
 
         if self.walking {
-            self.walk_phase += dt * 8.4;
+            self.walk_phase += dt * 8.4 * walk_speed_factor;
         }
 
         let lerp_t = (dt * 6.5).min(1.0);
@@ -989,5 +1017,65 @@ mod tests {
         }
         assert_eq!(hit, Some(Interactable::Cat));
         assert!(s.heart_timer > 0.0);
+    }
+}
+
+#[cfg(test)]
+mod joy_tests {
+    use super::*;
+
+    fn step_dist(joy: (f32, f32), dt: f32) -> (f32, f32, f32, bool) {
+        let mut s = WorldState::new(false, Outfit::Pumpkin);
+        // Place in open plaza away from obstacles.
+        s.baker_x = -2.0;
+        s.baker_z = 2.0;
+        let (x0, z0) = (s.baker_x, s.baker_z);
+        s.joy = joy;
+        s.step(dt);
+        let dx = s.baker_x - x0;
+        let dz = s.baker_z - z0;
+        (dx, dz, (dx * dx + dz * dz).sqrt(), s.facing_right)
+    }
+
+    #[test]
+    fn full_stick_angles_move_isotropically() {
+        let dt = 0.05;
+        let expected = 3.9 * dt;
+        let (dx_r, dz_r, dist_r, fr_r) = step_dist((1.0, 0.0), dt);
+        assert!((dist_r - expected).abs() < 1e-3, "right dist={dist_r}");
+        assert!(dx_r > 0.0 && dz_r < 0.0 && fr_r);
+
+        let inv = std::f32::consts::FRAC_1_SQRT_2;
+        let (dx_d, dz_d, dist_d, _) = step_dist((inv, -inv), dt);
+        assert!((dist_d - expected).abs() < 1e-3, "diag dist={dist_d}");
+        assert!(dx_d.abs() < 1e-3 && dz_d < 0.0);
+
+        let (dx_a, dz_a, dist_a, _) = step_dist((0.9063, -0.4226), dt);
+        assert!((dist_a - expected).abs() < 1e-3, "25deg dist={dist_a}");
+        assert!(dx_a > 0.0 && dz_a < -dx_a.abs(), "dx={dx_a} dz={dz_a}");
+    }
+
+    #[test]
+    fn half_stick_moves_half_distance_and_up_preserves_facing() {
+        let dt = 0.05;
+        let (_, _, full, _) = step_dist((1.0, 0.0), dt);
+        let (_, _, half, _) = step_dist((0.5, 0.0), dt);
+        assert!((half - full * 0.5).abs() < 1e-3, "half={half} full={full}");
+
+        let mut s_right = WorldState::new(false, Outfit::Pumpkin);
+        s_right.baker_x = -2.0;
+        s_right.baker_z = 2.0;
+        s_right.facing_right = true;
+        s_right.joy = (0.0, -1.0);
+        s_right.step(dt);
+        assert!(s_right.facing_right);
+
+        let mut s_left = WorldState::new(false, Outfit::Pumpkin);
+        s_left.baker_x = -2.0;
+        s_left.baker_z = 2.0;
+        s_left.facing_right = false;
+        s_left.joy = (0.0, -1.0);
+        s_left.step(dt);
+        assert!(!s_left.facing_right);
     }
 }

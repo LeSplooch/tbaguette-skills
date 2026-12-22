@@ -86,6 +86,8 @@ struct GameApp {
 
     // Persistent HUD nodes
     hud: HtmlElement,
+    dpad: HtmlElement,
+    dpad_pointer: Option<i32>,
     zone_name: HtmlElement,
     zone_sub: HtmlElement,
     stats_btn: HtmlButtonElement,
@@ -146,6 +148,20 @@ fn set_hash(hash: &str) {
         };
         let _ = h.replace_state_with_url(&JsValue::NULL, "", Some(&target));
     }
+}
+
+/// Map normalized touch offset `(nx, ny)` from the D-Pad center (`-1..1` at edges,
+/// `+y` downward) to a smooth 360° analog vector `(jx, jy)` with a 0.14 center
+/// deadzone and full speed reached at 0.86 radius (unit-circle clamped).
+fn dpad_joystick_from_offset(nx: f32, ny: f32) -> (f32, f32) {
+    const DEADZONE: f32 = 0.14;
+    const FULL_RADIUS: f32 = 0.86;
+    let r = (nx * nx + ny * ny).sqrt();
+    if r <= DEADZONE {
+        return (0.0, 0.0);
+    }
+    let mag = ((r - DEADZONE) / (FULL_RADIUS - DEADZONE)).clamp(0.0, 1.0);
+    (nx / r * mag, ny / r * mag)
 }
 
 impl GameApp {
@@ -214,6 +230,56 @@ impl GameApp {
         self.sync_hud_stats();
     }
 
+    fn sync_dpad_visuals(&self) {
+        let (vx, vy) = if self.state.joy.0 * self.state.joy.0 + self.state.joy.1 * self.state.joy.1 > 0.0001 {
+            self.state.joy
+        } else {
+            let mut x = 0.0_f32;
+            let mut y = 0.0_f32;
+            if self.state.keys[0] { y -= 1.0; }
+            if self.state.keys[1] { y += 1.0; }
+            if self.state.keys[2] { x -= 1.0; }
+            if self.state.keys[3] { x += 1.0; }
+            let len = (x * x + y * y).sqrt();
+            if len > 0.0 { (x / len, y / len) } else { (0.0, 0.0) }
+        };
+        let mag = (vx * vx + vy * vy).sqrt().min(1.0);
+        let up = (-vy).max(0.0).min(1.0);
+        let down = vy.max(0.0).min(1.0);
+        let left = (-vx).max(0.0).min(1.0);
+        let right = vx.max(0.0).min(1.0);
+
+        let st = self.dpad.style();
+        let _ = st.set_property("--dpad-x", &format!("{vx:.3}"));
+        let _ = st.set_property("--dpad-y", &format!("{vy:.3}"));
+        let _ = st.set_property("--dpad-mag", &format!("{mag:.3}"));
+        let _ = st.set_property("--dpad-up", &format!("{up:.3}"));
+        let _ = st.set_property("--dpad-down", &format!("{down:.3}"));
+        let _ = st.set_property("--dpad-left", &format!("{left:.3}"));
+        let _ = st.set_property("--dpad-right", &format!("{right:.3}"));
+
+        let set_flag = |attr: &str, active: bool| {
+            if active {
+                let _ = self.dpad.set_attribute(attr, "true");
+            } else {
+                let _ = self.dpad.remove_attribute(attr);
+            }
+        };
+        set_flag("data-active", mag > 0.01);
+        set_flag("data-dragging", self.dpad_pointer.is_some());
+        set_flag("data-up", up >= 0.25);
+        set_flag("data-down", down >= 0.25);
+        set_flag("data-left", left >= 0.25);
+        set_flag("data-right", right >= 0.25);
+    }
+
+    fn clear_movement_keys(&mut self) {
+        self.state.keys = [false; 4];
+        self.state.joy = (0.0, 0.0);
+        self.dpad_pointer = None;
+        self.sync_dpad_visuals();
+    }
+
     fn set_game_mode(&mut self, on: bool) {
         self.game_mode = on;
         if let Some(root) = self.doc.document_element() {
@@ -224,7 +290,7 @@ impl GameApp {
                 self.render_once();
             } else {
                 let _ = root.remove_attribute("data-game-mode");
-                self.state.keys = [false; 4];
+                self.clear_movement_keys();
                 self.close_all_overlays();
                 self.hud.set_hidden(true);
                 self.play_fab.set_hidden(false);
@@ -443,6 +509,7 @@ impl GameApp {
     }
 
     fn open_dialogue(&mut self, script: DialogueScript, app_rc: &Rc<RefCell<GameApp>>) {
+        self.clear_movement_keys();
         self.close_modal();
         paint_portrait(&self.dlg_canvas, self.atlas_img.as_ref(), script.portrait);
         self.dlg_name.set_text_content(Some(script.speaker));
@@ -578,6 +645,7 @@ impl GameApp {
     }
 
     fn show_modal_shell(&mut self, kind: ModalKind, title: &str, subtitle: &str, ext_href: Option<&str>) {
+        self.clear_movement_keys();
         self.close_dialogue();
         if !matches!(kind, ModalKind::Reader { .. }) {
             self.reader_history.clear();
@@ -1388,11 +1456,75 @@ pub fn init() -> Result<(), JsValue> {
   <button type="button" class="rpg-stats-btn" data-rpg-stats aria-label="Open Atelier Codex">★ 0/104 · 0/8</button>
 </div>
 <p class="rpg-toast" data-rpg-toast aria-live="polite" hidden></p>
-<div class="rpg-dpad" aria-label="Touch movement pad">
-  <button type="button" class="rpg-dpad__btn rpg-dpad__up" data-dir="0" aria-label="Walk up">▲</button>
-  <button type="button" class="rpg-dpad__btn rpg-dpad__left" data-dir="2" aria-label="Walk left">◀</button>
-  <button type="button" class="rpg-dpad__btn rpg-dpad__right" data-dir="3" aria-label="Walk right">▶</button>
-  <button type="button" class="rpg-dpad__btn rpg-dpad__down" data-dir="1" aria-label="Walk down">▼</button>
+<div class="rpg-dpad" data-rpg-dpad role="group" aria-label="Directional pad">
+  <svg class="rpg-dpad__well-svg" viewBox="0 0 40 40" shape-rendering="crispEdges" aria-hidden="true">
+    <path class="rpg-dpad__well-edge" d="M14 0h12v1h4v1h2v1h2v1h1v1h1v1h1v2h1v2h1v4h1v12h-1v4h-1v2h-1v2h-1v1h-1v1h-1v1h-2v1h-2v1h-4v1H14v-1h-4v-1H8v-1H6v-1H5v-1H4v-1H3v-2H2v-2H1v-4H0V14h1v-4h1V8h1V6h1V5h1V4h1V3h2V2h2V1h4z"/>
+    <path class="rpg-dpad__well-rim" d="M14 1h12v1h4v1h2v1h2v1h1v1h1v2h1v2h1v4h1v12h-1v4h-1v2h-1v2h-1v1h-1v1h-2v1h-2v1h-4v1H14v-1h-4v-1H8v-1H6v-1H5v-1H4v-2H3v-2H2v-4H1V14h1v-4h1V8h1V6h1V5h1V4h2V3h2V2h4z"/>
+    <path class="rpg-dpad__well-bg" d="M14 2h12v1h4v1h2v1h2v1h1v2h1v2h1v4h1v12h-1v4h-1v2h-1v2h-1v1h-2v1h-2v1h-4v1H14v-1h-4v-1h-2v-1h-2v-1h-1v-2h-1v-2h-1v-4h-1V14h1v-4h1v-2h1v-2h1v-1h2v-1h2v-1h4z"/>
+    <rect class="rpg-dpad__diag-socket" x="8" y="8" width="4" height="4"/>
+    <rect class="rpg-dpad__diag-socket" x="28" y="8" width="4" height="4"/>
+    <rect class="rpg-dpad__diag-socket" x="8" y="28" width="4" height="4"/>
+    <rect class="rpg-dpad__diag-socket" x="28" y="28" width="4" height="4"/>
+    <rect class="rpg-dpad__diag rpg-dpad__diag--ul" x="9" y="9" width="2" height="2"/>
+    <rect class="rpg-dpad__diag rpg-dpad__diag--ur" x="29" y="9" width="2" height="2"/>
+    <rect class="rpg-dpad__diag rpg-dpad__diag--dl" x="9" y="29" width="2" height="2"/>
+    <rect class="rpg-dpad__diag rpg-dpad__diag--dr" x="29" y="29" width="2" height="2"/>
+  </svg>
+  <div class="rpg-dpad__rocker" aria-hidden="true">
+    <svg class="rpg-dpad__cross-svg" viewBox="0 0 40 40" shape-rendering="crispEdges">
+      <path class="rpg-dpad__outline" d="M14 2h12v1h1v10h10v1h1v12h-1v1H27v10h-1v1H14v-1h-1V27H3v-1H2V14h1v-1h10V3h1z"/>
+      <path class="rpg-dpad__skirt" d="M14 3h12v11h11v12H26v11H14V26H3V14h11z"/>
+      <path class="rpg-dpad__body" d="M14 3h12v11h11v10H26v11H14V24H3V14h11z"/>
+      <rect class="rpg-dpad__hi" x="15" y="3" width="10" height="1"/>
+      <rect class="rpg-dpad__hi" x="4" y="14" width="10" height="1"/>
+      <rect class="rpg-dpad__hi" x="26" y="14" width="10" height="1"/>
+      <rect class="rpg-dpad__hi" x="14" y="4" width="1" height="10"/>
+      <rect class="rpg-dpad__hi" x="3" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__hi" x="14" y="24" width="1" height="10"/>
+      <rect class="rpg-dpad__lo" x="25" y="4" width="1" height="10"/>
+      <rect class="rpg-dpad__lo" x="36" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__lo" x="25" y="24" width="1" height="10"/>
+      <rect class="rpg-dpad__lo" x="4" y="23" width="10" height="1"/>
+      <rect class="rpg-dpad__lo" x="26" y="23" width="10" height="1"/>
+      <rect class="rpg-dpad__lo" x="15" y="34" width="10" height="1"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--up" x="15" y="4" width="10" height="10"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--down" x="15" y="24" width="10" height="10"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--left" x="4" y="15" width="10" height="8"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--right" x="26" y="15" width="10" height="8"/>
+      <rect class="rpg-dpad__groove" x="16" y="10" width="8" height="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="16" y="11" width="8" height="1"/>
+      <rect class="rpg-dpad__groove" x="16" y="12" width="8" height="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="16" y="13" width="8" height="1"/>
+      <rect class="rpg-dpad__groove" x="16" y="25" width="8" height="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="16" y="26" width="8" height="1"/>
+      <rect class="rpg-dpad__groove" x="16" y="27" width="8" height="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="16" y="28" width="8" height="1"/>
+      <rect class="rpg-dpad__groove" x="10" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__ridge-hi" x="11" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__groove" x="12" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__ridge-hi" x="13" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__groove" x="26" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__ridge-hi" x="27" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__groove" x="28" y="15" width="1" height="8"/>
+      <rect class="rpg-dpad__ridge-hi" x="29" y="15" width="1" height="8"/>
+      <path class="rpg-dpad__dimple-dark" d="M18 15h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z"/>
+      <path class="rpg-dpad__dimple-mid" d="M18 16h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>
+      <rect class="rpg-dpad__dimple-hi" x="22" y="19" width="1" height="2"/>
+      <rect class="rpg-dpad__dimple-hi" x="19" y="21" width="3" height="1"/>
+      <path class="rpg-dpad__pip" d="M19 5h2v1h1v1h1v1h-6V7h1V6h1z"/>
+      <path class="rpg-dpad__pip" d="M17 30h6v1h-1v1h-1v1h-2v-1h-1v-1h-1z"/>
+      <path class="rpg-dpad__pip" d="M5 18h1v-1h1v-1h1v6H7v-1H6v-1H5z"/>
+      <path class="rpg-dpad__pip" d="M32 16h1v1h1v1h1v2h-1v1h-1v1h-1z"/>
+      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--up" d="M19 5h2v1h1v1h1v1h-6V7h1V6h1z"/>
+      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--down" d="M17 30h6v1h-1v1h-1v1h-2v-1h-1v-1h-1z"/>
+      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--left" d="M5 18h1v-1h1v-1h1v6H7v-1H6v-1H5z"/>
+      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--right" d="M32 16h1v1h1v1h1v2h-1v1h-1v1h-1z"/>
+    </svg>
+  </div>
+  <button type="button" class="rpg-dpad__hit rpg-dpad__hit--up" data-dir="0" aria-label="Walk up"></button>
+  <button type="button" class="rpg-dpad__hit rpg-dpad__hit--left" data-dir="2" aria-label="Walk left"></button>
+  <button type="button" class="rpg-dpad__hit rpg-dpad__hit--right" data-dir="3" aria-label="Walk right"></button>
+  <button type="button" class="rpg-dpad__hit rpg-dpad__hit--down" data-dir="1" aria-label="Walk down"></button>
 </div>
 <button type="button" class="rpg-act-btn" data-rpg-act aria-label="Interact">E</button>
 <nav class="rpg-dock" aria-label="Game controls">
@@ -1478,6 +1610,8 @@ pub fn init() -> Result<(), JsValue> {
         reduced,
         game_mode: false,
         hud: hud.clone(),
+        dpad: q_html(&hud, "[data-rpg-dpad]"),
+        dpad_pointer: None,
         zone_name: q_html(&hud, "[data-rpg-zone]"),
         zone_sub: q_html(&hud, "[data-rpg-zone-sub]"),
         stats_btn: q_btn(&hud, "[data-rpg-stats]"),
@@ -1620,26 +1754,132 @@ pub fn init() -> Result<(), JsValue> {
         })?;
     }
 
-    // Touch D-Pad hold buttons
-    for d in 0..4usize {
-        if let Ok(Some(btn)) = hud.query_selector(&format!("[data-dir='{d}']")) {
-            let rc_d = Rc::clone(&app);
-            on(&btn, "pointerdown", move |ev: PointerEvent| {
+    // Unified analog-core GBA cross D-Pad with pointer capture for 360° thumb rolling
+    {
+        let dpad_el = app.borrow().dpad.clone();
+        let apply_pointer = |rc: &Rc<RefCell<GameApp>>, el: &HtmlElement, cx: i32, cy: i32| {
+            let rect = el.get_bounding_client_rect();
+            let rx = (rect.width() * 0.5).max(1.0);
+            let ry = (rect.height() * 0.5).max(1.0);
+            let nx = ((cx as f64 - (rect.left() + rx)) / rx) as f32;
+            let ny = ((cy as f64 - (rect.top() + ry)) / ry) as f32;
+            let mut a = rc.borrow_mut();
+            a.state.joy = dpad_joystick_from_offset(nx, ny);
+            a.sync_dpad_visuals();
+            if a.reduced && a.state.joy != (0.0, 0.0) {
+                let (_, ch, done) = a.state.step(0.08);
+                if done {
+                    a.on_warp_complete();
+                } else if let Some(d) = ch {
+                    let before = a.codex.stamps_mask();
+                    if a.codex.mark_district(d) {
+                        a.show_toast(&format!("Entered {}", d.name()));
+                    }
+                    a.award_stamp_check(before);
+                }
+                a.render_once();
+            }
+        };
+
+        {
+            let rc = Rc::clone(&app);
+            let el = dpad_el.clone();
+            on(&dpad_el, "pointerdown", move |ev: PointerEvent| {
                 ev.prevent_default();
-                rc_d.borrow_mut().state.keys[d] = true;
+                ev.stop_propagation();
+                {
+                    let mut a = rc.borrow_mut();
+                    if !a.game_mode || a.dialogue.is_some() || a.modal_kind != ModalKind::None {
+                        return;
+                    }
+                    a.dpad_pointer = Some(ev.pointer_id());
+                    let _ = el.set_pointer_capture(ev.pointer_id());
+                }
+                apply_pointer(&rc, &el, ev.client_x(), ev.client_y());
             })?;
-            let rc_u = Rc::clone(&app);
-            on(&btn, "pointerup", move |_: PointerEvent| {
-                rc_u.borrow_mut().state.keys[d] = false;
+        }
+        {
+            let rc = Rc::clone(&app);
+            let el = dpad_el.clone();
+            on(&dpad_el, "pointermove", move |ev: PointerEvent| {
+                let captured = {
+                    let a = rc.borrow();
+                    a.dpad_pointer == Some(ev.pointer_id())
+                };
+                if !captured {
+                    return;
+                }
+                ev.prevent_default();
+                let allowed = {
+                    let a = rc.borrow();
+                    a.game_mode && a.dialogue.is_none() && a.modal_kind == ModalKind::None
+                };
+                if !allowed {
+                    rc.borrow_mut().clear_movement_keys();
+                    return;
+                }
+                apply_pointer(&rc, &el, ev.client_x(), ev.client_y());
             })?;
-            let rc_l = Rc::clone(&app);
-            on(&btn, "pointerleave", move |_: PointerEvent| {
-                rc_l.borrow_mut().state.keys[d] = false;
+        }
+        for evt_name in ["pointerup", "pointercancel", "lostpointercapture"] {
+            let rc = Rc::clone(&app);
+            let el = dpad_el.clone();
+            on(&dpad_el, evt_name, move |ev: PointerEvent| {
+                let mut a = rc.borrow_mut();
+                if a.dpad_pointer == Some(ev.pointer_id()) {
+                    let _ = el.release_pointer_capture(ev.pointer_id());
+                    a.clear_movement_keys();
+                }
             })?;
-            let rc_c = Rc::clone(&app);
-            on(&btn, "pointercancel", move |_: PointerEvent| {
-                rc_c.borrow_mut().state.keys[d] = false;
-            })?;
+        }
+
+        // Keyboard fallback on accessible transparent arm buttons
+        for d in 0..4usize {
+            if let Ok(Some(btn)) = dpad_el.query_selector(&format!("[data-dir='{d}']")) {
+                let rc_kd = Rc::clone(&app);
+                on(&btn, "keydown", move |ev: KeyboardEvent| {
+                    let k = ev.key();
+                    if k != "Enter" && k != " " {
+                        return;
+                    }
+                    ev.prevent_default();
+                    let mut a = rc_kd.borrow_mut();
+                    if !a.game_mode || a.dialogue.is_some() || a.modal_kind != ModalKind::None {
+                        return;
+                    }
+                    a.state.keys[d] = true;
+                    a.sync_dpad_visuals();
+                    if a.reduced {
+                        let (_, ch, done) = a.state.step(0.08);
+                        if done {
+                            a.on_warp_complete();
+                        } else if let Some(dist) = ch {
+                            let before = a.codex.stamps_mask();
+                            if a.codex.mark_district(dist) {
+                                a.show_toast(&format!("Entered {}", dist.name()));
+                            }
+                            a.award_stamp_check(before);
+                        }
+                        a.render_once();
+                    }
+                })?;
+                let rc_ku = Rc::clone(&app);
+                on(&btn, "keyup", move |ev: KeyboardEvent| {
+                    let k = ev.key();
+                    if k != "Enter" && k != " " {
+                        return;
+                    }
+                    let mut a = rc_ku.borrow_mut();
+                    a.state.keys[d] = false;
+                    a.sync_dpad_visuals();
+                })?;
+                let rc_bl = Rc::clone(&app);
+                on(&btn, "blur", move |_: Event| {
+                    let mut a = rc_bl.borrow_mut();
+                    a.state.keys[d] = false;
+                    a.sync_dpad_visuals();
+                })?;
+            }
         }
     }
 
@@ -1875,18 +2115,22 @@ pub fn init() -> Result<(), JsValue> {
                 "w" | "W" | "ArrowUp" => {
                     ev.prevent_default();
                     a.state.keys[0] = true;
+                    a.sync_dpad_visuals();
                 }
                 "s" | "S" | "ArrowDown" => {
                     ev.prevent_default();
                     a.state.keys[1] = true;
+                    a.sync_dpad_visuals();
                 }
                 "a" | "A" | "ArrowLeft" => {
                     ev.prevent_default();
                     a.state.keys[2] = true;
+                    a.sync_dpad_visuals();
                 }
                 "d" | "D" | "ArrowRight" => {
                     ev.prevent_default();
                     a.state.keys[3] = true;
+                    a.sync_dpad_visuals();
                 }
                 "e" | "E" | "Enter" => {
                     if let Some(near) = a.state.near_spot {
@@ -1916,13 +2160,23 @@ pub fn init() -> Result<(), JsValue> {
         let rc = Rc::clone(&app);
         on(window()?.as_ref(), "keyup", move |ev: KeyboardEvent| {
             let mut a = rc.borrow_mut();
-            match ev.key().as_str() {
-                "w" | "W" | "ArrowUp" => a.state.keys[0] = false,
-                "s" | "S" | "ArrowDown" => a.state.keys[1] = false,
-                "a" | "A" | "ArrowLeft" => a.state.keys[2] = false,
-                "d" | "D" | "ArrowRight" => a.state.keys[3] = false,
-                _ => {}
+            let changed = match ev.key().as_str() {
+                "w" | "W" | "ArrowUp" => { a.state.keys[0] = false; true }
+                "s" | "S" | "ArrowDown" => { a.state.keys[1] = false; true }
+                "a" | "A" | "ArrowLeft" => { a.state.keys[2] = false; true }
+                "d" | "D" | "ArrowRight" => { a.state.keys[3] = false; true }
+                _ => false,
+            };
+            if changed {
+                a.sync_dpad_visuals();
             }
+        })?;
+    }
+
+    {
+        let rc = Rc::clone(&app);
+        on(window()?.as_ref(), "blur", move |_: Event| {
+            rc.borrow_mut().clear_movement_keys();
         })?;
     }
 
@@ -2043,4 +2297,38 @@ pub fn init() -> Result<(), JsValue> {
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod dpad_tests {
+    use super::dpad_joystick_from_offset;
+
+    #[test]
+    fn deadzone_returns_zero_vector() {
+        assert_eq!(dpad_joystick_from_offset(0.0, 0.0), (0.0, 0.0));
+        assert_eq!(dpad_joystick_from_offset(0.09, -0.09), (0.0, 0.0));
+    }
+
+    #[test]
+    fn half_press_and_edge_clamping_behave_like_analog_stick() {
+        let (hx, hy) = dpad_joystick_from_offset(0.5, 0.0);
+        assert!(hx > 0.4 && hx < 0.6, "hx={hx}");
+        assert_eq!(hy, 0.0);
+
+        let (ex, ey) = dpad_joystick_from_offset(1.0, 0.0);
+        assert!((ex - 1.0).abs() < 1e-5 && ey.abs() < 1e-5);
+
+        let (ox, oy) = dpad_joystick_from_offset(2.4, 0.0);
+        assert!((ox - 1.0).abs() < 1e-5 && oy.abs() < 1e-5);
+    }
+
+    #[test]
+    fn arbitrary_angle_is_preserved_and_clamped_to_unit_circle() {
+        let (jx, jy) = dpad_joystick_from_offset(0.9, -0.35);
+        let mag = (jx * jx + jy * jy).sqrt();
+        assert!(mag <= 1.0 + 1e-5, "mag={mag}");
+        let expected_ang = (-0.35_f32).atan2(0.9);
+        let actual_ang = jy.atan2(jx);
+        assert!((actual_ang - expected_ang).abs() < 1e-4, "{actual_ang} vs {expected_ang}");
+    }
 }
