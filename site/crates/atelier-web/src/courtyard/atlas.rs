@@ -1,12 +1,12 @@
-//! UV atlas mapping for the packed `1024x512` Game Boy Advance 32-bit pixel-art
-//! sprite sheet (`docs/assets/atelier-atlas.png`).
+//! UV atlas mapping for the packed `2048x1024` HD-2D JRPG sprite sheet
+//! (`docs/assets/atelier-atlas.png`).
 
 use super::world::NpcId;
 
-pub const ATLAS_W: f32 = 1024.0;
-pub const ATLAS_H: f32 = 512.0;
+pub const ATLAS_W: f32 = 2048.0;
+pub const ATLAS_H: f32 = 1024.0;
 
-/// Normalized UV rectangle `(u0, v0, u1, v1)` inside the `1024x512` GBA atlas.
+/// Normalized UV rectangle `(u0, v0, u1, v1)` inside the `2048x1024` HD-2D atlas.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UvRect {
     pub u0: f32,
@@ -18,80 +18,80 @@ pub struct UvRect {
 impl UvRect {
     const fn px(x: usize, y: usize, w: usize, h: usize) -> Self {
         Self {
-            u0: (x as f32 + 0.25) / ATLAS_W,
-            v0: (y as f32 + 0.25) / ATLAS_H,
-            u1: ((x + w) as f32 - 0.25) / ATLAS_W,
-            v1: ((y + h) as f32 - 0.25) / ATLAS_H,
+            u0: (x as f32 + 0.5) / ATLAS_W,
+            v0: (y as f32 + 0.5) / ATLAS_H,
+            u1: ((x + w) as f32 - 0.5) / ATLAS_W,
+            v1: ((y + h) as f32 - 0.5) / ATLAS_H,
         }
     }
 }
 
-pub const UV_ANVIL: UvRect = UvRect::px(654, 358, 56, 56);
-pub const UV_BAKER_BERRY_0: UvRect = UvRect::px(126, 424, 48, 48);
-pub const UV_BAKER_BERRY_1: UvRect = UvRect::px(176, 424, 48, 48);
-pub const UV_BAKER_BERRY_2: UvRect = UvRect::px(226, 424, 48, 48);
-pub const UV_BAKER_MATCHA_0: UvRect = UvRect::px(276, 424, 48, 48);
-pub const UV_BAKER_MATCHA_1: UvRect = UvRect::px(326, 424, 48, 48);
-pub const UV_BAKER_MATCHA_2: UvRect = UvRect::px(376, 424, 48, 48);
-pub const UV_BAKER_PUMPKIN_0: UvRect = UvRect::px(426, 424, 48, 48);
-pub const UV_BAKER_PUMPKIN_1: UvRect = UvRect::px(476, 424, 48, 48);
-pub const UV_BAKER_PUMPKIN_2: UvRect = UvRect::px(526, 424, 48, 48);
-pub const UV_BAKER_ROYAL_0: UvRect = UvRect::px(576, 424, 48, 48);
-pub const UV_BAKER_ROYAL_1: UvRect = UvRect::px(626, 424, 48, 48);
-pub const UV_BAKER_ROYAL_2: UvRect = UvRect::px(676, 424, 48, 48);
-pub const UV_BOOKSHELF: UvRect = UvRect::px(172, 244, 92, 112);
-pub const UV_BREAD_BARREL: UvRect = UvRect::px(890, 244, 52, 68);
-pub const UV_BUSH: UvRect = UvRect::px(2, 424, 64, 52);
-pub const UV_CANDELABRA: UvRect = UvRect::px(836, 244, 52, 76);
-pub const UV_CARPET: UvRect = UvRect::px(100, 358, 64, 64);
-pub const UV_CAT_A: UvRect = UvRect::px(828, 424, 44, 34);
-pub const UV_CAT_B: UvRect = UvRect::px(874, 424, 44, 34);
-pub const UV_CHEST: UvRect = UvRect::px(68, 424, 56, 52);
-pub const UV_COBBLE: UvRect = UvRect::px(166, 358, 64, 64);
-pub const UV_COTTAGE: UvRect = UvRect::px(2, 2, 300, 240);
-pub const UV_CRUMB_SIGIL: UvRect = UvRect::px(304, 2, 184, 184);
-pub const UV_CRYSTAL: UvRect = UvRect::px(726, 424, 34, 48);
-pub const UV_DESK: UvRect = UvRect::px(598, 244, 116, 86);
-pub const UV_EASEL: UvRect = UvRect::px(944, 244, 52, 68);
-pub const UV_EXCLAIM: UvRect = UvRect::px(52, 478, 24, 24);
-pub const UV_EXCUSES_BOARD: UvRect = UvRect::px(336, 244, 92, 92);
-pub const UV_EXIT_MAT: UvRect = UvRect::px(232, 358, 64, 64);
-pub const UV_FENCE: UvRect = UvRect::px(762, 424, 64, 40);
-pub const UV_FORGE_SLATE: UvRect = UvRect::px(298, 358, 64, 64);
-pub const UV_GOAL_ARCH: UvRect = UvRect::px(2, 244, 168, 112);
-pub const UV_GRASS: UvRect = UvRect::px(364, 358, 64, 64);
-pub const UV_HEART: UvRect = UvRect::px(78, 478, 24, 24);
-pub const UV_LANTERN: UvRect = UvRect::px(612, 358, 40, 64);
-pub const UV_LEAF: UvRect = UvRect::px(182, 478, 16, 16);
-pub const UV_MAPLE_A: UvRect = UvRect::px(490, 2, 124, 136);
-pub const UV_MAPLE_B: UvRect = UvRect::px(616, 2, 124, 136);
-pub const UV_MOD_PEDESTAL: UvRect = UvRect::px(716, 244, 64, 84);
-pub const UV_NOTICE_BOARD: UvRect = UvRect::px(430, 244, 92, 92);
-pub const UV_NPC_COG: UvRect = UvRect::px(712, 358, 56, 56);
-pub const UV_NPC_KAREN: UvRect = UvRect::px(770, 358, 56, 56);
-pub const UV_NPC_MASTER: UvRect = UvRect::px(828, 358, 56, 56);
-pub const UV_NPC_PIP: UvRect = UvRect::px(886, 358, 56, 56);
-pub const UV_NPC_SAGE: UvRect = UvRect::px(944, 358, 56, 56);
-pub const UV_OVEN: UvRect = UvRect::px(742, 2, 128, 128);
-pub const UV_PUDDLE: UvRect = UvRect::px(2, 358, 96, 64);
-pub const UV_SCROLL_STAND: UvRect = UvRect::px(524, 244, 72, 88);
-pub const UV_SHADOW: UvRect = UvRect::px(2, 478, 48, 28);
-pub const UV_SIGNPOST: UvRect = UvRect::px(782, 244, 52, 78);
-pub const UV_SMOKE: UvRect = UvRect::px(104, 478, 24, 24);
-pub const UV_SPARK: UvRect = UvRect::px(200, 478, 16, 16);
-pub const UV_STAINED_GLASS: UvRect = UvRect::px(266, 244, 68, 96);
-pub const UV_STAR_STAMP: UvRect = UvRect::px(130, 478, 24, 24);
-pub const UV_TALK: UvRect = UvRect::px(156, 478, 24, 24);
-pub const UV_TIMBER_WALL: UvRect = UvRect::px(430, 358, 64, 64);
-pub const UV_WOOD_FLOOR: UvRect = UvRect::px(496, 358, 64, 64);
+pub const UV_ANVIL: UvRect = UvRect::px(1236, 700, 112, 112);
+pub const UV_BAKER_BERRY_0: UvRect = UvRect::px(252, 836, 96, 96);
+pub const UV_BAKER_BERRY_1: UvRect = UvRect::px(352, 836, 96, 96);
+pub const UV_BAKER_BERRY_2: UvRect = UvRect::px(452, 836, 96, 96);
+pub const UV_BAKER_MATCHA_0: UvRect = UvRect::px(552, 836, 96, 96);
+pub const UV_BAKER_MATCHA_1: UvRect = UvRect::px(652, 836, 96, 96);
+pub const UV_BAKER_MATCHA_2: UvRect = UvRect::px(752, 836, 96, 96);
+pub const UV_BAKER_PUMPKIN_0: UvRect = UvRect::px(852, 836, 96, 96);
+pub const UV_BAKER_PUMPKIN_1: UvRect = UvRect::px(952, 836, 96, 96);
+pub const UV_BAKER_PUMPKIN_2: UvRect = UvRect::px(1052, 836, 96, 96);
+pub const UV_BAKER_ROYAL_0: UvRect = UvRect::px(1152, 836, 96, 96);
+pub const UV_BAKER_ROYAL_1: UvRect = UvRect::px(1252, 836, 96, 96);
+pub const UV_BAKER_ROYAL_2: UvRect = UvRect::px(1352, 836, 96, 96);
+pub const UV_BOOKSHELF: UvRect = UvRect::px(344, 472, 184, 224);
+pub const UV_BREAD_BARREL: UvRect = UvRect::px(1780, 472, 104, 136);
+pub const UV_BUSH: UvRect = UvRect::px(4, 836, 128, 104);
+pub const UV_CANDELABRA: UvRect = UvRect::px(1672, 472, 104, 152);
+pub const UV_CARPET: UvRect = UvRect::px(6, 702, 128, 128);
+pub const UV_CAT_A: UvRect = UvRect::px(1656, 836, 88, 68);
+pub const UV_CAT_B: UvRect = UvRect::px(1748, 836, 88, 68);
+pub const UV_CHEST: UvRect = UvRect::px(136, 836, 112, 104);
+pub const UV_COBBLE: UvRect = UvRect::px(142, 702, 128, 128);
+pub const UV_COTTAGE: UvRect = UvRect::px(4, 4, 580, 464);
+pub const UV_CRUMB_SIGIL: UvRect = UvRect::px(588, 4, 368, 368);
+pub const UV_CRYSTAL: UvRect = UvRect::px(1452, 836, 68, 96);
+pub const UV_DESK: UvRect = UvRect::px(1196, 472, 232, 172);
+pub const UV_EASEL: UvRect = UvRect::px(1888, 472, 104, 136);
+pub const UV_EXCLAIM: UvRect = UvRect::px(1940, 836, 48, 48);
+pub const UV_EXCUSES_BOARD: UvRect = UvRect::px(672, 472, 184, 184);
+pub const UV_EXIT_MAT: UvRect = UvRect::px(278, 702, 128, 128);
+pub const UV_FENCE: UvRect = UvRect::px(1524, 836, 128, 80);
+pub const UV_FORGE_SLATE: UvRect = UvRect::px(414, 702, 128, 128);
+pub const UV_GOAL_ARCH: UvRect = UvRect::px(4, 472, 336, 224);
+pub const UV_GRASS: UvRect = UvRect::px(550, 702, 128, 128);
+pub const UV_HEART: UvRect = UvRect::px(1992, 836, 48, 48);
+pub const UV_LANTERN: UvRect = UvRect::px(1152, 700, 80, 128);
+pub const UV_LEAF: UvRect = UvRect::px(160, 944, 32, 32);
+pub const UV_MAPLE_A: UvRect = UvRect::px(960, 4, 248, 272);
+pub const UV_MAPLE_B: UvRect = UvRect::px(1212, 4, 248, 272);
+pub const UV_MOD_PEDESTAL: UvRect = UvRect::px(1432, 472, 128, 168);
+pub const UV_NOTICE_BOARD: UvRect = UvRect::px(860, 472, 184, 184);
+pub const UV_NPC_COG: UvRect = UvRect::px(1352, 700, 112, 112);
+pub const UV_NPC_KAREN: UvRect = UvRect::px(1468, 700, 112, 112);
+pub const UV_NPC_MASTER: UvRect = UvRect::px(1584, 700, 112, 112);
+pub const UV_NPC_PIP: UvRect = UvRect::px(1700, 700, 112, 112);
+pub const UV_NPC_SAGE: UvRect = UvRect::px(1816, 700, 112, 112);
+pub const UV_OVEN: UvRect = UvRect::px(1464, 4, 256, 256);
+pub const UV_PUDDLE: UvRect = UvRect::px(956, 700, 192, 128);
+pub const UV_SCROLL_STAND: UvRect = UvRect::px(1048, 472, 144, 176);
+pub const UV_SHADOW: UvRect = UvRect::px(1840, 836, 96, 56);
+pub const UV_SIGNPOST: UvRect = UvRect::px(1564, 472, 104, 156);
+pub const UV_SMOKE: UvRect = UvRect::px(4, 944, 48, 48);
+pub const UV_SPARK: UvRect = UvRect::px(196, 944, 32, 32);
+pub const UV_STAINED_GLASS: UvRect = UvRect::px(532, 472, 136, 192);
+pub const UV_STAR_STAMP: UvRect = UvRect::px(56, 944, 48, 48);
+pub const UV_TALK: UvRect = UvRect::px(108, 944, 48, 48);
+pub const UV_TIMBER_WALL: UvRect = UvRect::px(686, 702, 128, 128);
+pub const UV_WOOD_FLOOR: UvRect = UvRect::px(822, 702, 128, 128);
 
 /// Pixel-space portrait rects `(x, y, w, h)` for crisp 2D dialogue portrait blitting.
-pub const PORTRAIT_MASTER: (f64, f64, f64, f64) = (828.0, 358.0, 56.0, 56.0);
-pub const PORTRAIT_PIP: (f64, f64, f64, f64) = (886.0, 358.0, 56.0, 56.0);
-pub const PORTRAIT_COG: (f64, f64, f64, f64) = (712.0, 358.0, 56.0, 56.0);
-pub const PORTRAIT_KAREN: (f64, f64, f64, f64) = (770.0, 358.0, 56.0, 56.0);
-pub const PORTRAIT_SAGE: (f64, f64, f64, f64) = (944.0, 358.0, 56.0, 56.0);
-pub const PORTRAIT_CAT: (f64, f64, f64, f64) = (828.0, 424.0, 44.0, 34.0);
+pub const PORTRAIT_MASTER: (f64, f64, f64, f64) = (1584.0, 700.0, 112.0, 112.0);
+pub const PORTRAIT_PIP: (f64, f64, f64, f64) = (1700.0, 700.0, 112.0, 112.0);
+pub const PORTRAIT_COG: (f64, f64, f64, f64) = (1352.0, 700.0, 112.0, 112.0);
+pub const PORTRAIT_KAREN: (f64, f64, f64, f64) = (1468.0, 700.0, 112.0, 112.0);
+pub const PORTRAIT_SAGE: (f64, f64, f64, f64) = (1816.0, 700.0, 112.0, 112.0);
+pub const PORTRAIT_CAT: (f64, f64, f64, f64) = (1656.0, 836.0, 88.0, 68.0);
 
 /// Swappable Baker-Mage outfits (pre-baked into `atelier-atlas.png`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -47,9 +47,9 @@ fn dash(values: &[f64]) -> JsValue {
     a.into()
 }
 
-const DISPLAY: &str = "\"Silkscreen\", \"Pixelify Sans\", ui-monospace, monospace";
-const MONO: &str = "\"VT323\", \"Silkscreen\", ui-monospace, monospace";
-const BODY: &str = "\"Pixelify Sans\", ui-monospace, monospace";
+const DISPLAY: &str = "\"Pixelify Sans\", \"Work Sans\", system-ui, sans-serif";
+const MONO: &str = "\"IBM Plex Mono\", ui-monospace, monospace";
+const BODY: &str = "\"Work Sans\", system-ui, sans-serif";
 
 pub(crate) fn label_font(weight: u32, size: f64, family: &str) -> String {
     let f = match family {

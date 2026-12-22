@@ -1361,13 +1361,9 @@ a.crumb-chip:hover,
 
 
 /* ===========================================================================
-   Pixelated JRPG Theme — /graph/ ("The Crumb")
-   Zero rounded corners, mahogany & antique-gold frames, crisp pixel typography.
+   HD-2D JRPG Theme — /graph/ ("The Crumb")
+   Refined mahogany & antique-gold frames with crisp legible typography.
    ======================================================================== */
-
-*, *::before, *::after {
-  border-radius: 0px !important;
-}
 
 .crumb__bar,
 .crumb__panel,
@@ -1376,8 +1372,9 @@ a.crumb-chip:hover,
 .crumb-chip,
 .crumb-family,
 .crumb-note {
+  border-radius: 4px;
   border: 2px solid var(--border-gold);
-  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), 0 3px 0 rgb(0 0 0 / 42%);
+  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), 0 3px 0 rgb(0 0 0 / 38%);
 }
 
 .crumb__btn:hover,

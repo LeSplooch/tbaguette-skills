@@ -2334,8 +2334,6 @@ html.has-notes-dialog { overflow: hidden; }
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: -moz-crisp-edges;
-  image-rendering: pixelated;
   cursor: var(--pixel-cursor-pointer);
   touch-action: manipulation;
 }
@@ -2954,12 +2952,11 @@ html[data-game-mode='world'] .courtyard__canvas {
   display: block;
   width: 100%;
   height: 100%;
-  image-rendering: pixelated;
   cursor: var(--pixel-cursor-pointer);
   touch-action: none;
 }
 
-/* Shared pixelated JRPG frame look */
+/* Shared HD-2D JRPG frame look */
 .rpg-zone-plaque,
 .rpg-stats-btn,
 .rpg-dock__btn,
@@ -2972,7 +2969,6 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-play-fab,
 .rpg-dpad__hit,
 .rpg-act-btn {
-  border-radius: 0;
   font-synthesis: none;
 }
 
@@ -2990,16 +2986,18 @@ html[data-game-mode='world'] .courtyard__canvas {
   left: 0;
   top: 0;
   pointer-events: auto;
-  padding: 3px 7px;
-  background: rgba(20, 14, 18, 0.88);
+  padding: 3px 9px;
+  border-radius: 3px;
+  background: rgba(22, 15, 18, 0.90);
   color: #f7ebd4;
   border: 2px solid var(--marker-accent, #9e7848);
   outline: 1px solid #0a0709;
   box-shadow: 0 2px 0 #0a0709;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.56rem;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
   font-weight: 700;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   white-space: nowrap;
   cursor: var(--pixel-cursor-pointer);
 }
@@ -3016,15 +3014,17 @@ html[data-game-mode='world'] .courtyard__canvas {
   left: 0;
   top: 0;
   pointer-events: auto;
-  padding: 5px 10px;
+  padding: 5px 12px;
+  border-radius: 4px;
   background: #ffd275;
   color: #180f0a;
   border: 2px solid #0a0709;
-  box-shadow: inset 0 2px 0 #fff2c6, 0 3px 0 #0a0709;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.64rem;
+  box-shadow: inset 0 1px 0 #fff2c6, 0 3px 0 #0a0709;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
   font-weight: 700;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   white-space: nowrap;
   cursor: var(--pixel-cursor-pointer);
   z-index: 15;
@@ -3058,41 +3058,44 @@ html[data-game-mode='world'] .courtyard__canvas {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 13px;
+  padding: 8px 14px;
+  border-radius: 4px;
   background: rgba(37, 26, 20, 0.94);
   border: 2px solid var(--border-gold-bright);
-  outline: 2px solid var(--border-ink);
+  outline: 1px solid var(--border-ink);
   box-shadow: inset 0 1px 0 rgba(255, 210, 117, 0.35), 0 4px 0 var(--border-ink);
 }
 
 .rpg-zone-plaque__name {
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.78rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
   font-weight: 700;
   color: #ffd275;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
 }
 
 .rpg-zone-plaque__sub {
-  font-family: 'VT323', monospace;
-  font-size: 1.05rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
   color: #f7ebd4;
-  line-height: 1.05;
+  line-height: 1.2;
 }
 
 .rpg-stats-btn {
   pointer-events: auto;
-  padding: 8px 12px;
+  padding: 8px 13px;
+  border-radius: 4px;
   background: rgba(37, 26, 20, 0.94);
   color: #ffd275;
   border: 2px solid var(--border-gold-bright);
-  outline: 2px solid var(--border-ink);
+  outline: 1px solid var(--border-ink);
   box-shadow: inset 0 1px 0 rgba(255, 210, 117, 0.35), 0 4px 0 var(--border-ink);
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
   cursor: var(--pixel-cursor-pointer);
   white-space: nowrap;
 }
@@ -3106,15 +3109,17 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-toast {
   align-self: center;
   margin: auto 0 60px;
-  padding: 7px 14px;
+  padding: 8px 15px;
+  border-radius: 4px;
   background: #251a14;
   color: #ffd275;
   border: 2px solid #f3b34c;
-  outline: 2px solid #0a0709;
+  outline: 1px solid #0a0709;
   box-shadow: 0 4px 0 #0a0709;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-transform: none;
   text-align: center;
 }
 
@@ -3144,17 +3149,19 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-dock__btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 11px;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 4px;
   background: rgba(37, 26, 20, 0.94);
   color: #f7ebd4;
   border: 2px solid #9e7848;
-  outline: 2px solid #0a0709;
+  outline: 1px solid #0a0709;
   box-shadow: inset 0 1px 0 rgba(255, 210, 117, 0.25), 0 3px 0 #0a0709;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: none;
   cursor: var(--pixel-cursor-pointer);
 }
 
@@ -3168,11 +3175,14 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-kbd {
   display: inline-block;
-  padding: 1px 4px;
+  padding: 1px 5px;
+  border-radius: 2px;
   background: #140e12;
   color: #ffd275;
   border: 1px solid #9e7848;
-  font-size: 0.56rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
 }
 
 /* Mobile Real Analog-Core GBA Pixel D-Pad + Action Button */
@@ -3232,7 +3242,6 @@ html[data-game-mode='world'] .courtyard__canvas {
     display: block;
     width: 100%;
     height: 100%;
-    image-rendering: pixelated;
   }
   .rpg-dpad__rocker {
     perspective: 220px;
@@ -3276,6 +3285,18 @@ html[data-game-mode='world'] .courtyard__canvas {
   .rpg-dpad__dimple-mid { fill: var(--dpad-dimple-mid); }
   .rpg-dpad__dimple-hi { fill: var(--dpad-dimple-hi); }
 
+  .rpg-dpad__hi-rim {
+    fill: none;
+    stroke: var(--dpad-hi);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .rpg-dpad__dimple-arc {
+    fill: none;
+    stroke: var(--dpad-dimple-hi);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
   .rpg-dpad__press {
     fill: var(--dpad-press);
     opacity: 0;
@@ -3322,12 +3343,13 @@ html[data-game-mode='world'] .courtyard__canvas {
     place-items: center;
     width: 54px;
     height: 54px;
+    border-radius: 8px;
     background: #f3b34c;
     color: #180f0a;
     border: 3px solid #0a0709;
     box-shadow: inset 0 2px 0 #fff2c6, 0 4px 0 #0a0709;
-    font-family: 'Silkscreen', monospace;
-    font-size: 0.95rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
     font-weight: 700;
     touch-action: none;
     user-select: none;
@@ -3342,8 +3364,8 @@ html[data-game-mode='world'] .courtyard__canvas {
     display: none;
   }
   .rpg-dock__btn {
-    padding: 5px 7px;
-    font-size: 0.54rem;
+    padding: 6px 9px;
+    font-size: 0.72rem;
   }
 }
 
@@ -3370,15 +3392,17 @@ html[data-game-mode='world'] .courtyard__canvas {
   gap: 14px;
   width: min(780px, 100%);
   padding: 14px 16px;
+  border-radius: 6px;
   background: rgba(28, 19, 16, 0.97);
-  border: 3px solid #e0ad5e;
-  outline: 3px solid #0a0709;
-  box-shadow: inset 0 2px 0 rgba(255, 218, 132, 0.3), 0 6px 0 #0a0709;
+  border: 2px solid #e0ad5e;
+  outline: 2px solid #0a0709;
+  box-shadow: inset 0 1px 0 rgba(255, 218, 132, 0.3), 0 6px 0 #0a0709;
 }
 
 .rpg-dialogue__portrait {
   flex: 0 0 72px;
   height: 72px;
+  border-radius: 4px;
   background: #140e12;
   border: 2px solid #9e7848;
   display: grid;
@@ -3388,7 +3412,6 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-dialogue__canvas {
   width: 64px;
   height: 64px;
-  image-rendering: pixelated;
 }
 
 .rpg-dialogue__main {
@@ -3405,23 +3428,25 @@ html[data-game-mode='world'] .courtyard__canvas {
 }
 
 .rpg-dialogue__head strong {
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.8rem;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
   color: #ffd275;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .rpg-dialogue__head span {
-  font-family: 'VT323', monospace;
-  font-size: 1.05rem;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 500;
   color: #cbb595;
 }
 
 .rpg-dialogue__text {
   margin: 0 0 10px;
-  font-family: 'Pixelify Sans', sans-serif;
-  font-size: 1rem;
-  line-height: 1.4;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.52;
   color: #f7ebd4;
 }
 
@@ -3432,15 +3457,16 @@ html[data-game-mode='world'] .courtyard__canvas {
 }
 
 .rpg-choice {
-  padding: 5px 10px;
+  padding: 6px 12px;
   background: #251a14;
   color: #f7ebd4;
   border: 2px solid #9e7848;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-transform: none;
   cursor: var(--pixel-cursor-pointer);
-  border-radius: 0;
+  border-radius: 4px;
 }
 
 .rpg-choice.is-active,
@@ -3451,7 +3477,7 @@ html[data-game-mode='world'] .courtyard__canvas {
   border-color: #fff2c6;
 }
 
-/* --- In-Game Pixel Modals (Grimoire / Reader / Hearth / Install / Crumb / Map / Codex) --- */
+/* --- In-Game HD-2D Modals (Grimoire / Reader / Hearth / Install / Crumb / Map / Codex) --- */
 .rpg-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -3468,11 +3494,12 @@ html[data-game-mode='world'] .courtyard__canvas {
   flex-direction: column;
   width: min(1140px, 100%);
   max-height: min(86dvh, 860px);
+  border-radius: 6px;
   background: #211612;
   color: #f7ebd4;
-  border: 3px solid #e0ad5e;
-  outline: 3px solid #0a0709;
-  box-shadow: inset 0 2px 0 rgba(255, 218, 132, 0.3), 0 8px 0 #0a0709;
+  border: 2px solid #e0ad5e;
+  outline: 2px solid #0a0709;
+  box-shadow: inset 0 1px 0 rgba(255, 218, 132, 0.3), 0 8px 0 #0a0709;
 }
 
 .rpg-modal__head {
@@ -3494,17 +3521,18 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-modal__title {
   margin: 0;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.92rem;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  font-weight: 700;
   color: #ffd275;
-  text-transform: uppercase;
+  text-transform: none;
   line-height: 1.2;
 }
 
 .rpg-modal__sub {
   margin: 2px 0 0;
-  font-family: 'VT323', monospace;
-  font-size: 1.1rem;
+  font-family: var(--font-body);
+  font-size: 0.84rem;
   color: #cbb595;
 }
 
@@ -3527,14 +3555,15 @@ html[data-game-mode='world'] .courtyard__canvas {
   align-items: center;
   gap: 6px;
   padding: 7px 12px;
+  border-radius: 4px;
   background: #332319;
   color: #f7ebd4;
   border: 2px solid #9e7848;
   box-shadow: 0 2px 0 #0a0709;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: none;
   text-decoration: none;
   cursor: var(--pixel-cursor-pointer);
 }
@@ -3574,16 +3603,19 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-section-title {
   margin: 14px 0 8px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
   color: #ffd275;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .rpg-lead {
   margin: 0 0 10px;
-  font-family: 'Pixelify Sans', sans-serif;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  line-height: 1.55;
   color: #f7ebd4;
 }
 
@@ -3597,10 +3629,11 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-empty {
   padding: 20px;
   text-align: center;
-  font-family: 'VT323', monospace;
-  font-size: 1.2rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
   color: #cbb595;
   border: 2px dashed #6a4f36;
+  border-radius: 4px;
 }
 
 /* --- Grimoire Spellbook --- */
@@ -3620,15 +3653,16 @@ html[data-game-mode='world'] .courtyard__canvas {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
+  padding: 7px 10px;
   background: #1a110e;
   color: #f7ebd4;
   border: 2px solid #4e3826;
   text-align: left;
-  font-family: 'Pixelify Sans', sans-serif;
-  font-size: 0.86rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 500;
   cursor: var(--pixel-cursor-pointer);
-  border-radius: 0;
+  border-radius: 4px;
 }
 
 .rpg-fam-btn__name {
@@ -3639,8 +3673,8 @@ html[data-game-mode='world'] .courtyard__canvas {
 }
 
 .rpg-fam-btn__cnt {
-  font-family: 'VT323', monospace;
-  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   color: #cbb595;
 }
 
@@ -3660,13 +3694,13 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 8px 12px;
   background: #140e12;
   color: #f7ebd4;
   border: 2px solid #9e7848;
-  font-family: 'Pixelify Sans', sans-serif;
-  font-size: 0.95rem;
-  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: 0.94rem;
+  border-radius: 4px;
 }
 
 .rpg-input:focus {
@@ -3675,22 +3709,22 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-grimoire__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 8px;
 }
 
 .rpg-spell-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px;
+  gap: 5px;
+  padding: 11px 12px;
   text-align: left;
   background: #281b15;
   color: #f7ebd4;
   border: 2px solid #6b4e34;
   box-shadow: 0 2px 0 #0a0709;
   cursor: var(--pixel-cursor-pointer);
-  border-radius: 0;
+  border-radius: 4px;
 }
 
 .rpg-spell-card.is-found {
@@ -3707,29 +3741,33 @@ html[data-game-mode='world'] .courtyard__canvas {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.64rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
   color: #ffd275;
 }
 
 .rpg-spell-card__sum {
-  font-family: 'Pixelify Sans', sans-serif;
-  font-size: 0.85rem;
-  line-height: 1.3;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  line-height: 1.42;
   color: #f0e3cc;
 }
 
 .rpg-spell-card__fam {
   margin-top: auto;
-  font-family: 'VT323', monospace;
-  font-size: 0.95rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
   color: #b89e7e;
 }
 
 .rpg-pill {
   margin-left: auto;
-  padding: 1px 4px;
-  font-size: 0.5rem;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
   border: 1px solid #0a0709;
 }
 
@@ -3747,9 +3785,9 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-reader {
   max-width: 100%;
   margin: 0 auto;
-  font-family: 'Pixelify Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.96rem;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .rpg-reader .page-layout {
@@ -3772,9 +3810,10 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-reader .skill-article__title,
 .rpg-reader h1 {
-  font-family: 'Silkscreen', monospace;
-  font-size: clamp(1.15rem, 2.0vw, 1.65rem);
-  line-height: 1.24;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.22;
   color: #ffd275;
   overflow-wrap: normal;
   word-break: normal;
@@ -3783,7 +3822,8 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-reader h2,
 .rpg-reader h3 {
-  font-family: 'Silkscreen', monospace;
+  font-family: var(--font-display);
+  font-weight: 700;
   color: #ffd275;
 }
 
@@ -3791,7 +3831,8 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-reader code {
   overflow-wrap: anywhere;
   word-break: break-word;
-  font-size: 0.85em;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
 }
 
 .rpg-reader .skill-article {
@@ -3807,8 +3848,9 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-reader__loading {
   padding: 28px;
   text-align: center;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #ffd275;
 }
 
@@ -3824,11 +3866,12 @@ html[data-game-mode='world'] .courtyard__canvas {
   background: #1a110e;
   color: #f7ebd4;
   border: 2px solid #755638;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: none;
   cursor: var(--pixel-cursor-pointer);
-  border-radius: 0;
+  border-radius: 4px;
 }
 
 .rpg-tab.is-active {
@@ -3839,11 +3882,13 @@ html[data-game-mode='world'] .courtyard__canvas {
 
 .rpg-code {
   padding: 12px 14px;
+  border-radius: 4px;
   background: #140e12;
   color: #ffe39c;
   border: 2px solid #9e7848;
-  font-family: 'VT323', monospace;
-  font-size: 1.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
   margin: 0 0 12px;
@@ -3852,11 +3897,13 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-banner {
   padding: 10px 12px;
   margin-bottom: 12px;
+  border-radius: 4px;
   background: #332214;
   border: 2px solid #f3b34c;
   color: #ffd275;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.66rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
 .rpg-crumb-pills,
@@ -3874,15 +3921,16 @@ html[data-game-mode='world'] .courtyard__canvas {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 9px;
+  padding: 6px 10px;
   background: #281b15;
   color: #f7ebd4;
   border: 2px solid #755638;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.56rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
   text-decoration: none;
   cursor: var(--pixel-cursor-pointer);
-  border-radius: 0;
+  border-radius: 4px;
 }
 
 .rpg-outfit.is-active,
@@ -3897,6 +3945,7 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-iframe {
   width: 100%;
   height: 460px;
+  border-radius: 4px;
   border: 2px solid #9e7848;
   margin-top: 12px;
   background: #14101c;
@@ -3914,9 +3963,9 @@ html[data-game-mode='world'] .courtyard__canvas {
   max-width: 640px;
   aspect-ratio: 320 / 190;
   margin: 0 auto;
+  border-radius: 4px;
   border: 2px solid #e0ad5e;
-  outline: 2px solid #0a0709;
-  image-rendering: pixelated;
+  outline: 1px solid #0a0709;
   display: block;
 }
 
@@ -3937,20 +3986,22 @@ html[data-game-mode='world'] .courtyard__canvas {
 .rpg-codex__stats > div {
   padding: 10px;
   text-align: center;
+  border-radius: 4px;
   background: #1a110e;
   border: 2px solid #755638;
 }
 
 .rpg-codex__stats strong {
   display: block;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
   color: #ffd275;
 }
 
 .rpg-codex__stats span {
-  font-family: 'VT323', monospace;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   color: #cbb595;
 }
 
@@ -3964,7 +4015,8 @@ html[data-game-mode='world'] .courtyard__canvas {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
   background: #18100e;
   border: 2px solid #4a3728;
   opacity: 0.68;
@@ -3982,14 +4034,15 @@ html[data-game-mode='world'] .courtyard__canvas {
 }
 
 .rpg-stamp strong {
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.64rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
   color: #ffd275;
 }
 
 .rpg-stamp span:last-child {
-  font-family: 'VT323', monospace;
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   color: #e4d4ba;
 }
 
@@ -3999,16 +4052,17 @@ html[data-game-mode='world'] .courtyard__canvas {
   right: 16px;
   bottom: 16px;
   z-index: 95;
-  padding: 10px 14px;
+  padding: 10px 16px;
+  border-radius: 4px;
   background: #f3b34c;
   color: #180f0a;
   border: 2px solid #0a0709;
-  outline: 2px solid #f3b34c;
-  box-shadow: inset 0 2px 0 #fff2c6, 0 4px 0 #0a0709;
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.72rem;
+  outline: 1px solid #f3b34c;
+  box-shadow: inset 0 1px 0 #fff2c6, 0 4px 0 #0a0709;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;
   cursor: var(--pixel-cursor-pointer);
 }
 

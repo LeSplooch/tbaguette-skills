@@ -228,31 +228,31 @@ pub fn save_codex(codex: &CodexState) {
     }
 }
 
-/// Blits a crisp GBA portrait sub-rect from `atelier-atlas.png` onto the dialogue `<canvas>`.
+/// Blits a crisp HD-2D portrait sub-rect from `atelier-atlas.png` onto the dialogue `<canvas>`.
 pub fn paint_portrait(
     canvas: &HtmlCanvasElement,
     atlas_img: Option<&HtmlImageElement>,
     rect: (f64, f64, f64, f64),
 ) {
     let (sx, sy, sw, sh) = rect;
-    canvas.set_width(64);
-    canvas.set_height(64);
+    canvas.set_width(128);
+    canvas.set_height(128);
     let Ok(Some(raw)) = canvas.get_context("2d") else {
         return;
     };
     let Ok(ctx) = raw.dyn_into::<CanvasRenderingContext2d>() else {
         return;
     };
-    ctx.set_image_smoothing_enabled(false);
-    ctx.clear_rect(0.0, 0.0, 64.0, 64.0);
+    ctx.set_image_smoothing_enabled(true);
+    ctx.clear_rect(0.0, 0.0, 128.0, 128.0);
     let Some(img) = atlas_img else {
         return;
     };
-    let scale = (60.0 / sw.max(sh)).max(0.1);
+    let scale = (120.0 / sw.max(sh)).max(0.1);
     let dw = sw * scale;
     let dh = sh * scale;
-    let dx = (64.0 - dw) * 0.5;
-    let dy = 64.0 - dh - 2.0;
+    let dx = (128.0 - dw) * 0.5;
+    let dy = 128.0 - dh - 4.0;
     let _ = ctx.draw_image_with_html_image_element_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
         img, sx, sy, sw, sh, dx, dy, dw, dh,
     );
@@ -354,9 +354,9 @@ pub fn paint_world_map(canvas: &HtmlCanvasElement, map: MapId, bx: f32, bz: f32)
 
     // Labels
     ctx.set_fill_style_str("#f7ebd4");
-    ctx.set_font("bold 10px Silkscreen, monospace");
-    ctx.fill_text("VILLAGE GROUNDS", 12.0, 14.0).ok();
-    ctx.fill_text("LIBRARY (12)", 198.0, 14.0).ok();
+    ctx.set_font("700 11px 'Work Sans', system-ui, sans-serif");
+    ctx.fill_text("Village Grounds", 12.0, 14.0).ok();
+    ctx.fill_text("Library (12)", 198.0, 14.0).ok();
 
     // Live blinking Player Baker dot
     let (px, py) = match map {

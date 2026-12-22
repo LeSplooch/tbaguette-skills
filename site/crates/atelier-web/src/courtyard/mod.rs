@@ -174,14 +174,21 @@ impl GameApp {
             let _ = root.unchecked_ref::<HtmlElement>().style().set_property("--game-hdr-h", &format!("{hh}px"));
         }
         let rect = self.canvas.get_bounding_client_rect();
-        let w = (rect.width().round() as i32).max(1);
-        let h = (rect.height().round() as i32).max(1);
-        if self.canvas.width() as i32 != w || self.canvas.height() as i32 != h {
-            self.canvas.set_width(w as u32);
-            self.canvas.set_height(h as u32);
+        let css_w = rect.width().max(1.0);
+        let css_h = rect.height().max(1.0);
+        let dpr = window()
+            .ok()
+            .map(|w| w.device_pixel_ratio())
+            .unwrap_or(1.0)
+            .clamp(1.0, 2.0);
+        let bw = ((css_w * dpr).round() as i32).clamp(1, 1920);
+        let bh = ((css_h * dpr).round() as i32).clamp(1, 1440);
+        if self.canvas.width() as i32 != bw || self.canvas.height() as i32 != bh {
+            self.canvas.set_width(bw as u32);
+            self.canvas.set_height(bh as u32);
         }
-        self.renderer.draw(&self.state, w, h);
-        self.update_markers(w as f32, h as f32);
+        self.renderer.draw(&self.state, bw, bh);
+        self.update_markers(css_w as f32, css_h as f32);
         if self.modal_kind == ModalKind::Map
             && let Some(mc) = self.map_canvas.as_ref()
         {
@@ -1457,68 +1464,56 @@ pub fn init() -> Result<(), JsValue> {
 </div>
 <p class="rpg-toast" data-rpg-toast aria-live="polite" hidden></p>
 <div class="rpg-dpad" data-rpg-dpad role="group" aria-label="Directional pad">
-  <svg class="rpg-dpad__well-svg" viewBox="0 0 40 40" shape-rendering="crispEdges" aria-hidden="true">
-    <path class="rpg-dpad__well-edge" d="M14 0h12v1h4v1h2v1h2v1h1v1h1v1h1v2h1v2h1v4h1v12h-1v4h-1v2h-1v2h-1v1h-1v1h-1v1h-2v1h-2v1h-4v1H14v-1h-4v-1H8v-1H6v-1H5v-1H4v-1H3v-2H2v-2H1v-4H0V14h1v-4h1V8h1V6h1V5h1V4h1V3h2V2h2V1h4z"/>
-    <path class="rpg-dpad__well-rim" d="M14 1h12v1h4v1h2v1h2v1h1v1h1v2h1v2h1v4h1v12h-1v4h-1v2h-1v2h-1v1h-1v1h-2v1h-2v1h-4v1H14v-1h-4v-1H8v-1H6v-1H5v-1H4v-2H3v-2H2v-4H1V14h1v-4h1V8h1V6h1V5h1V4h2V3h2V2h4z"/>
-    <path class="rpg-dpad__well-bg" d="M14 2h12v1h4v1h2v1h2v1h1v2h1v2h1v4h1v12h-1v4h-1v2h-1v2h-1v1h-2v1h-2v1h-4v1H14v-1h-4v-1h-2v-1h-2v-1h-1v-2h-1v-2h-1v-4h-1V14h1v-4h1v-2h1v-2h1v-1h2v-1h2v-1h4z"/>
-    <rect class="rpg-dpad__diag-socket" x="8" y="8" width="4" height="4"/>
-    <rect class="rpg-dpad__diag-socket" x="28" y="8" width="4" height="4"/>
-    <rect class="rpg-dpad__diag-socket" x="8" y="28" width="4" height="4"/>
-    <rect class="rpg-dpad__diag-socket" x="28" y="28" width="4" height="4"/>
-    <rect class="rpg-dpad__diag rpg-dpad__diag--ul" x="9" y="9" width="2" height="2"/>
-    <rect class="rpg-dpad__diag rpg-dpad__diag--ur" x="29" y="9" width="2" height="2"/>
-    <rect class="rpg-dpad__diag rpg-dpad__diag--dl" x="9" y="29" width="2" height="2"/>
-    <rect class="rpg-dpad__diag rpg-dpad__diag--dr" x="29" y="29" width="2" height="2"/>
+  <svg class="rpg-dpad__well-svg" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="rpg-dpad__well-edge" cx="60" cy="60" r="59"/>
+    <circle class="rpg-dpad__well-rim" cx="60" cy="60" r="56"/>
+    <circle class="rpg-dpad__well-bg" cx="60" cy="60" r="52.5"/>
+    <circle class="rpg-dpad__diag-socket" cx="29" cy="29" r="5.5"/>
+    <circle class="rpg-dpad__diag-socket" cx="91" cy="29" r="5.5"/>
+    <circle class="rpg-dpad__diag-socket" cx="29" cy="91" r="5.5"/>
+    <circle class="rpg-dpad__diag-socket" cx="91" cy="91" r="5.5"/>
+    <circle class="rpg-dpad__diag rpg-dpad__diag--ul" cx="29" cy="29" r="3.2"/>
+    <circle class="rpg-dpad__diag rpg-dpad__diag--ur" cx="91" cy="29" r="3.2"/>
+    <circle class="rpg-dpad__diag rpg-dpad__diag--dl" cx="29" cy="91" r="3.2"/>
+    <circle class="rpg-dpad__diag rpg-dpad__diag--dr" cx="91" cy="91" r="3.2"/>
   </svg>
   <div class="rpg-dpad__rocker" aria-hidden="true">
-    <svg class="rpg-dpad__cross-svg" viewBox="0 0 40 40" shape-rendering="crispEdges">
-      <path class="rpg-dpad__outline" d="M14 2h12v1h1v10h10v1h1v12h-1v1H27v10h-1v1H14v-1h-1V27H3v-1H2V14h1v-1h10V3h1z"/>
-      <path class="rpg-dpad__skirt" d="M14 3h12v11h11v12H26v11H14V26H3V14h11z"/>
-      <path class="rpg-dpad__body" d="M14 3h12v11h11v10H26v11H14V24H3V14h11z"/>
-      <rect class="rpg-dpad__hi" x="15" y="3" width="10" height="1"/>
-      <rect class="rpg-dpad__hi" x="4" y="14" width="10" height="1"/>
-      <rect class="rpg-dpad__hi" x="26" y="14" width="10" height="1"/>
-      <rect class="rpg-dpad__hi" x="14" y="4" width="1" height="10"/>
-      <rect class="rpg-dpad__hi" x="3" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__hi" x="14" y="24" width="1" height="10"/>
-      <rect class="rpg-dpad__lo" x="25" y="4" width="1" height="10"/>
-      <rect class="rpg-dpad__lo" x="36" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__lo" x="25" y="24" width="1" height="10"/>
-      <rect class="rpg-dpad__lo" x="4" y="23" width="10" height="1"/>
-      <rect class="rpg-dpad__lo" x="26" y="23" width="10" height="1"/>
-      <rect class="rpg-dpad__lo" x="15" y="34" width="10" height="1"/>
-      <rect class="rpg-dpad__press rpg-dpad__press--up" x="15" y="4" width="10" height="10"/>
-      <rect class="rpg-dpad__press rpg-dpad__press--down" x="15" y="24" width="10" height="10"/>
-      <rect class="rpg-dpad__press rpg-dpad__press--left" x="4" y="15" width="10" height="8"/>
-      <rect class="rpg-dpad__press rpg-dpad__press--right" x="26" y="15" width="10" height="8"/>
-      <rect class="rpg-dpad__groove" x="16" y="10" width="8" height="1"/>
-      <rect class="rpg-dpad__ridge-hi" x="16" y="11" width="8" height="1"/>
-      <rect class="rpg-dpad__groove" x="16" y="12" width="8" height="1"/>
-      <rect class="rpg-dpad__ridge-hi" x="16" y="13" width="8" height="1"/>
-      <rect class="rpg-dpad__groove" x="16" y="25" width="8" height="1"/>
-      <rect class="rpg-dpad__ridge-hi" x="16" y="26" width="8" height="1"/>
-      <rect class="rpg-dpad__groove" x="16" y="27" width="8" height="1"/>
-      <rect class="rpg-dpad__ridge-hi" x="16" y="28" width="8" height="1"/>
-      <rect class="rpg-dpad__groove" x="10" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__ridge-hi" x="11" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__groove" x="12" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__ridge-hi" x="13" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__groove" x="26" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__ridge-hi" x="27" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__groove" x="28" y="15" width="1" height="8"/>
-      <rect class="rpg-dpad__ridge-hi" x="29" y="15" width="1" height="8"/>
-      <path class="rpg-dpad__dimple-dark" d="M18 15h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z"/>
-      <path class="rpg-dpad__dimple-mid" d="M18 16h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>
-      <rect class="rpg-dpad__dimple-hi" x="22" y="19" width="1" height="2"/>
-      <rect class="rpg-dpad__dimple-hi" x="19" y="21" width="3" height="1"/>
-      <path class="rpg-dpad__pip" d="M19 5h2v1h1v1h1v1h-6V7h1V6h1z"/>
-      <path class="rpg-dpad__pip" d="M17 30h6v1h-1v1h-1v1h-2v-1h-1v-1h-1z"/>
-      <path class="rpg-dpad__pip" d="M5 18h1v-1h1v-1h1v6H7v-1H6v-1H5z"/>
-      <path class="rpg-dpad__pip" d="M32 16h1v1h1v1h1v2h-1v1h-1v1h-1z"/>
-      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--up" d="M19 5h2v1h1v1h1v1h-6V7h1V6h1z"/>
-      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--down" d="M17 30h6v1h-1v1h-1v1h-2v-1h-1v-1h-1z"/>
-      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--left" d="M5 18h1v-1h1v-1h1v6H7v-1H6v-1H5z"/>
-      <path class="rpg-dpad__pip-lit rpg-dpad__pip-lit--right" d="M32 16h1v1h1v1h1v2h-1v1h-1v1h-1z"/>
+    <svg class="rpg-dpad__cross-svg" viewBox="0 0 120 120">
+      <path class="rpg-dpad__outline" d="M47 9h26a6 6 0 0 1 6 6v26h26a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H79v26a6 6 0 0 1-6 6H47a6 6 0 0 1-6-6V79H15a6 6 0 0 1-6-6V47a6 6 0 0 1 6-6h26V15a6 6 0 0 1 6-6z"/>
+      <path class="rpg-dpad__skirt" d="M47 12h26a4 4 0 0 1 4 4v27h27a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H77v27a4 4 0 0 1-4 4H47a4 4 0 0 1-4-4V77H16a4 4 0 0 1-4-4V47a4 4 0 0 1 4-4h27V16a4 4 0 0 1 4-4z"/>
+      <path class="rpg-dpad__body" d="M47 12h26a4 4 0 0 1 4 4v27h27a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H77v27a4 4 0 0 1-4 4H47a4 4 0 0 1-4-4V72H16a4 4 0 0 1-4-4V47a4 4 0 0 1 4-4h27V16a4 4 0 0 1 4-4z"/>
+      <path class="rpg-dpad__hi-rim" d="M44 42V16a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4M13 68V47a4 4 0 0 1 4-4h27M77 43h27a4 4 0 0 1 4 4"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--up" x="45" y="14" width="30" height="29" rx="3"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--down" x="45" y="72" width="30" height="29" rx="3"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--left" x="14" y="45" width="29" height="25" rx="3"/>
+      <rect class="rpg-dpad__press rpg-dpad__press--right" x="77" y="45" width="29" height="25" rx="3"/>
+      <rect class="rpg-dpad__groove" x="49" y="31" width="22" height="2" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="49" y="33" width="22" height="1"/>
+      <rect class="rpg-dpad__groove" x="49" y="36" width="22" height="2" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="49" y="38" width="22" height="1"/>
+      <rect class="rpg-dpad__groove" x="49" y="77" width="22" height="2" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="49" y="79" width="22" height="1"/>
+      <rect class="rpg-dpad__groove" x="49" y="82" width="22" height="2" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="49" y="84" width="22" height="1"/>
+      <rect class="rpg-dpad__groove" x="32" y="47" width="2" height="22" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="34" y="47" width="1" height="22"/>
+      <rect class="rpg-dpad__groove" x="37" y="47" width="2" height="22" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="39" y="47" width="1" height="22"/>
+      <rect class="rpg-dpad__groove" x="81" y="47" width="2" height="22" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="83" y="47" width="1" height="22"/>
+      <rect class="rpg-dpad__groove" x="86" y="47" width="2" height="22" rx="1"/>
+      <rect class="rpg-dpad__ridge-hi" x="88" y="47" width="1" height="22"/>
+      <circle class="rpg-dpad__dimple-dark" cx="60" cy="58" r="13"/>
+      <circle class="rpg-dpad__dimple-mid" cx="60.5" cy="58.5" r="10.5"/>
+      <path class="rpg-dpad__dimple-arc" d="M68 54a9 9 0 0 1-12 12"/>
+      <polygon class="rpg-dpad__pip" points="60,18 67,27 53,27"/>
+      <polygon class="rpg-dpad__pip" points="60,97 67,88 53,88"/>
+      <polygon class="rpg-dpad__pip" points="19,58 28,51 28,65"/>
+      <polygon class="rpg-dpad__pip" points="101,58 92,51 92,65"/>
+      <polygon class="rpg-dpad__pip-lit rpg-dpad__pip-lit--up" points="60,18 67,27 53,27"/>
+      <polygon class="rpg-dpad__pip-lit rpg-dpad__pip-lit--down" points="60,97 67,88 53,88"/>
+      <polygon class="rpg-dpad__pip-lit rpg-dpad__pip-lit--left" points="19,58 28,51 28,65"/>
+      <polygon class="rpg-dpad__pip-lit rpg-dpad__pip-lit--right" points="101,58 92,51 92,65"/>
     </svg>
   </div>
   <button type="button" class="rpg-dpad__hit rpg-dpad__hit--up" data-dir="0" aria-label="Walk up"></button>

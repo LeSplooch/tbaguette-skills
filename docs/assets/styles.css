@@ -51,6 +51,14 @@
    ------------------------------------------------------------------------- */
 
 @font-face {
+  font-family: 'Work Sans';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/work-sans-variable.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Pixelify Sans';
   font-style: normal;
   font-weight: 400 700;
@@ -59,27 +67,19 @@
 }
 
 @font-face {
-  font-family: 'Silkscreen';
+  font-family: 'IBM Plex Mono';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('fonts/silkscreen-400.woff2') format('woff2');
+  src: url('fonts/ibm-plex-mono-400.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Silkscreen';
+  font-family: 'IBM Plex Mono';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 500;
   font-display: swap;
-  src: url('fonts/silkscreen-700.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'VT323';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('fonts/vt323-400.woff2') format('woff2');
+  src: url('fonts/ibm-plex-mono-500.woff2') format('woff2');
 }
 
 /* ---------------------------------------------------------------------------
@@ -229,9 +229,9 @@
   --text-6: 2.2rem;
   --text-7: clamp(1.7rem, 1.1rem + 2.4vw, 3rem);
 
-  --font-display: 'Silkscreen', 'Pixelify Sans', ui-monospace, monospace;
-  --font-body: 'Pixelify Sans', ui-monospace, monospace;
-  --font-mono: 'VT323', 'Silkscreen', ui-monospace, monospace;
+  --font-display: 'Pixelify Sans', 'Work Sans', system-ui, sans-serif;
+  --font-body: 'Work Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --leading-tight: 1.1;
   --leading-normal: 1.5;
@@ -2788,20 +2788,15 @@ a.skill-link--bare:focus-visible {
 
 
 /* ===========================================================================
-   23. Full Pixelated JRPG Interface — Cozy Autumn Lantern Courtyard
-   Zero rounded corners, zero blurry glass, pixel fonts, beveled mahogany &
-   antique-gold RPG frames, crisp 16x16 pixel icons, and pixel glove cursor.
+   23. HD-2D JRPG Interface — Cozy Autumn Lantern Courtyard
+   Refined beveled mahogany & antique-gold frames, crisp HD-2D typography,
+   and clean antialiasing matching the approved courtyard artwork.
    ======================================================================== */
-
-*, *::before, *::after {
-  border-radius: 0px !important;
-}
 
 html, body {
   font-family: var(--font-body);
   font-size: 16px;
-  -webkit-font-smoothing: none;
-  font-smooth: never;
+  -webkit-font-smoothing: antialiased;
   background-color: var(--bg);
   background-image:
     linear-gradient(rgb(158 120 72 / 5%) 1px, transparent 1px),
@@ -2822,8 +2817,8 @@ em, i, .hero__lede, .mods-intro__lede {
 
 code, pre, kbd, samp, .install__command, .tag, .wordmark-version, .page-rail__invoke, .skill-cites__chip {
   font-family: var(--font-mono);
-  font-size: 1.18em;
-  letter-spacing: 0.02em;
+  font-size: 0.88em;
+  letter-spacing: 0.01em;
 }
 
 a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
@@ -2833,8 +2828,6 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
 .icon {
   fill: currentColor;
   stroke: none;
-  shape-rendering: crispEdges;
-  image-rendering: pixelated;
 }
 
 /* RPG beveled mahogany & antique-gold window frame */
@@ -2850,12 +2843,13 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
 .tabs__panel,
 .notes,
 .fresh {
+  border-radius: 4px;
   border: 2px solid var(--border-gold);
-  outline: 2px solid var(--border-ink);
+  outline: 1px solid var(--border-ink);
   box-shadow:
-    inset 2px 2px 0 rgb(255 224 160 / 16%),
-    inset -2px -2px 0 rgb(0 0 0 / 48%),
-    0 4px 0 rgb(0 0 0 / 46%);
+    inset 0 1px 0 rgb(255 224 160 / 16%),
+    inset 0 -1px 0 rgb(0 0 0 / 48%),
+    0 4px 0 rgb(0 0 0 / 38%);
 }
 
 [data-theme='flour'] :is(.install-frame, .card, .page-rail, .skill-cites, .search__field, .search__empty, .prose pre, .prose blockquote, .tabs__panel, .notes, .fresh) {
@@ -2898,10 +2892,10 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
 .wordmark {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(0.88rem, 0.72rem + 0.65vw, 1.15rem);
-  letter-spacing: 0.02em;
+  font-size: clamp(1.05rem, 0.9rem + 0.7vw, 1.32rem);
+  letter-spacing: 0.01em;
   color: var(--text-primary);
-  text-shadow: 2px 2px 0 var(--border-ink);
+  text-shadow: 0 2px 0 var(--border-ink);
 }
 
 [data-theme='flour'] .wordmark {
@@ -2910,20 +2904,21 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
 
 .wordmark__icon {
   color: var(--accent);
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
 }
 
 .wordmark-version {
   display: inline-block;
   padding: 2px 7px;
+  border-radius: 3px;
   background: var(--accent);
   color: #1a110c;
-  border: 2px solid var(--border-ink);
+  border: 1px solid var(--border-ink);
   font-family: var(--font-mono);
-  font-size: 0.95rem;
-  font-weight: 400;
-  line-height: 1.05;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.15;
   box-shadow: inset 1px 1px 0 rgb(255 250 220 / 55%), inset -1px -1px 0 rgb(110 52 12 / 45%);
 }
 
@@ -2934,16 +2929,18 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
 .site-header__nav-link {
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
-  padding: 4px 12px;
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 400;
-  letter-spacing: 0.03em;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--text-primary);
   background: var(--surface-hover);
   border: 2px solid var(--border-gold);
   box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), inset -1px -1px 0 rgb(0 0 0 / 45%);
+  white-space: nowrap;
 }
 
 .site-header__nav-link:hover,
@@ -2961,14 +2958,21 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
 }
 
 .site-header__updated {
-  font-family: var(--font-mono);
-  font-size: 0.92rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  line-height: 1.25;
   color: var(--text-secondary);
+}
+
+.site-header__updated-value {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
 }
 
 .theme-toggle {
   min-width: 38px;
   min-height: 38px;
+  border-radius: 4px;
   background: var(--surface-hover);
   border: 2px solid var(--border-gold);
   box-shadow: inset 1px 1px 0 rgb(255 224 160 / 18%), inset -1px -1px 0 rgb(0 0 0 / 48%);
@@ -2988,11 +2992,12 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
   gap: 6px;
   min-height: 44px;
   padding: 6px 18px;
-  font-family: var(--font-display);
-  font-size: 0.85rem;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   background: linear-gradient(180deg, #ffe08a 0%, #e8a43e 100%);
   color: #1a110c;
   border: 2px solid var(--border-ink);
@@ -3000,7 +3005,7 @@ a, button, summary, [role="tab"], input[type="button"], input[type="submit"] {
     inset 2px 2px 0 rgb(255 252 224 / 70%),
     inset -2px -2px 0 rgb(138 72 16 / 55%),
     0 3px 0 #0a0709;
-  transition: transform 60ms steps(2);
+  transition: transform 60ms ease-out;
 }
 
 .install__copy:hover {
@@ -3054,8 +3059,9 @@ h1, h2, h3, h4, .skill-article__title, .category-section__title, .skills__title 
 }
 
 .prose th {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
   background: var(--surface-hover);
 }
 
@@ -3173,10 +3179,12 @@ pre, pre code, .install__command, .wordmark-version, .site-header__updated, .mod
   align-items: center;
   justify-content: center;
   min-height: 36px;
-  padding: 4px 12px;
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--text-primary);
   background: var(--surface-hover);
   border: 2px solid var(--border-gold);
@@ -3277,15 +3285,15 @@ pre, pre code, .install__command, .wordmark-version, .site-header__updated, .mod
   background: var(--crumb-850);
   color: var(--gold-400);
   border: 2px solid var(--border-gold-bright);
-  outline: 2px solid var(--border-ink);
+  outline: 1px solid var(--border-ink);
   box-shadow: inset 0 1px 0 rgba(255, 210, 117, 0.35), 0 4px 0 var(--border-ink);
-  font-family: 'Silkscreen', monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;
   text-decoration: none;
-  letter-spacing: 0.03em;
-  border-radius: 0;
+  letter-spacing: 0.01em;
+  border-radius: 4px;
   font-synthesis: none;
 }
 
