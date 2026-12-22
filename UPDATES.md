@@ -34,8 +34,8 @@ holds any text file over 256 KiB for a reviewer.
 ## 2026-12-22 — Full Antigravity support, perceptual verification, and sharper skills
 - Full native Antigravity support (`agy 1.6.1`): root `hooks.json` wires
   `SessionStart` and throttled `PreInvocation` skill routing, all 3 delegation
-  agents (`implementer`, `reviewer`, `investigator`) load cleanly alongside
-  Claude Code, every `SKILL.md` body fits under the 24,000-byte per-file cap
+  agents (`implementer`, `reviewer`, `investigator`) load cleanly across
+  harnesses, every `SKILL.md` body fits under the 24,000-byte per-file cap
   (with 12 large skills moving deep-dive sections verbatim into `reference/`),
   and trigger descriptions were tightened across the library to fit inside the
   20,000-token shared customization budget without dropping flagship skills.

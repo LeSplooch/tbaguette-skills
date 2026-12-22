@@ -99,7 +99,7 @@ pub const ROUTER_ASSET: &str = "skill-router.json";
 
 const TOGGLE_CLOSED: &str = "Show all of it";
 const TOGGLE_OPEN: &str = "Fold it back";
-const TRY_LABEL: &str = "Try it. Type what you'd ask Claude.";
+const TRY_LABEL: &str = "Try it. Type what you'd ask your harness.";
 /// The longest request the field takes. It stays under the hook's own limit.
 const TRY_MAX_LENGTH: u32 = 400;
 

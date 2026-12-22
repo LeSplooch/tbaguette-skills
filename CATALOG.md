@@ -1,16 +1,15 @@
 # TBaguette's Atelier
 
-104 skills, shipped as the `tbaguette-atelier@skills-dir` plugin. Invoke any of them as
-`tbaguette-atelier:<skill-name>` — they also load automatically when their `description:`
-matches the situation. This file is for humans browsing what exists.
+104 skills, shipped as the `tbaguette-atelier` plugin. Invoke any of them via your
+harness's skill tool (`tbaguette-atelier:<skill-name>`) or by reading
+`skills/<name>/SKILL.md` directly — they also load automatically when their
+`description:` matches the situation. This file is for humans browsing what exists.
 
-- Plugin root: `~/.claude/skills/TBaguette/`, skills in `skills/<name>/SKILL.md`
-- Inventory and token cost: `claude plugin details tbaguette-atelier`
-- Turn the whole group off: `claude plugin disable tbaguette-atelier@skills-dir`
+- Plugin root: wherever your harness installed this clone (for example `~/.local/share/TBaguette/`), skills in `skills/<name>/SKILL.md`
 
-Skills marked † are **not** part of the Atelier — they live loose in `~/.claude/skills/`
-or come from the `superpowers` plugin, and are listed here only to show where an
-Atelier skill hands off to a neighbour.
+Skills marked † are **not** part of the Atelier — they come from companion skill
+libraries and are listed here only to show where an Atelier skill hands off to a
+neighbour.
 
 ## UI and design
 

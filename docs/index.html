@@ -4,11 +4,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TBaguette’s Atelier — Claude Code skills, organized</title>
-<meta name="description" content="104 Claude Code skills for the craft between the ticket and the commit, organized into 12 categories and cross-linked for the moment you need one.">
+<title>TBaguette’s Atelier — Skills for your harness, organized</title>
+<meta name="description" content="104 skills for your coding harness — the craft between the ticket and the commit, organized into 12 categories and cross-linked for the moment you need one.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="TBaguette’s Atelier — Claude Code skills, organized">
-<meta property="og:description" content="104 Claude Code skills for the craft between the ticket and the commit, organized into 12 categories and cross-linked for the moment you need one.">
+<meta property="og:title" content="TBaguette’s Atelier — Skills for your harness, organized">
+<meta property="og:description" content="104 skills for your coding harness — the craft between the ticket and the commit, organized into 12 categories and cross-linked for the moment you need one.">
 <link rel="canonical" href="/tbaguette-skills/">
 <link rel="icon" type="image/svg+xml" href="/tbaguette-skills/assets/favicon.svg">
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -45,7 +45,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-22T05:57:11+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T05:57:11Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-22T06:07:39+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-22T06:07:39Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -64,7 +64,7 @@
     <div class="hero__grid">
       <div class="hero__main">
         <h1 class="hero__headline">An atelier for the way you build.</h1>
-        <p class="hero__lede">104 skills for your coding agent, for the craft between the ticket and the commit, and now mods, which change Claude Code itself.</p>
+        <p class="hero__lede">104 skills for your coding harness, for the craft between the ticket and the commit, and now mods, which change your harness itself.</p>
         <div class="install-frame">
   <p class="install-frame__label">
     <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-crust"></use></svg>
@@ -76,9 +76,9 @@
 
 Before you start: confirm git is available (git --version). If it isn&#x27;t, tell me and stop — there&#x27;s nothing else to try.
 
-It is a single git repo, https://github.com/LeSplooch/tbaguette-skills.git, shipping an integration for each harness it supports (Claude Code, Codex, Cursor, Devin, GitHub Copilot CLI, Copilot in VS Code, Copilot coding agent, Gemini CLI, Hermes, Kimi Code, OpenCode, Pi). Work out which one you are running in, then take the matching route — you know your own install mechanism better than this prompt does. If you genuinely can&#x27;t tell which one you are, say so and ask me, rather than falling through to the first route below.
+It is a single git repo, https://github.com/LeSplooch/tbaguette-skills.git, shipping an integration for each harness it supports (Antigravity, Codex, Cursor, Devin, GitHub Copilot CLI, Copilot in VS Code, Copilot coding agent, Gemini CLI, Hermes, Kimi Code, OpenCode, Pi, and folder-based skill harnesses). Work out which one you are running in, then take the matching route — you know your own install mechanism better than this prompt does. If you genuinely can&#x27;t tell which one you are, say so and ask me, rather than falling through to the first route below.
 
-Route A — you read Claude Code&#x27;s skills directory. Target: ~/.claude/skills/TBaguette (Windows: %USERPROFILE%\.claude\skills\TBaguette). Figure out which case applies:
+Route A — your harness loads plugins from a local skills folder (for example Antigravity cloned outside ~/.gemini/, such as ~/.local/share/TBaguette and registered in ~/.gemini/config/plugins.json, or another harness&#x27;s skills directory such as ~/.claude/skills/TBaguette or %USERPROFILE%\.claude\skills\TBaguette). Figure out which case applies:
 
 1. &lt;target&gt;/.git exists — update in place: git -C &lt;target&gt; pull.
 2. &lt;target&gt; doesn&#x27;t exist, or exists and is empty — install fresh:
@@ -97,12 +97,12 @@ Whichever route: never delete, move, or overwrite anything to make room. If the 
 After a successful install, verify rather than assume. For a clone you placed yourself:
 - &lt;target&gt;/.git exists and git -C &lt;target&gt; rev-parse HEAD succeeds.
 - &lt;target&gt;/CATALOG.md exists and &lt;target&gt;/skills/ is non-empty.
-- Read &lt;target&gt;/.claude-plugin/plugin.json&#x27;s &quot;version&quot; field, if present, so you can tell me which version I&#x27;m now on.
+- Read &lt;target&gt;/plugin.json&#x27;s &quot;version&quot; field, if present, so you can tell me which version I&#x27;m now on.
 For a harness-managed install, verify it the way your harness reports installed plugins — on Hermes that is `hermes plugins list`, and the row has to say enabled, not just present.
 
-If you are Claude Code: this library is large, and by default your skill listing keeps trigger text for only part of it. Ask me whether you should raise that for me, by adding &quot;skillListingBudgetFraction&quot;: 0.04 and &quot;skillListingMaxDescChars&quot;: 250 to ~/.claude/settings.json, merged with what is there. Say that it costs a few thousand more tokens in every session. Change it only if I say yes.
+If your harness enforces a tight default budget on its skill listing (for example via &quot;skillListingBudgetFraction&quot;: 0.04 and &quot;skillListingMaxDescChars&quot;: 250 in its user settings), ask whether you should raise it, note that it costs a few thousand more tokens in every session, and wait for confirmation. Change it only if I say yes.
 
-Then tell me what happened (installed fresh, updated, or already current), which version, and the reload step for my agent specifically — restarting it, Claude Code&#x27;s /reload-plugins, Kimi Code&#x27;s /new, Hermes&#x27; `hermes gateway restart`. Skills then invoke as tbaguette-atelier:skill-name.
+Then tell me what happened (installed fresh, updated, or already current), which version, and the reload step for your harness specifically — restarting it, running its plugin-reload command, Kimi Code&#x27;s /new, or Hermes&#x27; `hermes gateway restart`. Skills then invoke as tbaguette-atelier:skill-name (or by reading skills/&lt;skill-name&gt;/SKILL.md directly where there is no skill tool).
 
 Flag one more thing, because it applies to this very conversation: this session started before the install, so it is still running on the skill list it had at startup, and nothing you just did changes that. Tell me to open a new conversation to pick up the latest — or, if I want to stay in this one, to invoke tbaguette-atelier:using-tbaguette here (if you have no skill tool, read skills/using-tbaguette/SKILL.md from the install instead).</code>
       <button class="install__copy" type="button" data-copy-target="install-prompt-command"
@@ -114,14 +114,14 @@ Flag one more thing, because it applies to this very conversation: this session 
         <span data-copy-label>Copy</span>
       </button>
     </div>
-    <p class="install__hint">Paste into whichever coding agent you use — it works out which harness it&#x27;s in and installs the right way for it. It needs a shell tool, which rules out Claude Desktop; on Claude Code it&#x27;s been exercised against Claude Sonnet (Max).</p>
+    <p class="install__hint">Paste into whichever coding harness you use — it works out where it&#x27;s running and installs the right way for it. It needs a shell tool, which rules out chat-only surfaces.</p>
     <p class="install-frame__note">
       <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
       <span>Only ever touches this folder — verified against your other skills, not just claimed. <a href="/tbaguette-skills/verify-install/">See how</a>.</span>
     </p>
     <p class="install-frame__note">
       <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
-      <span>Restart your agent (in Claude Code, <code>/reload-plugins</code>), then invoke a skill as <code>tbaguette-atelier:skill-name</code>. On Claude that means Claude Code specifically — the Claude Desktop app and claude.ai chat load skills from your account instead of this folder, so cloning here won’t make them appear there.</span>
+      <span>Restart or reload your harness, then invoke a skill as <code>tbaguette-atelier:skill-name</code> (or read its <code>SKILL.md</code> directly where there is no skill tool). Account-synced web or desktop chat apps load plugins from your account instead of a local folder, so cloning won’t make them appear there.</span>
     </p>
     <p class="install-frame__note">
       <svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-check"></use></svg>
@@ -142,7 +142,7 @@ Flag one more thing, because it applies to this very conversation: this session 
       </a>
       <a class="counter__item counter__item--mods" href="/tbaguette-skills/mods/">
         <span class="counter__figure" aria-hidden="true"><svg class="mini-climb" viewBox="0 0 160 90" focusable="false"><line class="climb-banner__bar" x1="4" y1="18.8" x2="156" y2="18.8"/><path class="climb-banner__trail" d="M28.2,74.8 H52.0 V62.0 H75.8 V66.8 H99.6 V46.0 H122.0 V33.2 H140.2 V18.8"/><path class="mini-climb__run" d="M28.2,74.8 H52.0 V62.0 H75.8 V66.8 H99.6 V46.0 H122.0 V33.2 H140.2 V18.8" pathLength="100"/><circle class="climb-banner__ring" cx="28.2" cy="74.8" r="3.2"/><circle class="climb-banner__ring" cx="52.0" cy="62.0" r="3.2"/><circle class="climb-banner__ring" cx="75.8" cy="66.8" r="3.2"/><circle class="climb-banner__ring" cx="99.6" cy="46.0" r="3.2"/><circle class="climb-banner__ring" cx="122.0" cy="33.2" r="3.2"/><circle class="climb-banner__halo mini-climb__halo" cx="140.2" cy="18.8" r="8"/><circle class="climb-banner__dot mini-climb__dot" cx="140.2" cy="18.8" r="4"/></svg></span>
-        <span class="counter__text"><span class="counter__label">Mods</span><span class="counter__note">Changes to Claude Code itself: 7 so far, claim, climb, meter, moves, orders, rest, watch</span></span>
+        <span class="counter__text"><span class="counter__label">Mods</span><span class="counter__note">Changes to your harness itself: 7 so far, claim, climb, meter, moves, orders, rest, watch</span></span>
         <span class="counter__arrow" aria-hidden="true">→</span>
       </a>
       <a class="counter__item counter__item--graph" href="/tbaguette-skills/graph/">
@@ -151,7 +151,7 @@ Flag one more thing, because it applies to this very conversation: this session 
         <span class="counter__arrow" aria-hidden="true">→</span>
       </a>
       <a class="counter__item counter__item--start" href="/tbaguette-skills/getting-started/">
-        <span class="counter__figure" aria-hidden="true"><ol class="mini-steps"><li class="mini-steps__step" style="--i:0"><svg class="mini-steps__tick" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.1"/><path d="M3.5 6.3 5.2 7.9 8.6 4.3" pathLength="10"/></svg><span class="mini-steps__text">Paste the prompt</span></li><li class="mini-steps__step" style="--i:1"><svg class="mini-steps__tick" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.1"/><path d="M3.5 6.3 5.2 7.9 8.6 4.3" pathLength="10"/></svg><span class="mini-steps__text"><code>/reload-plugins</code></span></li><li class="mini-steps__step" style="--i:2"><svg class="mini-steps__tick" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.1"/><path d="M3.5 6.3 5.2 7.9 8.6 4.3" pathLength="10"/></svg><span class="mini-steps__text">Invoke using-tbaguette</span></li></ol></span>
+        <span class="counter__figure" aria-hidden="true"><ol class="mini-steps"><li class="mini-steps__step" style="--i:0"><svg class="mini-steps__tick" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.1"/><path d="M3.5 6.3 5.2 7.9 8.6 4.3" pathLength="10"/></svg><span class="mini-steps__text">Paste the prompt</span></li><li class="mini-steps__step" style="--i:1"><svg class="mini-steps__tick" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.1"/><path d="M3.5 6.3 5.2 7.9 8.6 4.3" pathLength="10"/></svg><span class="mini-steps__text">Reload your harness</span></li><li class="mini-steps__step" style="--i:2"><svg class="mini-steps__tick" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.1"/><path d="M3.5 6.3 5.2 7.9 8.6 4.3" pathLength="10"/></svg><span class="mini-steps__text">Invoke using-tbaguette</span></li></ol></span>
         <span class="counter__text"><span class="counter__label">Getting started</span><span class="counter__note">The first session, in the order you’ll hit it</span></span>
         <span class="counter__arrow" aria-hidden="true">→</span>
       </a>
@@ -318,7 +318,7 @@ Flag one more thing, because it applies to this very conversation: this session 
     <span class="notes__entry-title">Full Antigravity support, perceptual verification, and sharper skills</span>
   </h3>
   <ul class="notes__bullets">
-    <li>Full native Antigravity support (<code>agy 1.6.1</code>): root <code>hooks.json</code> wires <code>SessionStart</code> and throttled <code>PreInvocation</code> skill routing, all 3 delegation agents (<code>implementer</code>, <code>reviewer</code>, <code>investigator</code>) load cleanly alongside Claude Code, every <code>SKILL.md</code> body fits under the 24,000-byte per-file cap (with 12 large skills moving deep-dive sections verbatim into <code>reference/</code>), and trigger descriptions were tightened across the library to fit inside the 20,000-token shared customization budget without dropping flagship skills. Clone outside <code>~/.gemini/</code> (for example <code>~/.local/share/TBaguette</code>) because <code>~/.gemini/config/plugins/</code> blocks <code>read_file</code>; see <code>skills/using-tbaguette/reference/antigravity-tools.md</code>.</li>
+    <li>Full native Antigravity support (<code>agy 1.6.1</code>): root <code>hooks.json</code> wires <code>SessionStart</code> and throttled <code>PreInvocation</code> skill routing, all 3 delegation agents (<code>implementer</code>, <code>reviewer</code>, <code>investigator</code>) load cleanly across harnesses, every <code>SKILL.md</code> body fits under the 24,000-byte per-file cap (with 12 large skills moving deep-dive sections verbatim into <code>reference/</code>), and trigger descriptions were tightened across the library to fit inside the 20,000-token shared customization budget without dropping flagship skills. Clone outside <code>~/.gemini/</code> (for example <code>~/.local/share/TBaguette</code>) because <code>~/.gemini/config/plugins/</code> blocks <code>read_file</code>; see <code>skills/using-tbaguette/reference/antigravity-tools.md</code>.</li>
     <li>New skill <a class="skill-link" href="/tbaguette-skills/skills/verifying-perceptual-output/"><code>verifying-perceptual-output</code></a>: combines deterministic extraction (waveforms, contact sheets, timelines, metrics, multi-angle renders) with targeted inspection so audio, video, 3D scenes, and generated assets are checked directly rather than inferred from passing unit tests or a single still.</li>
     <li><a class="skill-link" href="/tbaguette-skills/skills/using-tbaguette/"><code>using-tbaguette</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/keeping-tbaguette-current/"><code>keeping-tbaguette-current</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/tending-tbaguette/"><code>tending-tbaguette</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/offering-the-next-move/"><code>offering-the-next-move</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/delegating-tasks-with-review-gates/"><code>delegating-tasks-with-review-gates</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/recovering-agent-context/"><code>recovering-agent-context</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/writing-agent-instructions/"><code>writing-agent-instructions</code></a>, and <a class="skill-link" href="/tbaguette-skills/skills/routing-around-capability-gaps/"><code>routing-around-capability-gaps</code></a>: updated for Antigravity paths, tools, caps, transcript layouts, and SDK-tagged human sessions.</li>
     <li><a class="skill-link" href="/tbaguette-skills/skills/formidable/"><code>formidable</code></a>: adds an interactive input and shell-leakage floor covering global shortcuts vs focused inputs and compose chords, overlay click-outside and hit-testing, embedded shell chrome/safe areas/hardware Back, and sticky-bottom scroll discipline.</li>
@@ -343,7 +343,7 @@ Flag one more thing, because it applies to this very conversation: this session 
     <span class="notes__entry-title">Full Antigravity support, perceptual verification, and sharper skills</span>
   </h3>
   <ul class="notes__bullets">
-    <li>Full native Antigravity support (<code>agy 1.6.1</code>): root <code>hooks.json</code> wires <code>SessionStart</code> and throttled <code>PreInvocation</code> skill routing, all 3 delegation agents (<code>implementer</code>, <code>reviewer</code>, <code>investigator</code>) load cleanly alongside Claude Code, every <code>SKILL.md</code> body fits under the 24,000-byte per-file cap (with 12 large skills moving deep-dive sections verbatim into <code>reference/</code>), and trigger descriptions were tightened across the library to fit inside the 20,000-token shared customization budget without dropping flagship skills. Clone outside <code>~/.gemini/</code> (for example <code>~/.local/share/TBaguette</code>) because <code>~/.gemini/config/plugins/</code> blocks <code>read_file</code>; see <code>skills/using-tbaguette/reference/antigravity-tools.md</code>.</li>
+    <li>Full native Antigravity support (<code>agy 1.6.1</code>): root <code>hooks.json</code> wires <code>SessionStart</code> and throttled <code>PreInvocation</code> skill routing, all 3 delegation agents (<code>implementer</code>, <code>reviewer</code>, <code>investigator</code>) load cleanly across harnesses, every <code>SKILL.md</code> body fits under the 24,000-byte per-file cap (with 12 large skills moving deep-dive sections verbatim into <code>reference/</code>), and trigger descriptions were tightened across the library to fit inside the 20,000-token shared customization budget without dropping flagship skills. Clone outside <code>~/.gemini/</code> (for example <code>~/.local/share/TBaguette</code>) because <code>~/.gemini/config/plugins/</code> blocks <code>read_file</code>; see <code>skills/using-tbaguette/reference/antigravity-tools.md</code>.</li>
     <li>New skill <a class="skill-link" href="/tbaguette-skills/skills/verifying-perceptual-output/"><code>verifying-perceptual-output</code></a>: combines deterministic extraction (waveforms, contact sheets, timelines, metrics, multi-angle renders) with targeted inspection so audio, video, 3D scenes, and generated assets are checked directly rather than inferred from passing unit tests or a single still.</li>
     <li><a class="skill-link" href="/tbaguette-skills/skills/using-tbaguette/"><code>using-tbaguette</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/keeping-tbaguette-current/"><code>keeping-tbaguette-current</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/tending-tbaguette/"><code>tending-tbaguette</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/offering-the-next-move/"><code>offering-the-next-move</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/delegating-tasks-with-review-gates/"><code>delegating-tasks-with-review-gates</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/recovering-agent-context/"><code>recovering-agent-context</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/writing-agent-instructions/"><code>writing-agent-instructions</code></a>, and <a class="skill-link" href="/tbaguette-skills/skills/routing-around-capability-gaps/"><code>routing-around-capability-gaps</code></a>: updated for Antigravity paths, tools, caps, transcript layouts, and SDK-tagged human sessions.</li>
     <li><a class="skill-link" href="/tbaguette-skills/skills/formidable/"><code>formidable</code></a>: adds an interactive input and shell-leakage floor covering global shortcuts vs focused inputs and compose chords, overlay click-outside and hit-testing, embedded shell chrome/safe areas/hardware Back, and sticky-bottom scroll discipline.</li>

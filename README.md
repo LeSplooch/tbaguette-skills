@@ -1,6 +1,6 @@
 # TBaguette's Atelier
 
-104 skills for [Claude Code](https://claude.com/claude-code) and [Antigravity](#antigravity) — judgment calls, code
+104 skills for your coding harness — judgment calls, code
 comprehension, change discipline, testing, debugging, systems design, defensive
 security, communication, and tooling. Every one is project-agnostic, stack-agnostic,
 and language-agnostic, so the same skill works whether you're in a Rust firmware repo
@@ -13,24 +13,19 @@ category, every skill readable in full.
 
 ## Install
 
-### Claude Desktop, claude.ai, and Cowork
+### Antigravity
 
-These apps don't install from a folder. They install plugins on your Claude account, from
-Anthropic's plugin directory: open **Customize → Plugins → Discover**, in the Desktop app or
-on claude.ai, and search for **TBaguette's Atelier**. A plugin added there also turns up in
-Claude Code at its next session, and the directory keeps it updated.
+Clone outside `~/.gemini/` (Antigravity blocks `read_file` inside `~/.gemini/config/plugins/`), then register that directory in `~/.gemini/config/plugins.json` or `~/.gemini/config/skills.json`:
 
-Until the Atelier's directory listing is live, those apps also take a marketplace you add
-yourself from a GitHub repository ([Anthropic's platform-support table](https://claude.com/docs/plugins/platform-support)
-covers where each works), and this repository is one: `LeSplooch/tbaguette-skills`.
+```bash
+[ -d ~/.local/share/TBaguette/.git ] && git -C ~/.local/share/TBaguette pull || git clone https://github.com/LeSplooch/tbaguette-skills.git ~/.local/share/TBaguette
+```
 
-What loads where: the skills load everywhere. The two hooks under
-[What it runs](#what-it-runs) run in Cowork and Claude Code, and chat ignores them, so in
-chat the skills fire when a task matches rather than being checked before every reply.
+Native `hooks.json` wires `SessionStart` and throttled `PreInvocation` reminders automatically, all 3 delegation agents in `agents/` parse cleanly, every `SKILL.md` fits under the 24,000-byte per-file cap, and trigger descriptions are sized to stay inside the 20,000-token customization budget. See `skills/using-tbaguette/reference/antigravity-tools.md` for details.
 
-### Claude Code
+### Folder-based skills directory
 
-macOS, Linux, or Windows in WSL / Git Bash (bash, zsh, and fish all verified — see below):
+For harnesses that read a local skills directory (macOS, Linux, or Windows in WSL / Git Bash — bash, zsh, and fish all verified):
 
 ```bash
 [ -d ~/.claude/skills/TBaguette/.git ] && git -C ~/.claude/skills/TBaguette pull || git clone https://github.com/LeSplooch/tbaguette-skills.git ~/.claude/skills/TBaguette
@@ -42,64 +37,23 @@ Windows, native PowerShell (5.1 or 7+ — the default terminal since Windows 10)
 if (Test-Path "$HOME\.claude\skills\TBaguette\.git" -PathType Container) { git -C "$HOME\.claude\skills\TBaguette" pull } else { git clone https://github.com/LeSplooch/tbaguette-skills.git "$HOME\.claude\skills\TBaguette" }
 ```
 
-Restart Claude Code (or run `/reload-plugins`). It loads as the `tbaguette-atelier@skills-dir`
-plugin — invoke any skill directly (`tbaguette-atelier:formidable`, `tbaguette-atelier:knowing-when-to-stop`, ...)
-or let them trigger automatically when your situation matches. Run the same command again
-later to pull updates in place.
+Restart or reload your harness (using its plugin-reload command if it has one). It loads as the `tbaguette-atelier@skills-dir` plugin — invoke any skill directly (`tbaguette-atelier:formidable`, `tbaguette-atelier:knowing-when-to-stop`, ...) or let them trigger automatically when your situation matches. Run the same command again later to pull updates in place.
 
-New to it? **[Getting started](https://lesplooch.github.io/tbaguette-skills/getting-started/)**
-is the first session in the order you actually hit it: the reload, why the conversation you
-installed from is the one that won't pick it up, how to prove it landed, six skills worth
-trying on purpose, and what to check when nothing seems to be happening.
+New to it? **[Getting started](https://lesplooch.github.io/tbaguette-skills/getting-started/)** is the first session in the order you actually hit it: the reload, why the conversation you installed from is the one that won't pick it up, how to prove it landed, six skills worth trying on purpose, and what to check when nothing seems to be happening.
 
-These commands install for **Claude Code** specifically. The Claude Desktop app, claude.ai
-and Cowork don't read `~/.claude/skills/` at all, so cloning this repo won't make these
-skills show up there; they come from the directory, as above.
+Both commands only ever touch that single clone folder — neither can alter, merge into, or overwrite any other skill or plugin you already have. `git clone` refuses outright if that exact path already exists and isn't empty or a clone of this repo, so a name collision fails loudly instead of silently overwriting something. `verify/test_install_command.py` (stdlib-only Python, no bash required to *run* the test) proves this against four scenarios (fresh install, re-run, an empty pre-existing directory, and a real collision), then cross-checks the literal bash command above against every POSIX-ish shell it finds on the build machine — bash, zsh, fish, and sh. The same scenarios run in `cargo test` too, not just asserted here. The PowerShell command isn't machine-tested the same way (no PowerShell runtime in this project's build) — it's verified by careful construction against documented `Test-Path`/`git` behavior instead, which the verify-install page is upfront about rather than overclaiming. Read the full walkthrough, the exact test source, and a Command Prompt equivalent too at [lesplooch.github.io/tbaguette-skills/verify-install](https://lesplooch.github.io/tbaguette-skills/verify-install/).
 
-Both commands only ever touch `~/.claude/skills/TBaguette` — neither can alter, merge into,
-or overwrite any other skill or plugin you already have. `git clone` refuses outright if that
-exact path already exists and isn't empty or a clone of this repo, so a name collision
-fails loudly instead of silently overwriting something. `verify/test_install_command.py`
-(stdlib-only Python, no bash required to *run* the test) proves this against four scenarios
-(fresh install, re-run, an empty pre-existing directory, and a real collision), then
-cross-checks the literal bash command above against every POSIX-ish shell it finds on the
-build machine — bash, zsh, fish, and sh. The same scenarios run in `cargo test` too, not just
-asserted here. The PowerShell command isn't machine-tested the same way (no PowerShell
-runtime in this project's build) — it's verified by careful construction against
-documented `Test-Path`/`git` behavior instead, which the verify-install page is upfront
-about rather than overclaiming. Read the full walkthrough, the exact test source, and a
-Command Prompt equivalent too at
-[lesplooch.github.io/tbaguette-skills/verify-install](https://lesplooch.github.io/tbaguette-skills/verify-install/).
+### Account-synced chat apps
 
-### Antigravity
+Account-synced desktop and web chat apps don't install from a local folder — they install plugins on your account from their plugin directory, so cloning locally won't make these skills show up there. Where supported, you can add this repository directly as a GitHub marketplace: `LeSplooch/tbaguette-skills`.
 
-Clone outside `~/.gemini/` (Antigravity blocks `read_file` inside `~/.gemini/config/plugins/`), then register that directory in `~/.gemini/config/plugins.json` or `~/.gemini/config/skills.json`:
+Where hooks are supported, the hooks under [What it runs](#what-it-runs) load automatically; chat-only surfaces ignore them and fire skills when a task matches rather than checking before every reply.
 
-```bash
-[ -d ~/.local/share/TBaguette/.git ] && git -C ~/.local/share/TBaguette pull || git clone https://github.com/LeSplooch/tbaguette-skills.git ~/.local/share/TBaguette
-```
+### Other harnesses
 
-Native `hooks.json` wires `SessionStart` and throttled `PreInvocation` reminders automatically, all 3 delegation agents in `agents/` parse cleanly, every `SKILL.md` fits under the 24,000-byte per-file cap, and trigger descriptions are sized to stay inside the 20,000-token customization budget. See `skills/using-tbaguette/reference/antigravity-tools.md` for details.
+This same repo also ships integrations for Codex, Cursor, Devin, GitHub Copilot in all three of its forms — the CLI, VS Code, and the coding agent — plus Gemini CLI, Hermes, Kimi Code, OpenCode, and Pi — see [`PORTING.md`](PORTING.md) for what each one loads and how, plus [`README.opencode.md`](README.opencode.md) and [`README.kimi.md`](README.kimi.md) for the two with enough surface to need their own page.
 
-### Other agents
-
-The commands above are the Claude Code and Antigravity installs. The Atelier also ships an integration for Codex, Cursor, Devin, GitHub Copilot
-in all three of its forms — the CLI, VS Code, and the coding agent — plus Gemini CLI,
-Hermes, Kimi Code, OpenCode, and Pi — see [`PORTING.md`](PORTING.md)
-for what each one loads and how, plus [`README.opencode.md`](README.opencode.md)
-and [`README.kimi.md`](README.kimi.md) for the two with enough surface to need
-their own page.
-
-Those installs differ in kind, not just in path — a plugin command here, an
-extension install there, a line in a config file somewhere else — so rather than
-ten recipes, the [site's install box](https://lesplooch.github.io/tbaguette-skills/)
-carries one prompt you paste into whichever agent you use. It works out which
-harness it's in and takes the matching route: clone-or-pull into Claude Code's
-skills directory, hand off to the harness's own install command, show you the
-config line and ask before touching it, or — when it can't identify a directory
-its harness actually reads — stop and ask, rather than inventing a path. Only the
-Claude Code path is one this repo can machine-verify, which is exactly why the
-prompt is written to discover the rest instead of asserting them.
+Those installs differ in kind, not just in path — a plugin command here, an extension install there, a line in a config file somewhere else — so rather than a dozen recipes, the [site's install box](https://lesplooch.github.io/tbaguette-skills/) carries one prompt you paste into whichever harness you use. It works out which harness it's in and takes the matching route: clone-or-pull into its skills folder, hand off to the harness's own install command, show you the config line and ask before touching it, or — when it can't identify a directory its harness actually reads — stop and ask, rather than inventing a path. Only the folder-based POSIX command is one this repo can machine-verify, which is exactly why the prompt is written to discover the rest instead of asserting them.
 
 ## What's in it
 
@@ -116,9 +70,9 @@ prompt is written to discover the rest instead of asserting them.
 
 ## Mods
 
-A skill changes what your agent knows to do. A mod changes Claude Code itself. The mods ship
-from the same marketplace as separate plugins, for Claude Code only. Each installs on its own,
-and no skill depends on one.
+A skill changes what your agent knows to do. A mod changes your harness itself (for
+harnesses implementing the plugin mods API). Each installs on its own from the same
+marketplace, and no skill depends on one.
 
 | Mod | What it does |
 |---|---|
@@ -147,26 +101,26 @@ parts that go further are listed here, so nothing about them is a surprise.
   anything. When the plugin folder isn't a git clone, which is the case for a
   plugin added from Anthropic's directory, the check says so and stops.
 - **On each prompt**, `hooks/user-prompt-submit` adds a short reminder to check the
-  skills before replying. On Claude Code it reads your prompt, locally, and names the
+  skills before replying. On harnesses with per-prompt hooks it reads your prompt, locally, and names the
   skills it seems to match; nothing leaves your machine. If the prompt may set a standing
   instruction, it points the model at where to record one. On Copilot CLI, which only
   lets a hook rewrite the prompt, the reminder is prepended to what you typed.
-- **When a subagent starts**, on Claude Code, `hooks/subagent-start` gives it the same
+- **When a subagent starts**, on harnesses with a subagent-start hook, `hooks/subagent-start` gives it the same
   rule once.
-- **On every tool call**, on Claude Code, `hooks/post-tool-use` counts calls since the
+- **On every tool call**, on harnesses with a post-tool-use hook, `hooks/post-tool-use` counts calls since the
   last skill check and re-asks every 40. It keeps one small counter file per session
   under `$TMPDIR/tbaguette-nudge/`, and the system's temp cleanup removes them.
 - **`keeping-tbaguette-current`** acts on that update check. It fast-forwards a
   git-clone install only when the clone has no local changes, tells you what
   changed, and appends a line to `tbaguette-update-log.md` in your harness's own
-  folder (`~/.claude/` on Claude Code).
-- **`tending-tbaguette`** saves lessons worth contributing to
-  `~/.claude/tbaguette-candidates.md`. It forks, pushes, or opens a pull request
+  user directory (outside the plugin directory).
+- **`tending-tbaguette`** saves lessons worth contributing to a candidate queue in
+  your harness's user directory (for example `~/.local/state/tbaguette/candidates.md`). It forks, pushes, or opens a pull request
   against this repository only after you say yes to that specific contribution.
 
 Where a harness doesn't run plugin hooks, the first two items don't happen and the
-skills are just text. Claude chat, on claude.ai and in the Desktop app, is one of those.
-A plugin added from the directory is updated by the directory, not by
+skills are just text. Chat-only web and desktop apps are one of those.
+A plugin added from a marketplace directory is updated by that directory, not by
 `keeping-tbaguette-current`.
 
 ## This repo is also the site's source

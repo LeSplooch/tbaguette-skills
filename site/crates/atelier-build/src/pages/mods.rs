@@ -31,8 +31,8 @@ const WATCH_SLUG: &str = "watch";
 /// The pages' own copy (everything that is not a fact about a mod).
 mod strings {
     pub const MODS_TITLE: &str = "Mods";
-    pub const MODS_META: &str = "Mods change Claude Code itself. Each is its own plugin in the TBaguette marketplace, installed on its own; no skill depends on one.";
-    pub const MODS_LEDE: &str = "A skill changes what your agent knows to do. A mod changes Claude Code itself: what it shows you, and what it does between your turns.";
+    pub const MODS_META: &str = "Mods change your harness itself. Each is its own plugin in the TBaguette marketplace, installed on its own; no skill depends on one.";
+    pub const MODS_LEDE: &str = "A skill changes what your agent knows to do. A mod changes your harness itself: what it shows you, and what it does between your turns.";
     pub const MODS_FACT_PLUGIN: &str =
         "Each mod is its own plugin, in the same marketplace as the skills.";
     pub const MODS_FACT_INSTALL: &str = "You install each one on its own, only the ones you want.";
@@ -85,7 +85,7 @@ mod strings {
         "The first live climb, on {date}, as the mod wrote it: {rows} rows.";
     pub const REQUIREMENTS_HEADING: &str = "Requirements and limits";
     pub const REQ_RUNS_IN: &str = "Runs in";
-    pub const REQ_RUNS_IN_VALUE: &str = "Claude Code, in a build with mods";
+    pub const REQ_RUNS_IN_VALUE: &str = "Your harness, in a build with the mods API";
     pub const REQ_VERSION: &str = "Version";
     pub const REQ_LICENCE: &str = "Licence";
     pub const REQ_SOURCE: &str = "Source";

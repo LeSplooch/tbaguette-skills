@@ -20,7 +20,7 @@ use super::{
 /// carries a literal brace.
 mod strings {
     pub const HERO_HEADLINE: &str = "An atelier for the way you build.";
-    pub const HERO_LEDE_TEMPLATE: &str = "{skill_count} skills for your coding agent, for the craft between the ticket and the commit, and now mods, which change Claude Code itself.";
+    pub const HERO_LEDE_TEMPLATE: &str = "{skill_count} skills for your coding harness, for the craft between the ticket and the commit, and now mods, which change your harness itself.";
     pub const COUNTER_LABEL: &str = "Explore the atelier";
     pub const COUNTER_SKILLS_LABEL: &str = "Skills";
     /// Under the count in the Skills preview, and before the name it cycles.
@@ -31,10 +31,10 @@ mod strings {
     pub const COUNTER_MODS_LABEL: &str = "Mods";
     /// `{name}` is the first mod's manifest name.
     pub const COUNTER_MODS_NOTE_ONE_TEMPLATE: &str =
-        "Changes to Claude Code itself. The first is {name}";
+        "Changes to your harness itself. The first is {name}";
     /// `{count}` mods, `{names}` their manifest names.
     pub const COUNTER_MODS_NOTE_MANY_TEMPLATE: &str =
-        "Changes to Claude Code itself: {count} so far, {names}";
+        "Changes to your harness itself: {count} so far, {names}";
     pub const COUNTER_GRAPH_LABEL: &str = "Graph";
     pub const COUNTER_GRAPH_NOTE_TEMPLATE: &str =
         "{pair_count} cross-references between {skill_count} skills, traced and drawn";
@@ -45,7 +45,7 @@ mod strings {
     /// reader types or does it.
     pub const COUNTER_START_STEPS: [&str; 3] = [
         "Paste the prompt",
-        "/reload-plugins",
+        "Reload your harness",
         "Invoke using-tbaguette",
     ];
     pub const SKILLS_TITLE: &str = "The skills";
@@ -67,13 +67,13 @@ mod strings {
         "Only ever touches this folder — verified against your other skills, not just claimed.";
     pub const INSTALL_NOTE_SEE_HOW: &str = "See how";
     pub const INSTALL_NOTE_NEW_HERE_HTML_TEMPLATE: &str = "New to the {brand_short}? <a href=\"{url}\">Getting started</a> walks through the reload, how skills fire without being asked, and what to do when nothing seems to happen.";
-    pub const INSTALL_NOTE_RESTART_HTML_TEMPLATE: &str = "Restart your agent (in Claude Code, <code>/reload-plugins</code>), then invoke a skill as <code>{plugin}:skill-name</code>. On Claude that means Claude Code specifically — the Claude Desktop app and claude.ai chat load skills from your account instead of this folder, so cloning here won’t make them appear there.";
-    pub const INSTALL_NOTE_RESTART_LISTED_HTML_TEMPLATE: &str = "Restart your agent (in Claude Code, <code>/reload-plugins</code>), then invoke a skill as <code>{plugin}:skill-name</code>. On Claude that means Claude Code specifically — the Claude Desktop app and claude.ai chat load skills from your account instead of this folder, so add it there from <a href=\"{url}\">Anthropic’s plugin directory</a>.";
+    pub const INSTALL_NOTE_RESTART_HTML_TEMPLATE: &str = "Restart or reload your harness, then invoke a skill as <code>{plugin}:skill-name</code> (or read its <code>SKILL.md</code> directly where there is no skill tool). Account-synced web or desktop chat apps load plugins from your account instead of a local folder, so cloning won’t make them appear there.";
+    pub const INSTALL_NOTE_RESTART_LISTED_HTML_TEMPLATE: &str = "Restart or reload your harness, then invoke a skill as <code>{plugin}:skill-name</code> (or read its <code>SKILL.md</code> directly where there is no skill tool). Account-synced web or desktop chat apps load plugins from your account instead of a local folder, so add it there from <a href=\"{url}\">the plugin directory</a>.";
     pub const INSTALL_NOTE_SESSION_HTML_TEMPLATE: &str = "A conversation that was already open when you installed or updated — including the one you installed from — is still running on the skill list it started with. Open a new conversation to pick up the latest, or invoke <code>{plugin}:using-tbaguette</code> in the old one.";
     pub const INSTALL_COPY_LABEL: &str = "Copy";
     pub const INSTALL_COPY_ARIA_LABEL: &str = "Copy install command";
-    pub const INDEX_TITLE_SUFFIX: &str = "Claude Code skills, organized";
-    pub const INDEX_META_DESCRIPTION_TEMPLATE: &str = "{skill_count} Claude Code skills for the craft between the ticket and the commit, organized into {category_count} categories and cross-linked for the moment you need one.";
+    pub const INDEX_TITLE_SUFFIX: &str = "Skills for your harness, organized";
+    pub const INDEX_META_DESCRIPTION_TEMPLATE: &str = "{skill_count} skills for your coding harness — the craft between the ticket and the commit, organized into {category_count} categories and cross-linked for the moment you need one.";
 }
 
 /// The install commands and the agent prompt (templates.py `INSTALL_*`),
@@ -83,14 +83,14 @@ pub mod install {
     pub const INSTALL_COMMAND: &str = "[ -d ~/.claude/skills/TBaguette/.git ] && git -C ~/.claude/skills/TBaguette pull || git clone https://github.com/LeSplooch/tbaguette-skills.git ~/.claude/skills/TBaguette";
     pub const INSTALL_COMMAND_POWERSHELL: &str = "if (Test-Path \"$HOME\\.claude\\skills\\TBaguette\\.git\" -PathType Container) { git -C \"$HOME\\.claude\\skills\\TBaguette\" pull } else { git clone https://github.com/LeSplooch/tbaguette-skills.git \"$HOME\\.claude\\skills\\TBaguette\" }";
     pub const INSTALL_COMMAND_CMD: &str = "if exist \"%USERPROFILE%\\.claude\\skills\\TBaguette\\.git\" (git -C \"%USERPROFILE%\\.claude\\skills\\TBaguette\" pull) else (git clone https://github.com/LeSplooch/tbaguette-skills.git \"%USERPROFILE%\\.claude\\skills\\TBaguette\")";
-    pub const INSTALL_PROMPT_HINT: &str = "Paste into whichever coding agent you use — it works out which harness it's in and installs the right way for it. It needs a shell tool, which rules out Claude Desktop; on Claude Code it's been exercised against Claude Sonnet (Max).";
+    pub const INSTALL_PROMPT_HINT: &str = "Paste into whichever coding harness you use — it works out where it's running and installs the right way for it. It needs a shell tool, which rules out chat-only surfaces.";
     pub const INSTALL_PROMPT: &str = r#"Install (or update) TBaguette’s Atelier — a skills library for coding agents — into whichever agent you are. Use your shell tool.
 
 Before you start: confirm git is available (git --version). If it isn't, tell me and stop — there's nothing else to try.
 
-It is a single git repo, https://github.com/LeSplooch/tbaguette-skills.git, shipping an integration for each harness it supports (Claude Code, Codex, Cursor, Devin, GitHub Copilot CLI, Copilot in VS Code, Copilot coding agent, Gemini CLI, Hermes, Kimi Code, OpenCode, Pi). Work out which one you are running in, then take the matching route — you know your own install mechanism better than this prompt does. If you genuinely can't tell which one you are, say so and ask me, rather than falling through to the first route below.
+It is a single git repo, https://github.com/LeSplooch/tbaguette-skills.git, shipping an integration for each harness it supports (Antigravity, Codex, Cursor, Devin, GitHub Copilot CLI, Copilot in VS Code, Copilot coding agent, Gemini CLI, Hermes, Kimi Code, OpenCode, Pi, and folder-based skill harnesses). Work out which one you are running in, then take the matching route — you know your own install mechanism better than this prompt does. If you genuinely can't tell which one you are, say so and ask me, rather than falling through to the first route below.
 
-Route A — you read Claude Code's skills directory. Target: ~/.claude/skills/TBaguette (Windows: %USERPROFILE%\.claude\skills\TBaguette). Figure out which case applies:
+Route A — your harness loads plugins from a local skills folder (for example Antigravity cloned outside ~/.gemini/, such as ~/.local/share/TBaguette and registered in ~/.gemini/config/plugins.json, or another harness's skills directory such as ~/.claude/skills/TBaguette or %USERPROFILE%\.claude\skills\TBaguette). Figure out which case applies:
 
 1. <target>/.git exists — update in place: git -C <target> pull.
 2. <target> doesn't exist, or exists and is empty — install fresh:
@@ -109,12 +109,12 @@ Whichever route: never delete, move, or overwrite anything to make room. If the 
 After a successful install, verify rather than assume. For a clone you placed yourself:
 - <target>/.git exists and git -C <target> rev-parse HEAD succeeds.
 - <target>/CATALOG.md exists and <target>/skills/ is non-empty.
-- Read <target>/.claude-plugin/plugin.json's "version" field, if present, so you can tell me which version I'm now on.
+- Read <target>/plugin.json's "version" field, if present, so you can tell me which version I'm now on.
 For a harness-managed install, verify it the way your harness reports installed plugins — on Hermes that is `hermes plugins list`, and the row has to say enabled, not just present.
 
-If you are Claude Code: this library is large, and by default your skill listing keeps trigger text for only part of it. Ask me whether you should raise that for me, by adding "skillListingBudgetFraction": 0.04 and "skillListingMaxDescChars": 250 to ~/.claude/settings.json, merged with what is there. Say that it costs a few thousand more tokens in every session. Change it only if I say yes.
+If your harness enforces a tight default budget on its skill listing (for example via "skillListingBudgetFraction": 0.04 and "skillListingMaxDescChars": 250 in its user settings), ask whether you should raise it, note that it costs a few thousand more tokens in every session, and wait for confirmation. Change it only if I say yes.
 
-Then tell me what happened (installed fresh, updated, or already current), which version, and the reload step for my agent specifically — restarting it, Claude Code's /reload-plugins, Kimi Code's /new, Hermes' `hermes gateway restart`. Skills then invoke as tbaguette-atelier:skill-name.
+Then tell me what happened (installed fresh, updated, or already current), which version, and the reload step for your harness specifically — restarting it, running its plugin-reload command, Kimi Code's /new, or Hermes' `hermes gateway restart`. Skills then invoke as tbaguette-atelier:skill-name (or by reading skills/<skill-name>/SKILL.md directly where there is no skill tool).
 
 Flag one more thing, because it applies to this very conversation: this session started before the install, so it is still running on the skill list it had at startup, and nothing you just did changes that. Tell me to open a new conversation to pick up the latest — or, if I want to stay in this one, to invoke tbaguette-atelier:using-tbaguette here (if you have no skill tool, read skills/using-tbaguette/SKILL.md from the install instead)."#;
 }
