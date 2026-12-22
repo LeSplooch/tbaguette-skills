@@ -76,23 +76,132 @@ pub const UV_LOAF_TRAY: UvRect = UvRect::px(160, 80, 16, 16);
 
 pub const UV_CRUMB_SIGIL: UvRect = UvRect::px(192, 0, 64, 64);
 
+pub const UV_SIGNPOST: UvRect = UvRect::px(192, 64, 16, 32);
+pub const UV_ANVIL: UvRect = UvRect::px(208, 64, 16, 16);
+pub const UV_ARCH_GLOW: UvRect = UvRect::px(224, 64, 32, 32);
+pub const UV_GOAL_ARCH: UvRect = UvRect::px(192, 96, 64, 32);
+
+pub const UV_NPC_MASTER: UvRect = UvRect::px(0, 112, 32, 32);
+pub const UV_NPC_PIP: UvRect = UvRect::px(32, 112, 32, 32);
+pub const UV_NPC_COG: UvRect = UvRect::px(64, 112, 32, 32);
+pub const UV_NPC_SAGE: UvRect = UvRect::px(96, 112, 32, 32);
+pub const UV_EXCLAIM: UvRect = UvRect::px(128, 112, 16, 16);
+pub const UV_TALK: UvRect = UvRect::px(144, 112, 16, 16);
+pub const UV_STAR_STAMP: UvRect = UvRect::px(160, 112, 16, 16);
+
+pub const UV_WOOD_FLOOR: UvRect = UvRect::px(0, 144, 16, 16);
+pub const UV_CARPET: UvRect = UvRect::px(16, 144, 16, 16);
+pub const UV_STAINED_GLASS: UvRect = UvRect::px(32, 144, 16, 16);
+pub const UV_MOD_PEDESTAL: UvRect = UvRect::px(48, 144, 16, 16);
+pub const UV_CRYSTAL: UvRect = UvRect::px(64, 144, 16, 16);
+pub const UV_NOTICE_BOARD: UvRect = UvRect::px(80, 144, 32, 32);
+pub const UV_SCROLL_STAND: UvRect = UvRect::px(112, 144, 32, 32);
+pub const UV_CHEST: UvRect = UvRect::px(144, 144, 16, 16);
+pub const UV_CANDELABRA: UvRect = UvRect::px(160, 144, 16, 16);
+pub const UV_EXIT_MAT: UvRect = UvRect::px(176, 144, 16, 16);
+pub const UV_TIMBER_WALL: UvRect = UvRect::px(192, 144, 16, 16);
+pub const UV_DESK: UvRect = UvRect::px(208, 144, 16, 16);
+
+/// Swappable Baker-Mage outfits (authentic SNES palette swaps).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum Outfit {
+    Pumpkin = 0,
+    Matcha = 1,
+    Berry = 2,
+    Royal = 3,
+}
+
+impl Outfit {
+    pub const ALL: [Outfit; 4] = [Outfit::Pumpkin, Outfit::Matcha, Outfit::Berry, Outfit::Royal];
+
+    pub fn from_u8(v: u8) -> Self {
+        match v {
+            1 => Self::Matcha,
+            2 => Self::Berry,
+            3 => Self::Royal,
+            _ => Self::Pumpkin,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Pumpkin => "Autumn Pumpkin",
+            Self::Matcha => "Matcha Sage",
+            Self::Berry => "Midnight Berry",
+            Self::Royal => "Royal Gold",
+        }
+    }
+
+    pub fn swatch_hex(self) -> &'static str {
+        match self {
+            Self::Pumpkin => "#e8742c",
+            Self::Matcha => "#4e9a52",
+            Self::Berry => "#7a4ea8",
+            Self::Royal => "#d9a430",
+        }
+    }
+
+    fn palette(self) -> ([u8; 4], [u8; 4], [u8; 4], [u8; 4], [u8; 4]) {
+        // (hat, hat_hi, hat_lo, cloak, scarf)
+        match self {
+            Self::Pumpkin => (
+                rgb(232, 116, 44),
+                rgb(250, 166, 78),
+                rgb(174, 68, 28),
+                rgb(214, 92, 38),
+                rgb(246, 178, 72),
+            ),
+            Self::Matcha => (
+                rgb(78, 146, 76),
+                rgb(132, 196, 110),
+                rgb(46, 98, 52),
+                rgb(64, 128, 78),
+                rgb(240, 206, 126),
+            ),
+            Self::Berry => (
+                rgb(118, 72, 168),
+                rgb(168, 118, 224),
+                rgb(72, 42, 112),
+                rgb(94, 58, 138),
+                rgb(244, 148, 182),
+            ),
+            Self::Royal => (
+                rgb(216, 162, 48),
+                rgb(252, 214, 108),
+                rgb(148, 98, 24),
+                rgb(166, 62, 54),
+                rgb(252, 232, 164),
+            ),
+        }
+    }
+}
+
 struct Canvas {
     pixels: Vec<u8>,
+    width: usize,
+    height: usize,
 }
 
 impl Canvas {
     fn new() -> Self {
+        Self::sized(ATLAS_SIZE, ATLAS_SIZE)
+    }
+
+    fn sized(width: usize, height: usize) -> Self {
         Self {
-            pixels: vec![0; ATLAS_SIZE * ATLAS_SIZE * 4],
+            pixels: vec![0; width * height * 4],
+            width,
+            height,
         }
     }
 
     #[inline]
     fn put(&mut self, x: i32, y: i32, c: [u8; 4]) {
-        if x < 0 || y < 0 || x >= ATLAS_SIZE as i32 || y >= ATLAS_SIZE as i32 {
+        if x < 0 || y < 0 || x >= self.width as i32 || y >= self.height as i32 {
             return;
         }
-        let i = ((y as usize) * ATLAS_SIZE + (x as usize)) * 4;
+        let i = ((y as usize) * self.width + (x as usize)) * 4;
         self.pixels[i] = c[0];
         self.pixels[i + 1] = c[1];
         self.pixels[i + 2] = c[2];
@@ -137,7 +246,7 @@ impl Canvas {
         let mut to_paint = Vec::new();
         for y in 0..h {
             for x in 0..w {
-                let i = ((oy + y) * ATLAS_SIZE + (ox + x)) * 4;
+                let i = ((oy + y) * self.width + (ox + x)) * 4;
                 if self.pixels[i + 3] > 0 {
                     continue;
                 }
@@ -146,7 +255,7 @@ impl Canvas {
                     let px = x as i32 + nx;
                     let py = y as i32 + ny;
                     if px >= 0 && py >= 0 && (px as usize) < w && (py as usize) < h {
-                        let ni = ((oy + py as usize) * ATLAS_SIZE + (ox + px as usize)) * 4;
+                        let ni = ((oy + py as usize) * self.width + (ox + px as usize)) * 4;
                         if self.pixels[ni + 3] > 180 {
                             touches = true;
                             break;
@@ -214,9 +323,9 @@ pub fn build_atlas() -> Vec<u8> {
     paint_flame(&mut cv, 160, 16, true);
     paint_trunk(&mut cv, 176, 16);
 
-    paint_baker(&mut cv, 0, 32, 0);
-    paint_baker(&mut cv, 32, 32, 1);
-    paint_baker(&mut cv, 64, 32, 2);
+    paint_baker(&mut cv, 0, 32, 0, Outfit::Pumpkin);
+    paint_baker(&mut cv, 32, 32, 1, Outfit::Pumpkin);
+    paint_baker(&mut cv, 64, 32, 2, Outfit::Pumpkin);
     paint_cat(&mut cv, 96, 32, false);
     paint_cat(&mut cv, 128, 32, true);
     paint_fresh_sign(&mut cv, 160, 32);
@@ -235,7 +344,54 @@ pub fn build_atlas() -> Vec<u8> {
 
     paint_crumb_sigil(&mut cv, 192, 0);
 
+    // New village, forge, garden, library interior & NPC sprites
+    paint_signpost(&mut cv, 192, 64);
+    paint_anvil(&mut cv, 208, 64);
+    paint_arch_glow(&mut cv, 224, 64);
+    paint_goal_arch(&mut cv, 192, 96);
+
+    paint_npc_master(&mut cv, 0, 112);
+    paint_npc_pip(&mut cv, 32, 112);
+    paint_npc_cog(&mut cv, 64, 112);
+    paint_npc_sage(&mut cv, 96, 112);
+    paint_exclaim(&mut cv, 128, 112);
+    paint_talk(&mut cv, 144, 112);
+    paint_star_stamp(&mut cv, 160, 112);
+
+    paint_wood_floor(&mut cv, 0, 144);
+    paint_carpet(&mut cv, 16, 144);
+    paint_stained_glass(&mut cv, 32, 144);
+    paint_mod_pedestal(&mut cv, 48, 144);
+    paint_crystal(&mut cv, 64, 144);
+    paint_notice_board(&mut cv, 80, 144);
+    paint_scroll_stand(&mut cv, 112, 144);
+    paint_chest(&mut cv, 144, 144);
+    paint_candelabra(&mut cv, 160, 144);
+    paint_exit_mat(&mut cv, 176, 144);
+    paint_timber_wall(&mut cv, 192, 144);
+    paint_desk(&mut cv, 208, 144);
+
     cv.pixels
+}
+
+/// Builds the 96x32 RGBA8 player sprite strip (idle + walk A + walk B) for live palette swapping.
+pub fn build_baker_strip(outfit: Outfit) -> Vec<u8> {
+    let mut cv = Canvas::sized(96, 32);
+    paint_baker(&mut cv, 0, 0, 0, outfit);
+    paint_baker(&mut cv, 32, 0, 1, outfit);
+    paint_baker(&mut cv, 64, 0, 2, outfit);
+    cv.pixels
+}
+
+/// Extracts a rectangular cell from the atlas bytes as standalone RGBA8 bytes (for RPG portraits).
+pub fn crop_cell(atlas: &[u8], x: usize, y: usize, w: usize, h: usize) -> Vec<u8> {
+    let mut out = vec![0u8; w * h * 4];
+    for row in 0..h {
+        let src = ((y + row) * ATLAS_SIZE + x) * 4;
+        let dst = row * w * 4;
+        out[dst..dst + w * 4].copy_from_slice(&atlas[src..src + w * 4]);
+    }
+    out
 }
 
 fn paint_cobble(cv: &mut Canvas, ox: i32, oy: i32, with_leaves: bool) {
@@ -637,20 +793,17 @@ fn paint_trunk(cv: &mut Canvas, ox: i32, oy: i32) {
     cv.rect(ox + 11, oy, 2, 16, rgb(52, 32, 26));
 }
 
-fn paint_baker(cv: &mut Canvas, ox: i32, oy: i32, frame: u8) {
-    // Kawaii chibi autumn baker-mage (32x32) with pumpkin-orange toque, brown bob, cloak & lantern
+fn paint_baker(cv: &mut Canvas, ox: i32, oy: i32, frame: u8, outfit: Outfit) {
+    // Kawaii chibi autumn baker-mage (32x32) with swappable outfit palette & lantern
     let bob = if frame == 0 { 0 } else { -1 };
     let foot_l = if frame == 1 { -1 } else { 0 };
     let foot_r = if frame == 2 { -1 } else { 0 };
     let lantern_dy = if frame == 1 { -1 } else { 0 };
 
-    let hat = rgb(232, 116, 44);
-    let hat_hi = rgb(250, 166, 78);
-    let hat_lo = rgb(174, 68, 28);
+    let (hat, hat_hi, hat_lo, cloak, scarf) = outfit.palette();
     let hair = rgb(94, 58, 38);
     let skin = rgb(252, 218, 186);
     let blush = rgb(242, 148, 132);
-    let cloak = rgb(214, 92, 38);
     let apron = rgb(248, 234, 204);
     let boot = rgb(72, 44, 30);
 
@@ -678,7 +831,7 @@ fn paint_baker(cv: &mut Canvas, ox: i32, oy: i32, frame: u8) {
     // Cozy cloak & cream baker apron
     cv.rect(ox + 10, oy + 20 + bob, 12, 7, cloak);
     cv.rect(ox + 13, oy + 21 + bob, 6, 6, apron);
-    cv.rect(ox + 12, oy + 20 + bob, 8, 2, rgb(246, 178, 72)); // warm scarf
+    cv.rect(ox + 12, oy + 20 + bob, 8, 2, scarf);
 
     // Little boots
     cv.rect(ox + 12, oy + 27 + foot_l, 3, 3, boot);
@@ -908,6 +1061,405 @@ fn paint_crumb_sigil(cv: &mut Canvas, ox: i32, oy: i32) {
     cv.disc(cx, cy, 3.2, ox, oy, 64, 64, core);
 }
 
+fn paint_signpost(cv: &mut Canvas, ox: i32, oy: i32) {
+    let wood = rgb(124, 80, 44);
+    let hi = rgb(164, 114, 66);
+    let lo = rgb(78, 48, 28);
+    cv.rect(ox + 7, oy + 6, 2, 25, wood);
+    cv.rect(ox + 7, oy + 6, 1, 25, hi);
+    cv.rect(ox + 5, oy + 29, 6, 2, lo);
+    // Left-pointing hearth sign
+    cv.rect(ox + 2, oy + 8, 12, 5, wood);
+    cv.rect(ox + 1, oy + 9, 2, 3, wood);
+    cv.rect(ox + 3, oy + 9, 10, 1, hi);
+    cv.rect(ox + 4, oy + 11, 7, 1, rgb(246, 214, 148));
+    // Right-pointing forge sign
+    cv.rect(ox + 2, oy + 15, 12, 5, wood);
+    cv.rect(ox + 13, oy + 16, 2, 3, wood);
+    cv.rect(ox + 3, oy + 16, 10, 1, hi);
+    cv.rect(ox + 5, oy + 18, 7, 1, rgb(126, 224, 212));
+    cv.outline_cell(ox as usize, oy as usize, 16, 32, OUTLINE);
+}
+
+fn paint_anvil(cv: &mut Canvas, ox: i32, oy: i32) {
+    let steel = rgb(98, 104, 122);
+    let hi = rgb(148, 156, 176);
+    let dark = rgb(52, 54, 68);
+    let gold = rgb(232, 178, 72);
+    cv.rect(ox + 2, oy + 5, 12, 3, steel);
+    cv.rect(ox + 1, oy + 6, 3, 2, hi);
+    cv.rect(ox + 3, oy + 5, 10, 1, hi);
+    cv.rect(ox + 5, oy + 8, 6, 4, dark);
+    cv.rect(ox + 3, oy + 12, 10, 3, steel);
+    cv.rect(ox + 7, oy + 9, 2, 2, gold);
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_arch_glow(cv: &mut Canvas, ox: i32, oy: i32) {
+    for y in 2..30 {
+        for x in 4..28 {
+            let dx = (x as f32 - 16.0) / 11.0;
+            let dy = (y as f32 - 17.0) / 13.0;
+            let d = (dx * dx + dy * dy).sqrt();
+            if d < 1.0 && y > 4 {
+                let a = ((1.0 - d) * 165.0) as u8;
+                cv.put(ox + x, oy + y, rgba(255, 208, 102, a));
+            }
+        }
+    }
+    cv.rect(ox + 14, oy + 11, 4, 8, rgba(255, 248, 214, 190));
+    cv.rect(ox + 12, oy + 14, 8, 2, rgba(255, 248, 214, 190));
+}
+
+fn paint_goal_arch(cv: &mut Canvas, ox: i32, oy: i32) {
+    let iron = rgb(62, 52, 62);
+    let gold = rgb(244, 188, 72);
+    let hi = rgb(255, 236, 162);
+    // Two tall forged pillars
+    cv.rect(ox + 4, oy + 6, 6, 26, iron);
+    cv.rect(ox + 5, oy + 6, 2, 26, rgb(98, 86, 98));
+    cv.rect(ox + 54, oy + 6, 6, 26, iron);
+    cv.rect(ox + 55, oy + 6, 2, 26, rgb(98, 86, 98));
+    // Horizontal golden goal bar across the top
+    for x in 8..56 {
+        if (x / 4) % 2 == 0 {
+            cv.rect(ox + x, oy + 6, 3, 4, gold);
+            cv.rect(ox + x, oy + 6, 3, 1, hi);
+        } else {
+            cv.rect(ox + x, oy + 7, 3, 2, rgb(186, 118, 42));
+        }
+    }
+    // Glowing crest crystal in center
+    cv.rect(ox + 29, oy + 2, 6, 10, gold);
+    cv.rect(ox + 30, oy + 3, 4, 8, hi);
+    cv.rect(ox + 2, oy + 4, 10, 3, gold);
+    cv.rect(ox + 52, oy + 4, 10, 3, gold);
+    cv.outline_cell(ox as usize, oy as usize, 64, 32, OUTLINE);
+}
+
+fn paint_npc_master(cv: &mut Canvas, ox: i32, oy: i32) {
+    // Master Baker TBaguette — tall cream chef toque, golden robe, moustache & baguette staff
+    let white = rgb(250, 240, 218);
+    let cream = rgb(224, 206, 174);
+    let gold = rgb(228, 168, 56);
+    let robe = rgb(98, 56, 36);
+    let skin = rgb(246, 208, 172);
+    let beard = rgb(232, 224, 210);
+    // Tall puffy chef-mage hat
+    cv.disc(16.0, 6.0, 5.2, ox, oy, 32, 32, white);
+    cv.disc(12.5, 8.0, 3.6, ox, oy, 32, 32, white);
+    cv.disc(19.5, 8.0, 3.6, ox, oy, 32, 32, white);
+    cv.rect(ox + 10, oy + 9, 12, 4, cream);
+    cv.rect(ox + 10, oy + 12, 12, 2, gold);
+    // Face, glasses & proud baker moustache
+    cv.rect(ox + 11, oy + 14, 10, 6, skin);
+    cv.rect(ox + 13, oy + 16, 2, 2, OUTLINE);
+    cv.rect(ox + 17, oy + 16, 2, 2, OUTLINE);
+    cv.rect(ox + 11, oy + 18, 10, 2, beard);
+    cv.rect(ox + 13, oy + 20, 6, 3, beard);
+    // Grand robe & cream apron
+    cv.rect(ox + 9, oy + 20, 14, 8, robe);
+    cv.rect(ox + 12, oy + 21, 8, 7, white);
+    cv.rect(ox + 10, oy + 20, 12, 2, gold);
+    cv.rect(ox + 12, oy + 28, 3, 2, OUTLINE);
+    cv.rect(ox + 17, oy + 28, 3, 2, OUTLINE);
+    // Glowing golden baguette staff on right
+    cv.rect(ox + 24, oy + 7, 3, 22, rgb(212, 146, 56));
+    cv.rect(ox + 24, oy + 6, 3, 5, rgb(252, 212, 108));
+    cv.put(ox + 25, oy + 9, rgb(156, 92, 30));
+    cv.put(ox + 25, oy + 14, rgb(156, 92, 30));
+    cv.rect(ox + 22, oy + 21, 3, 2, robe);
+    cv.outline_cell(ox as usize, oy as usize, 32, 32, OUTLINE);
+}
+
+fn paint_npc_pip(cv: &mut Canvas, ox: i32, oy: i32) {
+    // Apprentice Pip — crimson cap/scarf, brown hair, flour-dusted apron & bread peel
+    let crimson = rgb(198, 66, 58);
+    let crim_hi = rgb(236, 108, 92);
+    let hair = rgb(118, 72, 42);
+    let skin = rgb(252, 218, 186);
+    let apron = rgb(246, 236, 218);
+    let tunic = rgb(88, 114, 68);
+    cv.disc(16.0, 11.0, 5.8, ox, oy, 32, 32, crimson);
+    cv.rect(ox + 12, oy + 8, 7, 2, crim_hi);
+    cv.rect(ox + 10, oy + 13, 12, 2, hair);
+    cv.rect(ox + 11, oy + 14, 10, 6, skin);
+    cv.rect(ox + 13, oy + 16, 2, 2, OUTLINE);
+    cv.rect(ox + 17, oy + 16, 2, 2, OUTLINE);
+    cv.rect(ox + 11, oy + 18, 2, 1, rgb(242, 146, 132));
+    cv.rect(ox + 19, oy + 18, 2, 1, rgb(242, 146, 132));
+    cv.rect(ox + 10, oy + 20, 12, 7, tunic);
+    cv.rect(ox + 12, oy + 20, 8, 2, crimson);
+    cv.rect(ox + 13, oy + 22, 6, 5, apron);
+    cv.rect(ox + 12, oy + 27, 3, 3, rgb(76, 48, 32));
+    cv.rect(ox + 17, oy + 27, 3, 3, rgb(76, 48, 32));
+    // Wooden bread peel with tiny loaf
+    cv.rect(ox + 5, oy + 11, 2, 17, rgb(146, 98, 56));
+    cv.rect(ox + 3, oy + 9, 6, 4, rgb(176, 124, 72));
+    cv.rect(ox + 4, oy + 8, 4, 2, rgb(242, 178, 76));
+    cv.outline_cell(ox as usize, oy as usize, 32, 32, OUTLINE);
+}
+
+fn paint_npc_cog(cv: &mut Canvas, ox: i32, oy: i32) {
+    // Blacksmith Cog — brass goggles, teal-slate tunic, leather apron & glowing wrench
+    let hair = rgb(68, 48, 42);
+    let goggles = rgb(232, 176, 66);
+    let lens = rgb(92, 224, 238);
+    let skin = rgb(238, 196, 162);
+    let tunic = rgb(58, 92, 118);
+    let apron = rgb(98, 62, 42);
+    cv.rect(ox + 10, oy + 8, 12, 6, hair);
+    cv.rect(ox + 9, oy + 10, 14, 4, goggles);
+    cv.rect(ox + 11, oy + 11, 3, 2, lens);
+    cv.rect(ox + 18, oy + 11, 3, 2, lens);
+    cv.rect(ox + 11, oy + 14, 10, 6, skin);
+    cv.rect(ox + 13, oy + 16, 2, 2, OUTLINE);
+    cv.rect(ox + 17, oy + 16, 2, 2, OUTLINE);
+    cv.rect(ox + 10, oy + 20, 12, 7, tunic);
+    cv.rect(ox + 12, oy + 20, 8, 7, apron);
+    cv.rect(ox + 12, oy + 27, 3, 3, rgb(44, 38, 44));
+    cv.rect(ox + 17, oy + 27, 3, 3, rgb(44, 38, 44));
+    // Clockwork brass wrench
+    cv.rect(ox + 23, oy + 12, 3, 14, rgb(164, 172, 192));
+    cv.rect(ox + 22, oy + 10, 5, 3, goggles);
+    cv.put(ox + 24, oy + 10, OUTLINE);
+    cv.outline_cell(ox as usize, oy as usize, 32, 32, OUTLINE);
+}
+
+fn paint_npc_sage(cv: &mut Canvas, ox: i32, oy: i32) {
+    // Archivist Sage / Scribe Karen — plum hood, golden spectacles, floating quill & open tome
+    let hood = rgb(104, 62, 138);
+    let hood_hi = rgb(148, 98, 188);
+    let gold = rgb(242, 192, 82);
+    let skin = rgb(248, 214, 182);
+    let robe = rgb(78, 46, 112);
+    let page = rgb(252, 240, 206);
+    cv.disc(16.0, 12.0, 7.0, ox, oy, 32, 32, hood);
+    cv.disc(14.5, 9.5, 4.0, ox, oy, 32, 32, hood_hi);
+    cv.rect(ox + 11, oy + 13, 10, 7, skin);
+    // Golden spectacles
+    cv.rect(ox + 11, oy + 15, 4, 3, gold);
+    cv.rect(ox + 17, oy + 15, 4, 3, gold);
+    cv.rect(ox + 12, oy + 16, 2, 1, rgb(64, 52, 72));
+    cv.rect(ox + 18, oy + 16, 2, 1, rgb(64, 52, 72));
+    cv.rect(ox + 15, oy + 16, 2, 1, gold);
+    cv.rect(ox + 10, oy + 20, 12, 8, robe);
+    cv.rect(ox + 15, oy + 20, 2, 8, gold);
+    cv.rect(ox + 12, oy + 28, 3, 2, OUTLINE);
+    cv.rect(ox + 17, oy + 28, 3, 2, OUTLINE);
+    // Open glowing grimoire + feather quill
+    cv.rect(ox + 2, oy + 19, 8, 6, rgb(138, 62, 46));
+    cv.rect(ox + 3, oy + 20, 6, 4, page);
+    cv.rect(ox + 6, oy + 20, 1, 4, rgb(164, 146, 122));
+    cv.rect(ox + 24, oy + 12, 2, 10, rgb(250, 240, 214));
+    cv.rect(ox + 25, oy + 10, 2, 4, gold);
+    cv.outline_cell(ox as usize, oy as usize, 32, 32, OUTLINE);
+}
+
+fn paint_exclaim(cv: &mut Canvas, ox: i32, oy: i32) {
+    cv.rect(ox + 2, oy + 1, 12, 11, rgb(255, 232, 146));
+    cv.rect(ox + 6, oy + 12, 4, 2, rgb(255, 232, 146));
+    cv.rect(ox + 7, oy + 3, 2, 5, rgb(146, 52, 22));
+    cv.rect(ox + 7, oy + 9, 2, 2, rgb(146, 52, 22));
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_talk(cv: &mut Canvas, ox: i32, oy: i32) {
+    cv.rect(ox + 2, oy + 2, 12, 10, rgb(252, 244, 226));
+    cv.rect(ox + 6, oy + 12, 3, 2, rgb(252, 244, 226));
+    for dx in [4, 7, 10] {
+        cv.rect(ox + dx, oy + 6, 2, 2, rgb(76, 48, 36));
+    }
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_star_stamp(cv: &mut Canvas, ox: i32, oy: i32) {
+    let gold = rgb(252, 198, 72);
+    let hi = rgb(255, 248, 206);
+    cv.rect(ox + 7, oy + 1, 2, 14, gold);
+    cv.rect(ox + 1, oy + 7, 14, 2, gold);
+    cv.rect(ox + 4, oy + 4, 8, 8, gold);
+    cv.rect(ox + 6, oy + 6, 4, 4, hi);
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_wood_floor(cv: &mut Canvas, ox: i32, oy: i32) {
+    let a = rgb(118, 76, 44);
+    let b = rgb(104, 66, 38);
+    let hi = rgb(148, 98, 58);
+    let lo = rgb(68, 42, 24);
+    cv.rect(ox, oy, 16, 16, a);
+    for row in 0..4 {
+        let y = oy + row * 4;
+        cv.rect(ox, y, 16, 1, hi);
+        cv.rect(ox, y + 3, 16, 1, lo);
+        let seam = (row * 5 + 3) % 16;
+        cv.rect(ox + seam, y, 1, 4, lo);
+        if row % 2 == 1 {
+            cv.rect(ox, y + 1, 16, 2, b);
+        }
+    }
+}
+
+fn paint_carpet(cv: &mut Canvas, ox: i32, oy: i32) {
+    let red = rgb(124, 38, 44);
+    let deep = rgb(88, 24, 30);
+    let gold = rgb(228, 178, 74);
+    cv.rect(ox, oy, 16, 16, red);
+    cv.rect(ox, oy, 16, 2, gold);
+    cv.rect(ox, oy + 14, 16, 2, gold);
+    cv.rect(ox + 4, oy + 4, 8, 8, deep);
+    cv.rect(ox + 6, oy + 6, 4, 4, gold);
+    cv.rect(ox + 7, oy + 7, 2, 2, red);
+}
+
+fn paint_stained_glass(cv: &mut Canvas, ox: i32, oy: i32) {
+    let wood = rgb(58, 36, 24);
+    cv.rect(ox, oy, 16, 16, wood);
+    cv.rect(ox + 2, oy + 2, 12, 13, rgb(252, 206, 108));
+    cv.rect(ox + 3, oy + 1, 10, 2, rgb(252, 206, 108));
+    cv.rect(ox + 3, oy + 3, 4, 5, rgb(246, 148, 88));
+    cv.rect(ox + 9, oy + 3, 4, 5, rgb(126, 206, 232));
+    cv.rect(ox + 3, oy + 9, 4, 5, rgb(164, 212, 124));
+    cv.rect(ox + 9, oy + 9, 4, 5, rgb(238, 168, 214));
+    cv.rect(ox + 7, oy + 1, 2, 14, wood);
+    cv.rect(ox + 2, oy + 8, 12, 1, wood);
+}
+
+fn paint_mod_pedestal(cv: &mut Canvas, ox: i32, oy: i32) {
+    let stone = rgb(62, 58, 76);
+    let hi = rgb(98, 92, 118);
+    let gold = rgb(216, 168, 72);
+    cv.rect(ox, oy, 16, 16, stone);
+    cv.rect(ox, oy, 16, 2, gold);
+    cv.rect(ox, oy + 13, 16, 3, rgb(38, 34, 48));
+    cv.rect(ox + 2, oy + 3, 12, 9, hi);
+    cv.rect(ox + 4, oy + 4, 8, 7, stone);
+    cv.rect(ox + 6, oy + 5, 4, 5, gold);
+    cv.rect(ox + 7, oy + 6, 2, 3, rgb(255, 232, 158));
+}
+
+fn paint_crystal(cv: &mut Canvas, ox: i32, oy: i32) {
+    // Neutral luminous faceted crystal tinted per family/mod via vertex color!
+    let base = rgb(228, 228, 238);
+    let hi = rgb(255, 255, 255);
+    let lo = rgb(168, 168, 186);
+    cv.rect(ox + 7, oy + 1, 2, 14, base);
+    cv.rect(ox + 5, oy + 3, 6, 10, base);
+    cv.rect(ox + 4, oy + 5, 8, 6, base);
+    cv.rect(ox + 5, oy + 4, 3, 6, hi);
+    cv.rect(ox + 8, oy + 7, 3, 5, lo);
+    cv.rect(ox + 6, oy + 3, 2, 2, hi);
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_notice_board(cv: &mut Canvas, ox: i32, oy: i32) {
+    let wood = rgb(118, 74, 42);
+    let dark = rgb(68, 42, 24);
+    let roof = rgb(146, 72, 42);
+    let paper = rgb(246, 232, 198);
+    let paper2 = rgb(232, 206, 158);
+    // Posts
+    cv.rect(ox + 5, oy + 20, 3, 11, dark);
+    cv.rect(ox + 24, oy + 20, 3, 11, dark);
+    // Shingled tiny awning
+    cv.rect(ox + 2, oy + 2, 28, 4, roof);
+    cv.rect(ox + 3, oy + 1, 26, 2, rgb(186, 102, 56));
+    // Corkboard frame
+    cv.rect(ox + 3, oy + 6, 26, 16, wood);
+    cv.rect(ox + 5, oy + 8, 22, 12, rgb(138, 96, 58));
+    // Pinned parchment flyers
+    cv.rect(ox + 7, oy + 9, 6, 8, paper);
+    cv.rect(ox + 9, oy + 9, 2, 1, rgb(208, 62, 52));
+    cv.rect(ox + 15, oy + 10, 5, 7, paper2);
+    cv.rect(ox + 21, oy + 9, 5, 8, paper);
+    cv.rect(ox + 23, oy + 9, 2, 1, rgb(238, 178, 52));
+    cv.outline_cell(ox as usize, oy as usize, 32, 32, OUTLINE);
+}
+
+fn paint_scroll_stand(cv: &mut Canvas, ox: i32, oy: i32) {
+    let wood = rgb(124, 78, 44);
+    let dark = rgb(74, 44, 24);
+    let gold = rgb(246, 194, 78);
+    let scroll = rgb(252, 240, 208);
+    // Lectern pedestal
+    cv.rect(ox + 10, oy + 27, 12, 3, dark);
+    cv.rect(ox + 13, oy + 15, 6, 13, wood);
+    cv.rect(ox + 6, oy + 11, 20, 6, dark);
+    // Open golden luminous scroll
+    cv.rect(ox + 8, oy + 7, 16, 8, scroll);
+    cv.rect(ox + 6, oy + 6, 3, 10, gold);
+    cv.rect(ox + 23, oy + 6, 3, 10, gold);
+    cv.rect(ox + 10, oy + 9, 12, 1, rgb(164, 118, 58));
+    cv.rect(ox + 10, oy + 11, 9, 1, rgb(164, 118, 58));
+    cv.outline_cell(ox as usize, oy as usize, 32, 32, OUTLINE);
+}
+
+fn paint_chest(cv: &mut Canvas, ox: i32, oy: i32) {
+    let wood = rgb(138, 82, 42);
+    let dark = rgb(86, 48, 24);
+    let gold = rgb(242, 192, 74);
+    cv.rect(ox + 2, oy + 4, 12, 10, wood);
+    cv.rect(ox + 2, oy + 3, 12, 2, rgb(176, 114, 62));
+    cv.rect(ox + 2, oy + 8, 12, 2, dark);
+    cv.rect(ox + 2, oy + 4, 2, 10, gold);
+    cv.rect(ox + 12, oy + 4, 2, 10, gold);
+    cv.rect(ox + 6, oy + 7, 4, 4, gold);
+    cv.rect(ox + 7, oy + 8, 2, 2, OUTLINE);
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_candelabra(cv: &mut Canvas, ox: i32, oy: i32) {
+    let brass = rgb(216, 168, 68);
+    let hi = rgb(252, 224, 126);
+    cv.rect(ox + 5, oy + 13, 6, 2, brass);
+    cv.rect(ox + 7, oy + 4, 2, 10, brass);
+    cv.rect(ox + 3, oy + 6, 10, 2, brass);
+    for fx in [3, 7, 11] {
+        cv.rect(ox + fx, oy + 3, 2, 3, rgb(252, 242, 212));
+        cv.rect(ox + fx, oy + 1, 2, 2, rgb(255, 192, 72));
+        cv.put(ox + fx, oy + 1, hi);
+    }
+    cv.outline_cell(ox as usize, oy as usize, 16, 16, OUTLINE);
+}
+
+fn paint_exit_mat(cv: &mut Canvas, ox: i32, oy: i32) {
+    let base = rgb(138, 76, 48);
+    let trim = rgb(232, 178, 72);
+    let arrow = rgb(255, 232, 158);
+    cv.rect(ox, oy, 16, 16, trim);
+    cv.rect(ox + 2, oy + 2, 12, 12, base);
+    // Crisp pixel chevron pointing down/out
+    cv.rect(ox + 7, oy + 4, 2, 6, arrow);
+    cv.rect(ox + 5, oy + 8, 6, 2, arrow);
+    cv.rect(ox + 6, oy + 10, 4, 1, arrow);
+    cv.rect(ox + 7, oy + 11, 2, 1, arrow);
+}
+
+fn paint_timber_wall(cv: &mut Canvas, ox: i32, oy: i32) {
+    let base = rgb(72, 46, 36);
+    let hi = rgb(98, 66, 48);
+    let lo = rgb(44, 28, 22);
+    cv.rect(ox, oy, 16, 16, base);
+    cv.rect(ox, oy, 16, 2, hi);
+    cv.rect(ox, oy + 14, 16, 2, lo);
+    cv.rect(ox + 2, oy + 4, 5, 8, lo);
+    cv.rect(ox + 9, oy + 4, 5, 8, lo);
+    cv.rect(ox + 3, oy + 5, 3, 6, base);
+    cv.rect(ox + 10, oy + 5, 3, 6, base);
+}
+
+fn paint_desk(cv: &mut Canvas, ox: i32, oy: i32) {
+    let top = rgb(136, 86, 48);
+    let hi = rgb(172, 118, 68);
+    let trim = rgb(232, 180, 74);
+    cv.rect(ox, oy, 16, 16, top);
+    cv.rect(ox, oy, 16, 2, hi);
+    cv.rect(ox, oy + 14, 16, 2, rgb(76, 46, 26));
+    cv.rect(ox + 2, oy + 4, 6, 5, rgb(250, 238, 206));
+    cv.rect(ox + 10, oy + 5, 4, 4, trim);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -921,5 +1473,14 @@ mod tests {
         // Crumb sigil center (192+32, 32) must be bright core
         let i = (32 * ATLAS_SIZE + 224) * 4;
         assert!(px[i] > 230 && px[i + 3] == 255);
+    }
+
+    #[test]
+    fn baker_strip_palette_swaps_cleanly() {
+        let pumpkin = build_baker_strip(Outfit::Pumpkin);
+        let matcha = build_baker_strip(Outfit::Matcha);
+        assert_eq!(pumpkin.len(), 96 * 32 * 4);
+        assert_eq!(matcha.len(), 96 * 32 * 4);
+        assert_ne!(pumpkin, matcha);
     }
 }

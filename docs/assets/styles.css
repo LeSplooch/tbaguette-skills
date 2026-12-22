@@ -3260,3 +3260,59 @@ pre, pre code, .install__command, .wordmark-version, .site-header__updated, .mod
     flex-wrap: wrap;
   }
 }
+
+/* Subpage floating pixel return dock -> loops every page back into the Atelier world */
+.rpg-return-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+}
+
+.rpg-return-dock__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: var(--crumb-850);
+  color: var(--gold-400);
+  border: 2px solid var(--border-gold-bright);
+  outline: 2px solid var(--border-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 210, 117, 0.35), 0 4px 0 var(--border-ink);
+  font-family: 'Silkscreen', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: 0.03em;
+  border-radius: 0;
+  font-synthesis: none;
+}
+
+.rpg-return-dock__btn:hover,
+.rpg-return-dock__btn:focus-visible {
+  background: var(--crumb-800);
+  color: var(--cream-100);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 210, 117, 0.5), 0 6px 0 var(--border-ink);
+}
+
+[data-theme='flour'] .rpg-return-dock__btn {
+  background: var(--flour-100);
+  color: var(--ink-900);
+  border-color: #9e6b36;
+  outline-color: #3a2618;
+  box-shadow: inset 0 1px 0 #fff8ea, 0 4px 0 #3a2618;
+}
+
+[data-theme='flour'] .rpg-return-dock__btn:hover,
+[data-theme='flour'] .rpg-return-dock__btn:focus-visible {
+  background: #fff6e4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpg-return-dock__btn:hover,
+  .rpg-return-dock__btn:focus-visible {
+    transform: none;
+  }
+}

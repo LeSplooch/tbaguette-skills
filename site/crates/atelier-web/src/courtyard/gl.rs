@@ -1,9 +1,8 @@
-//! Multi-pass WebGL2 HD-2D pixel renderer for the Cozy Autumn Lantern Courtyard:
-//! - Pass 1: Planar reflection FBO (`y`-mirrored cottage windows, lanterns, fire, baker & trees).
-//! - Pass 2: Pixel-snapped main isometric FBO (`GL_NEAREST`, 5 dynamic point lights, emissive
-//!   glow, 4x4 Bayer ordered pixel dithering, puddle reflection lookup with 1px animated ripple).
-//! - Pass 3: Sharp `GL_NEAREST` composite onto the viewport canvas + subtle warm amber bloom
-//!   around emissive lanterns/windows/sigil + gentle autumn edge vignette.
+//! Multi-pass WebGL2 HD-2D pixel renderer for the full-viewport TBaguette's Atelier RPG world:
+//! - Pass 1: Planar reflection FBO (`y`-mirrored cottage windows, lanterns, crystals & characters).
+//! - Pass 2: Pixel-snapped main isometric FBO (`GL_NEAREST`, 8 colored dynamic point lights,
+//!   4x4 Bayer ordered pixel dithering, puddle reflection lookup with 1px animated ripple).
+//! - Pass 3: Sharp `GL_NEAREST` composite + warm lantern bloom + vignette + warp dissolve fade.
 
 use wasm_bindgen::JsCast;
 use web_sys::{
@@ -11,11 +10,12 @@ use web_sys::{
     WebGlShader, WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject,
 };
 
-use super::atlas::{ATLAS_SIZE, build_atlas};
+use super::atlas::{ATLAS_SIZE, Outfit, build_atlas, build_baker_strip};
 use super::scene::{
     CAMERA_COS_P, CAMERA_RIGHT, CAMERA_SIN_P, FLOATS_PER_VERTEX, WorldState, build_geometry,
-    camera_focus,
+    camera_focus_for,
 };
+use super::world::MapId;
 
 const SCENE_VS: &str = r#"#version 300 es
 precision highp float;
@@ -44,8 +44,7 @@ void main() {
 
     float sx = dot(d, r) / u_half.x;
     float sy = dot(d, u) / u_half.y;
-    // Nearer fragments (+X, +Y, +Z) map to smaller clip Z.
-    float sz = dot(d, l) / 28.0;
+    float sz = dot(d, l) / 36.0;
 
     gl_Position = vec4(sx, sy, sz, 1.0);
     v_uv = a_uv;
@@ -68,8 +67,10 @@ uniform sampler2D u_mirror;
 uniform vec2 u_scene_res;
 uniform float u_time;
 uniform float u_day;
+uniform float u_interior;
 uniform float u_mirror_pass;
-uniform vec4 u_lights[5];
+uniform vec4 u_lights[8];
+uniform vec3 u_light_cols[8];
 
 out vec4 out_color;
 
@@ -89,52 +90,52 @@ float bayer4(vec2 p) {
 void main() {
     vec4 tex = texture(u_atlas, v_uv);
     if (tex.a < 0.25) discard;
-    // Clip mirror pass below ground plane.
     if (u_mirror_pass > 0.5 && v_world.y > 0.02) discard;
 
     vec3 base = tex.rgb * v_tint;
 
-    // Ambient shifts smoothly between moody autumn twilight and sunlit golden morning.
-    vec3 amb_night = vec3(0.42, 0.38, 0.56);
-    vec3 amb_day   = vec3(0.96, 0.90, 0.80);
-    vec3 ambient = mix(amb_night, amb_day, u_day);
+    vec3 amb_out_night = vec3(0.42, 0.38, 0.56);
+    vec3 amb_out_day   = vec3(0.95, 0.89, 0.79);
+    vec3 amb_in_night  = vec3(0.48, 0.40, 0.44);
+    vec3 amb_in_day    = vec3(0.90, 0.81, 0.68);
+    vec3 ambient = mix(
+        mix(amb_out_night, amb_out_day, u_day),
+        mix(amb_in_night, amb_in_day, u_day),
+        u_interior
+    );
 
-    // 5 dynamic warm point lights (hearth, baker lantern, 2 cottage lanterns, Crumb sigil).
     vec3 light_acc = vec3(0.0);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 8; i++) {
         vec3 lp = u_lights[i].xyz;
         float li = u_lights[i].w;
         float dist = length(v_world - lp);
-        float atten = li / (1.0 + dist * dist * 0.24);
-        vec3 lcol = (i == 4) ? vec3(1.0, 0.78, 0.36) : vec3(1.0, 0.68, 0.30);
-        light_acc += lcol * atten;
+        float atten = li / (1.0 + dist * dist * 0.20);
+        light_acc += u_light_cols[i] * atten;
     }
-    light_acc *= mix(1.0, 0.35, u_day);
+    light_acc *= mix(1.0, 0.38, u_day);
 
-    // Subtle 4x4 Bayer ordered pixel dithering across the twilight falloff.
-    float dith = bayer4(gl_FragCoord.xy) * 0.048;
+    float dith = bayer4(gl_FragCoord.xy) * 0.044;
     float lum = clamp(max(max(light_acc.r, light_acc.g), light_acc.b) + dith, 0.0, 1.2);
-    vec3 lit = base * (ambient + light_acc * 0.58 + vec3(0.04, 0.025, 0.01) * lum);
+    vec3 lit = base * (ambient + light_acc * 0.56 + vec3(0.04, 0.025, 0.01) * lum);
     lit = clamp(lit, 0.0, 1.08);
 
-    // Blend live planar mirror reflection into wet cobblestone puddle tiles.
-    if (u_mirror_pass < 0.5 && v_flags.y > 0.5) {
+    if (u_mirror_pass < 0.5 && v_flags.y > 0.1) {
         vec2 suv = gl_FragCoord.xy / u_scene_res;
         float wave = floor(sin(gl_FragCoord.y * 0.65 + u_time * 3.8) * 1.4) / u_scene_res.x;
         vec4 refl = texture(u_mirror, vec2(clamp(suv.x + wave, 0.0, 1.0), suv.y));
-        float dark_basin = 1.0 - smoothstep(0.18, 0.42, dot(tex.rgb, vec3(0.33)));
-        if (refl.a > 0.5 && dark_basin > 0.35) {
-            lit = mix(lit, refl.rgb * 0.92 + vec3(0.08, 0.06, 0.04), dark_basin * 0.72);
-        } else {
-            lit *= 0.88;
+        float dark_basin = 1.0 - smoothstep(0.18, 0.45, dot(tex.rgb, vec3(0.33)));
+        if (refl.a > 0.5 && dark_basin > 0.30) {
+            lit = mix(lit, refl.rgb * 0.90 + vec3(0.08, 0.06, 0.04), dark_basin * 0.68 * v_flags.y);
         }
     }
 
-    // Emissive surfaces (windows, lanterns, hearth flame, Crumb sigil, potions) stay luminous.
-    vec3 col = mix(lit, base * 1.24, clamp(v_flags.x, 0.0, 1.0));
+    vec3 col = mix(lit, base * 1.22, clamp(v_flags.x, 0.0, 1.0));
 
-    // Gentle twilight depth mist toward the back corner.
-    float back = clamp((-v_world.x - v_world.z - 5.5) * 0.045, 0.0, 0.36);
+    float back = mix(
+        clamp((-v_world.z - 8.5) * 0.045, 0.0, 0.28),
+        0.0,
+        u_interior
+    );
     vec3 fog = mix(vec3(0.13, 0.10, 0.18), vec3(0.90, 0.80, 0.65), u_day);
     col = mix(col, fog, back);
 
@@ -160,13 +161,11 @@ in vec2 v_uv;
 uniform sampler2D u_scene;
 uniform vec2 u_scene_res;
 uniform float u_day;
+uniform float u_fade;
 out vec4 out_color;
 
 void main() {
-    // Crisp nearest-neighbor scene sample.
     vec3 base = texture(u_scene, v_uv).rgb;
-
-    // Subtle warm lantern bloom from bright emissive pixels (windows, lanterns, oven, sigil).
     vec2 tx = 1.0 / u_scene_res;
     vec3 bloom = vec3(0.0);
     for (int y = -2; y <= 2; y++) {
@@ -180,12 +179,10 @@ void main() {
         }
     }
     vec3 col = base + bloom * mix(0.14, 0.05, u_day);
-
-    // Subtle edge vignette so docked RPG frames sit cleanly over the world.
     vec2 d = v_uv - 0.5;
-    float vig = 1.0 - dot(d, d) * mix(0.45, 0.16, u_day);
-    col *= clamp(vig, 0.62, 1.0);
-
+    float vig = 1.0 - dot(d, d) * mix(0.42, 0.14, u_day);
+    col *= clamp(vig, 0.64, 1.0);
+    col = mix(col, vec3(0.08, 0.05, 0.09), clamp(u_fade, 0.0, 1.0));
     out_color = vec4(col, 1.0);
 }
 "#;
@@ -198,6 +195,7 @@ pub struct Renderer {
     vbo: WebGlBuffer,
     empty_vao: WebGlVertexArrayObject,
     atlas_tex: WebGlTexture,
+    pub atlas_bytes: Vec<u8>,
     mirror_fbo: WebGlFramebuffer,
     mirror_tex: WebGlTexture,
     scene_fbo: WebGlFramebuffer,
@@ -209,18 +207,21 @@ pub struct Renderer {
     u_scene_res: WebGlUniformLocation,
     u_time: WebGlUniformLocation,
     u_day: WebGlUniformLocation,
+    u_interior: WebGlUniformLocation,
     u_mirror_pass: WebGlUniformLocation,
-    u_lights: [WebGlUniformLocation; 5],
+    u_lights: [WebGlUniformLocation; 8],
+    u_light_cols: [WebGlUniformLocation; 8],
     u_atlas: WebGlUniformLocation,
     u_mirror: WebGlUniformLocation,
     uc_scene: WebGlUniformLocation,
     uc_scene_res: WebGlUniformLocation,
     uc_day: WebGlUniformLocation,
+    uc_fade: WebGlUniformLocation,
     verts: Vec<f32>,
 }
 
 impl Renderer {
-    pub fn new(canvas: &HtmlCanvasElement) -> Option<Self> {
+    pub fn new(canvas: &HtmlCanvasElement, outfit: Outfit) -> Option<Self> {
         let gl: GL = canvas
             .get_context("webgl2")
             .ok()??
@@ -246,9 +247,8 @@ impl Renderer {
 
         let empty_vao = gl.create_vertex_array()?;
 
-        // Upload 256x256 procedural pixel-art atlas with crisp GL_NEAREST filtering.
         let atlas_tex = gl.create_texture()?;
-        let pixels = build_atlas();
+        let atlas_bytes = build_atlas();
         gl.bind_texture(GL::TEXTURE_2D, Some(&atlas_tex));
         gl.tex_parameteri(GL::TEXTURE_2D, GL::TEXTURE_MIN_FILTER, GL::NEAREST as i32);
         gl.tex_parameteri(GL::TEXTURE_2D, GL::TEXTURE_MAG_FILTER, GL::NEAREST as i32);
@@ -263,11 +263,11 @@ impl Renderer {
             0,
             GL::RGBA,
             GL::UNSIGNED_BYTE,
-            Some(&pixels),
+            Some(&atlas_bytes),
         )
         .ok()?;
 
-        let (scene_w, scene_h) = (480, 270);
+        let (scene_w, scene_h) = (540, 304);
         let (mirror_fbo, mirror_tex) = make_target(&gl, scene_w, scene_h)?;
         let (scene_fbo, scene_tex) = make_target(&gl, scene_w, scene_h)?;
 
@@ -276,25 +276,40 @@ impl Renderer {
         let u_scene_res = gl.get_uniform_location(&scene_prog, "u_scene_res")?;
         let u_time = gl.get_uniform_location(&scene_prog, "u_time")?;
         let u_day = gl.get_uniform_location(&scene_prog, "u_day")?;
+        let u_interior = gl.get_uniform_location(&scene_prog, "u_interior")?;
         let u_mirror_pass = gl.get_uniform_location(&scene_prog, "u_mirror_pass")?;
         let u_atlas = gl.get_uniform_location(&scene_prog, "u_atlas")?;
         let u_mirror = gl.get_uniform_location(&scene_prog, "u_mirror")?;
+
         let u_lights = [
             gl.get_uniform_location(&scene_prog, "u_lights[0]")?,
             gl.get_uniform_location(&scene_prog, "u_lights[1]")?,
             gl.get_uniform_location(&scene_prog, "u_lights[2]")?,
             gl.get_uniform_location(&scene_prog, "u_lights[3]")?,
             gl.get_uniform_location(&scene_prog, "u_lights[4]")?,
+            gl.get_uniform_location(&scene_prog, "u_lights[5]")?,
+            gl.get_uniform_location(&scene_prog, "u_lights[6]")?,
+            gl.get_uniform_location(&scene_prog, "u_lights[7]")?,
+        ];
+        let u_light_cols = [
+            gl.get_uniform_location(&scene_prog, "u_light_cols[0]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[1]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[2]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[3]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[4]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[5]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[6]")?,
+            gl.get_uniform_location(&scene_prog, "u_light_cols[7]")?,
         ];
 
         let uc_scene = gl.get_uniform_location(&comp_prog, "u_scene")?;
         let uc_scene_res = gl.get_uniform_location(&comp_prog, "u_scene_res")?;
         let uc_day = gl.get_uniform_location(&comp_prog, "u_day")?;
+        let uc_fade = gl.get_uniform_location(&comp_prog, "u_fade")?;
 
-        // Keep compiler aware of exported constants used forPicking agreement.
         let _ = (CAMERA_RIGHT, CAMERA_SIN_P, CAMERA_COS_P);
 
-        Some(Self {
+        let renderer = Self {
             gl,
             scene_prog,
             comp_prog,
@@ -302,6 +317,7 @@ impl Renderer {
             vbo,
             empty_vao,
             atlas_tex,
+            atlas_bytes,
             mirror_fbo,
             mirror_tex,
             scene_fbo,
@@ -313,21 +329,46 @@ impl Renderer {
             u_scene_res,
             u_time,
             u_day,
+            u_interior,
             u_mirror_pass,
             u_lights,
+            u_light_cols,
             u_atlas,
             u_mirror,
             uc_scene,
             uc_scene_res,
             uc_day,
-            verts: Vec::with_capacity(12_000),
-        })
+            uc_fade,
+            verts: Vec::with_capacity(24_000),
+        };
+        if outfit != Outfit::Pumpkin {
+            renderer.update_baker_outfit(outfit);
+        }
+        Some(renderer)
+    }
+
+    pub fn update_baker_outfit(&self, outfit: Outfit) {
+        let strip = build_baker_strip(outfit);
+        self.gl.bind_texture(GL::TEXTURE_2D, Some(&self.atlas_tex));
+        let _ = self
+            .gl
+            .tex_sub_image_2d_with_i32_and_i32_and_u32_and_type_and_opt_u8_array(
+                GL::TEXTURE_2D,
+                0,
+                0,
+                32,
+                96,
+                32,
+                GL::RGBA,
+                GL::UNSIGNED_BYTE,
+                Some(&strip),
+            );
     }
 
     pub fn resize_targets(&mut self, view_w: i32, view_h: i32) {
-        let aspect = (view_w as f32 / view_h.max(1) as f32).clamp(0.6, 2.6);
-        let target_h = if view_w < 640 { 220 } else { 270 };
-        let target_w = ((target_h as f32 * aspect).round() as i32).clamp(180, 640);
+        let aspect = (view_w as f32 / view_h.max(1) as f32).clamp(0.45, 2.8);
+        let target_h = if view_w < 640 { 260 } else { 304 };
+        let target_w = ((target_h as f32 * aspect).round() as i32).clamp(160, 680);
         if target_w == self.scene_w && target_h == self.scene_h {
             return;
         }
@@ -352,9 +393,10 @@ impl Renderer {
         self.resize_targets(view_w, view_h);
         let gl = &self.gl;
         let aspect = self.scene_w as f32 / self.scene_h.max(1) as f32;
-        let (focus, half_w, half_h) = camera_focus(aspect);
-        let lights = state.lights();
+        let (focus, half_w, half_h) = camera_focus_for(state, aspect);
+        let (lights, cols) = state.lights();
         let d = state.day_blend;
+        let interior = if state.map == MapId::Library { 1.0 } else { 0.0 };
 
         gl.enable(GL::DEPTH_TEST);
         gl.depth_func(GL::LESS);
@@ -369,15 +411,17 @@ impl Renderer {
         gl.uniform2f(Some(&self.u_scene_res), self.scene_w as f32, self.scene_h as f32);
         gl.uniform1f(Some(&self.u_time), state.time);
         gl.uniform1f(Some(&self.u_day), d);
-        for (i, l) in lights.iter().enumerate() {
-            gl.uniform4f(Some(&self.u_lights[i]), l[0], l[1], l[2], l[3]);
+        gl.uniform1f(Some(&self.u_interior), interior);
+        for i in 0..8 {
+            gl.uniform4f(Some(&self.u_lights[i]), lights[i][0], lights[i][1], lights[i][2], lights[i][3]);
+            gl.uniform3f(Some(&self.u_light_cols[i]), cols[i][0], cols[i][1], cols[i][2]);
         }
 
         gl.active_texture(GL::TEXTURE0);
         gl.bind_texture(GL::TEXTURE_2D, Some(&self.atlas_tex));
         gl.uniform1i(Some(&self.u_atlas), 0);
 
-        // Pass 1: Planar reflection pass (mirrored across y = 0).
+        // Pass 1: Planar reflection pass.
         build_geometry(state, true, &mut self.verts);
         gl.bind_framebuffer(GL::FRAMEBUFFER, Some(&self.mirror_fbo));
         gl.viewport(0, 0, self.scene_w, self.scene_h);
@@ -386,13 +430,15 @@ impl Renderer {
         gl.uniform1f(Some(&self.u_mirror_pass), 1.0);
         upload_and_draw(gl, &self.vbo, &self.verts);
 
-        // Pass 2: Main pixel-snapped HD-2D isometric scene.
+        // Pass 2: Main pixel-snapped HD-2D scene.
         build_geometry(state, false, &mut self.verts);
         gl.bind_framebuffer(GL::FRAMEBUFFER, Some(&self.scene_fbo));
         gl.viewport(0, 0, self.scene_w, self.scene_h);
-        let bg_r = lerp(0.095, 0.89, d);
-        let bg_g = lerp(0.072, 0.78, d);
-        let bg_b = lerp(0.135, 0.62, d);
+        let (bg_r, bg_g, bg_b) = if state.map == MapId::Library {
+            (lerp(0.11, 0.84, d), lerp(0.075, 0.72, d), lerp(0.11, 0.56, d))
+        } else {
+            (lerp(0.095, 0.89, d), lerp(0.072, 0.78, d), lerp(0.135, 0.62, d))
+        };
         gl.clear_color(bg_r, bg_g, bg_b, 1.0);
         gl.clear(GL::COLOR_BUFFER_BIT | GL::DEPTH_BUFFER_BIT);
         gl.uniform1f(Some(&self.u_mirror_pass), 0.0);
@@ -401,7 +447,7 @@ impl Renderer {
         gl.uniform1i(Some(&self.u_mirror), 1);
         upload_and_draw(gl, &self.vbo, &self.verts);
 
-        // Pass 3: Crisp GL_NEAREST upscale + warm lantern bloom + vignette.
+        // Pass 3: Crisp GL_NEAREST upscale + warm bloom + vignette + transition fade.
         gl.bind_framebuffer(GL::FRAMEBUFFER, None);
         gl.viewport(0, 0, view_w.max(1), view_h.max(1));
         gl.disable(GL::DEPTH_TEST);
@@ -413,6 +459,7 @@ impl Renderer {
         gl.uniform1i(Some(&self.uc_scene), 0);
         gl.uniform2f(Some(&self.uc_scene_res), self.scene_w as f32, self.scene_h as f32);
         gl.uniform1f(Some(&self.uc_day), d);
+        gl.uniform1f(Some(&self.uc_fade), state.fade);
         gl.draw_arrays(GL::TRIANGLES, 0, 3);
     }
 }

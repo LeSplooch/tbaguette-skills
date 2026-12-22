@@ -62,6 +62,32 @@ fn clipboard_write(text: &str) -> Option<Promise> {
     write.call1(&clipboard, &JsValue::from_str(text)).ok()?.dyn_into().ok()
 }
 
+pub(crate) fn copy_text(text: &str, on_done: impl FnOnce() + 'static) {
+    match clipboard_write(text) {
+        Some(promise) => {
+            let owned = text.to_string();
+            let done_ok = std::rc::Rc::new(std::cell::RefCell::new(Some(on_done)));
+            let done_fail = done_ok.clone();
+            let on_ok = Closure::once_into_js(move |_: JsValue| {
+                if let Some(f) = done_ok.borrow_mut().take() {
+                    f();
+                }
+            });
+            let on_fail = Closure::once_into_js(move |_: JsValue| {
+                let _ = fallback_copy(&owned);
+                if let Some(f) = done_fail.borrow_mut().take() {
+                    f();
+                }
+            });
+            then(&promise, &on_ok, Some(&on_fail));
+        }
+        None => {
+            let _ = fallback_copy(text);
+            on_done();
+        }
+    }
+}
+
 pub fn init() -> Result<(), JsValue> {
     let buttons = select_all("[data-copy-target]")?;
     let doc = document()?;
@@ -77,22 +103,8 @@ pub fn init() -> Result<(), JsValue> {
         });
         on(&button, "click", move |_: Event| {
             let text = target.text_content().unwrap_or_default();
-            match clipboard_write(&text) {
-                Some(promise) => {
-                    let ok = state.clone();
-                    let fail = state.clone();
-                    let on_ok = Closure::once_into_js(move |_: JsValue| show_copied(&ok));
-                    let on_fail = Closure::once_into_js(move |_: JsValue| {
-                        let _ = fallback_copy(&text);
-                        show_copied(&fail);
-                    });
-                    then(&promise, &on_ok, Some(&on_fail));
-                }
-                None => {
-                    let _ = fallback_copy(&text);
-                    show_copied(&state);
-                }
-            }
+            let s = state.clone();
+            copy_text(&text, move || show_copied(&s));
         })?;
     }
     Ok(())
