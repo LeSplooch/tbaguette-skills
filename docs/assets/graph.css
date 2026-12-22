@@ -1358,34 +1358,3 @@ a.crumb-chip:hover,
   .crumb__size { background: Canvas; }
   .crumb__legend-title { background: Canvas; width: fit-content; }
 }
-
-
-/* ===========================================================================
-   HD-2D JRPG Theme — /graph/ ("The Crumb")
-   Refined mahogany & antique-gold frames with crisp legible typography.
-   ======================================================================== */
-
-.crumb__bar,
-.crumb__panel,
-.crumb-tip,
-.crumb__btn,
-.crumb-chip,
-.crumb-family,
-.crumb-note {
-  border-radius: 4px;
-  border: 2px solid var(--border-gold);
-  box-shadow: inset 1px 1px 0 rgb(255 224 160 / 16%), 0 3px 0 rgb(0 0 0 / 38%);
-}
-
-.crumb__btn:hover,
-.crumb-chip:hover {
-  background: var(--accent);
-  color: #1a110c;
-  border-color: var(--border-ink);
-}
-
-.graph-page__title,
-.crumb__title {
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
-}

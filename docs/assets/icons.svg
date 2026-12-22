@@ -1,71 +1,131 @@
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <!--
-    TBaguette’s Atelier — 16x16 pixel-art sprite sheet.
-    All symbols use crisp integer rectangles with fill="currentColor" and
-    shape-rendering="crispEdges" so every glyph matches the SNES/GBA JRPG UI.
+    TBaguette’s Atelier — line-mark sprite.
+    Single stroke weight throughout (consumers set stroke-width via the
+    shared .icon class in styles.css; these symbols carry no fill/stroke
+    styling of their own so they inherit currentColor correctly in both
+    themes):
+      icon-wheat, icon-crust, icon-grain  — category markers, cycled across
+        the ten landing-page category headings. Decorative, not a
+        per-category semantic mapping (the content schema carries no such
+        mapping) — variety without invented meaning. icon-crust is also
+        the 2.0 release banner's button: fresh out of the oven.
+      icon-sun, icon-moon                 — theme toggle status.
+      icon-search                         — search field affordance.
+      icon-copy, icon-check               — install-command copy button,
+        default and post-copy state.
+      icon-rotate                         — the update modal's Reload
+        button. The one glyph here that carries meaning rather than
+        flavour: the modal's loaf seal is brand, this is the action.
+      icon-graph                          — the header's Graph link and a
+        skill page's "see it in the graph" link: four nodes, five ties.
+      icon-back                           — the graph's step back out of
+        a skill.
+      icon-list, icon-route               — the graph's list view and
+        its trace-a-path tool.
+      icon-plus, icon-minus, icon-fit     — the graph's zoom controls.
+    All symbols share a 0 0 24 24 viewBox so they drop in at a consistent
+    optical size wherever used.
   -->
 
-  <symbol id="icon-wheat" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M7 2h2v1h-2zM5 3h2v2h-2zM9 3h2v2h-2zM7 4h2v10h-2zM4 6h3v2h-3zM9 6h3v2h-3zM5 9h2v2h-2zM9 9h2v2h-2zM4 12h3v1h-3zM9 12h3v1h-3zM6 14h4v1h-4z"/>
+  <symbol id="icon-wheat" viewBox="0 0 24 24">
+    <path d="M12 21 L12 4" />
+    <path d="M12 6.5 L8.25 3.25 M12 6.5 L15.75 3.25" />
+    <path d="M12 9.75 L8.25 6.75 M12 9.75 L15.75 6.75" />
+    <path d="M12 13 L8.5 10.25 M12 13 L15.5 10.25" />
+    <path d="M8.75 17.25 Q12 15.75 15.25 17.25" />
   </symbol>
 
-  <symbol id="icon-crust" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M4 4h8v1h2v2h1v5h-1v1H2v-1H1V7h1V5h2V4zm1 2v2h2V6H5zm4 1v1h2V7H9zm-6 3v1h10v-1H3z"/>
+  <symbol id="icon-crust" viewBox="0 0 24 24">
+    <path d="M4 15.5 Q4 7.5 12 6 Q20 7.5 20 15.5 Q20 18.25 12 18.75 Q4 18.25 4 15.5 Z" />
+    <path d="M9 8.75 Q9.75 7.25 11 6.75" />
+    <path d="M13.75 8.5 Q14.5 7.25 15.5 6.75" />
+    <circle cx="9.5" cy="13.5" r="0.9" />
+    <circle cx="13" cy="15.25" r="1.1" />
+    <circle cx="15.5" cy="12" r="0.7" />
   </symbol>
 
-  <symbol id="icon-grain" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M7 1h2v2h2v2h1v6h-1v2H9v2H7v-2H5v-2H4V5h1V3h2V1zm0 3v8h2V4H7z"/>
+  <symbol id="icon-grain" viewBox="0 0 24 24">
+    <path d="M12 4.75 C16.25 8 16.25 16 12 19.25 C7.75 16 7.75 8 12 4.75 Z" />
+    <path d="M12 6.5 L12 17.5" />
   </symbol>
 
-  <symbol id="icon-sun" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M7 1h2v2H7zM7 13h2v2H7zM1 7h2v2H1zM13 7h2v2h-2zM3 3h2v2H3zM11 3h2v2h-2zM3 11h2v2H3zM11 11h2v2h-2zM6 5h4v1h1v4h-1v1H6v-1H5V6h1V5z"/>
+  <symbol id="icon-sun" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="4" />
+    <path d="M19 12 L21.5 12 M16.95 16.95 L18.68 18.68 M12 19 L12 21.5 M7.05 16.95 L5.32 18.68 M5 12 L2.5 12 M7.05 7.05 L5.32 5.32 M12 5 L12 2.5 M16.95 7.05 L18.68 5.32" />
   </symbol>
 
-  <symbol id="icon-moon" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M6 2h4v1H8v1H7v2H6v4h1v2h1v1h2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2V2z"/>
+  <symbol id="icon-moon" viewBox="0 0 24 24">
+    <path d="M15.5 3.5 A 8 8 0 1 0 15.5 20.5 A 6.2 6.2 0 1 1 15.5 3.5 Z" />
   </symbol>
 
-  <symbol id="icon-search" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M4 2h5v1H4zM3 3h1v1H3zM9 3h1v1H9zM2 4h1v5H2zM10 4h1v5h-1zM3 9h1v1H3zM9 9h1v1H9zM4 10h5v1H4zM10 10h2v2h-2zM12 12h2v2h-2z"/>
+  <symbol id="icon-search" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="M15.3 15.3 L20.5 20.5" />
   </symbol>
 
-  <symbol id="icon-copy" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M2 2h7v2H4v6H2V2zm4 3h8v9H6V5zm2 2v5h4V7H8z"/>
+  <symbol id="icon-copy" viewBox="0 0 24 24">
+    <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+    <path d="M15.5 8.5 V6.5 A2 2 0 0 0 13.5 4.5 H6.5 A2 2 0 0 0 4.5 6.5 V13.5 A2 2 0 0 0 6.5 15.5 H8.5" />
   </symbol>
 
-  <symbol id="icon-check" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M12 3h2v2h-2zM10 5h2v2h-2zM8 7h2v2H8zM6 9h2v2H6zM4 8h2v2H4zM2 7h2v2H2zM4 10h2v2H4zM6 11h2v2H6z"/>
+  <symbol id="icon-check" viewBox="0 0 24 24">
+    <path d="M5 12.5 L10 17.5 L19 6.5" />
   </symbol>
 
-  <symbol id="icon-rotate" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M5 2h6v2H5zM3 4h2v2H3zM11 4h2v2h-2zM2 6h2v4H2zM10 6h4v2h-4zM12 4h2v3h-2zM3 10h2v2H3zM5 12h6v2H5zM11 10h2v2h-2z"/>
+  <!-- The arc runs three-quarters of the circle and then keeps going, out of
+       the circle, to land exactly on the corner of the arrowhead bracket. The
+       two subpaths meeting at one shared point (19.5 8) is what makes this
+       read as a single continuous arrow rather than an arc with a chevron
+       parked near it. -->
+  <symbol id="icon-rotate" viewBox="0 0 24 24">
+    <path d="M20 12 A8 8 0 1 1 12 4 C14.24 4 16.38 4.94 17.93 6.4 L19.5 8" />
+    <path d="M19.5 3.5 L19.5 8 L15 8" />
   </symbol>
 
-  <symbol id="icon-graph" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M2 2h3v3H2zM11 1h3v3h-3zM11 11h3v3h-3zM2 11h3v3H2zM5 3h6v1H5zM3 5h1v6H3zM12 4h1v7h-1zM5 12h6v1H5zM5 5h2v2H5zM7 7h2v2H7zM9 9h2v2H9z"/>
+  <!-- Four nodes, five ties: one of them crosses, so it reads as a network
+       rather than a polygon. The nodes are rings, not dots, so the mark has
+       the same single-stroke weight as every other symbol here. -->
+  <symbol id="icon-graph" viewBox="0 0 24 24">
+    <circle cx="6" cy="7" r="2.25" />
+    <circle cx="18" cy="5.5" r="2.25" />
+    <circle cx="17" cy="18" r="2.25" />
+    <circle cx="6.5" cy="17.5" r="2.25" />
+    <path d="M8.2 6.6 L15.8 5.9 M6.1 9.25 L6.4 15.25 M8.75 17.6 L14.75 17.9 M17.8 7.75 L17.2 15.75 M7.7 8.8 L15.4 16.3" />
   </symbol>
 
-  <symbol id="icon-back" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M6 3h2v2H6zM4 5h2v2H4zM2 7h12v2H2zM4 9h2v2H4zM6 11h2v2H6z"/>
+
+
+  <symbol id="icon-back" viewBox="0 0 24 24">
+    <path d="M19 12 H5.5 M11 6 L5 12 L11 18" />
   </symbol>
 
-  <symbol id="icon-list" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M2 3h2v2H2zM6 3h8v2H6zM2 7h2v2H2zM6 7h8v2H6zM2 11h2v2H2zM6 11h8v2H6z"/>
+
+  <symbol id="icon-list" viewBox="0 0 24 24">
+    <path d="M9 6.5 H19.5 M9 12 H19.5 M9 17.5 H19.5" />
+    <circle cx="5" cy="6.5" r="0.9" />
+    <circle cx="5" cy="12" r="0.9" />
+    <circle cx="5" cy="17.5" r="0.9" />
   </symbol>
 
-  <symbol id="icon-route" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M2 11h3v3H2zM11 2h3v3h-3zM5 12h4v2H5zM7 7h2v5H7zM7 7h5v2H7zM10 4h2v3h-2z"/>
+  <!-- Two stops and the way between them, bent twice: the trace-a-path tool
+       finds a route through the citations, not a straight line. -->
+  <symbol id="icon-route" viewBox="0 0 24 24">
+    <circle cx="5.5" cy="18.5" r="2" />
+    <circle cx="18.5" cy="5.5" r="2" />
+    <path d="M7.5 18.5 H13.5 A3 3 0 0 0 13.5 12.5 H10.5 A3 3 0 0 1 10.5 6.5 H16.5" />
   </symbol>
 
-  <symbol id="icon-plus" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M7 3h2v10H7zM3 7h10v2H3z"/>
+  <symbol id="icon-plus" viewBox="0 0 24 24">
+    <path d="M12 5.5 V18.5 M5.5 12 H18.5" />
   </symbol>
 
-  <symbol id="icon-minus" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M3 7h10v2H3z"/>
+  <symbol id="icon-minus" viewBox="0 0 24 24">
+    <path d="M5.5 12 H18.5" />
   </symbol>
 
-  <symbol id="icon-fit" viewBox="0 0 16 16" shape-rendering="crispEdges">
-    <path fill="currentColor" d="M2 2h4v2H4v2H2V2zm8 0h4v4h-2V4h-2V2zM2 10h2v2h2v2H2v-4zm10 0h2v4h-4v-2h2v-2zM6 6h4v4H6V6z"/>
+  <symbol id="icon-fit" viewBox="0 0 24 24">
+    <path d="M4.5 9 V4.5 H9 M15 4.5 H19.5 V9 M19.5 15 V19.5 H15 M9 19.5 H4.5 V15" />
+    <circle cx="12" cy="12" r="2.5" />
   </symbol>
 </svg>
