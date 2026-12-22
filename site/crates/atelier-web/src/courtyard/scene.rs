@@ -800,6 +800,7 @@ fn build_village(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut V
     billboard(out, -3.9, 0.0, 7.65, 1.65, 1.54, UV_CHEST, false, y_sign, [1.02, 1.0, 0.96], 0.08);
 
     for fx in [-5.6, -3.8, -2.0, 2.4, 4.2, 6.0] {
+        shadow(out, fx, 10.65, 1.0, 0.28, mirror_pass);
         quad(out, [fx - 0.9, 0.0, 10.6], [fx + 0.9, 0.0, 10.6], [fx + 0.9, 1.08 * y_sign, 10.6], [fx - 0.9, 1.08 * y_sign, 10.6], UV_FENCE, [1.0, 0.96, 0.92], 0.0, 0.0);
     }
 
