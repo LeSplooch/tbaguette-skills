@@ -17,7 +17,7 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 use web_sys::{
     Document, Element, Event, HtmlButtonElement, HtmlCanvasElement,
-    HtmlElement, HtmlInputElement, KeyboardEvent, PointerEvent,
+    HtmlElement, HtmlImageElement, HtmlInputElement, KeyboardEvent, PointerEvent,
 };
 
 use crate::dom::{document, on, on_theme, prefers_reduced_motion, window};
@@ -76,6 +76,7 @@ struct GameApp {
     doc: Document,
     canvas: HtmlCanvasElement,
     renderer: Renderer,
+    atlas_img: Option<HtmlImageElement>,
     state: WorldState,
     sound: SoundEngine,
     codex: CodexState,
@@ -443,7 +444,7 @@ impl GameApp {
 
     fn open_dialogue(&mut self, script: DialogueScript, app_rc: &Rc<RefCell<GameApp>>) {
         self.close_modal();
-        paint_portrait(&self.dlg_canvas, &self.renderer.atlas_bytes, script.portrait.0, script.portrait.1);
+        paint_portrait(&self.dlg_canvas, self.atlas_img.as_ref(), script.portrait);
         self.dlg_name.set_text_content(Some(script.speaker));
         self.dlg_role.set_text_content(Some(script.role));
         let el_text: HtmlElement = self.doc.create_element("p").unwrap().unchecked_into();
@@ -1203,7 +1204,7 @@ impl GameApp {
             let _ = on(&b, "click", move |_: Event| {
                 let mut a = rc.borrow_mut();
                 a.codex.outfit = outfit;
-                a.renderer.update_baker_outfit(outfit);
+                a.state.outfit = outfit;
                 a.state.trigger_sparkle();
                 a.sound.stamp_fanfare();
                 save_codex(&a.codex);
@@ -1336,7 +1337,7 @@ pub fn init() -> Result<(), JsValue> {
     let stage: HtmlElement = stage_el.clone().dyn_into()?;
 
     let codex = load_codex();
-    let Some(renderer) = Renderer::new(&canvas, codex.outfit) else {
+    let Some(renderer) = Renderer::new(&canvas) else {
         stage_el.set_attribute("data-courtyard-state", "fallback")?;
         return Ok(());
     };
@@ -1346,7 +1347,10 @@ pub fn init() -> Result<(), JsValue> {
     let sound = SoundEngine::load();
     let reduced = prefers_reduced_motion();
     let start_day = is_flour_theme(&doc);
-    let state = WorldState::new(start_day);
+    let state = WorldState::new(start_day, codex.outfit);
+    let atlas_url = stage_el
+        .get_attribute("data-atlas")
+        .unwrap_or_else(|| format!("{}/assets/atelier-atlas.png", catalog.base_path));
 
     // Hide the old minimal hero toast/controls inside `.courtyard` — superseded by full RPG HUD.
     if let Ok(Some(old_ctrl)) = stage_el.query_selector(".courtyard__controls") {
@@ -1466,6 +1470,7 @@ pub fn init() -> Result<(), JsValue> {
         doc: doc.clone(),
         canvas: canvas.clone(),
         renderer,
+        atlas_img: None,
         state,
         sound,
         codex,
@@ -1517,6 +1522,26 @@ pub fn init() -> Result<(), JsValue> {
     }
     app.borrow().sync_hud_stats();
     app.borrow_mut().render_once();
+
+    // Load the packed 1024x512 Game Boy Advance pixel-art atlas PNG asynchronously.
+    {
+        let img = HtmlImageElement::new()?;
+        let rc = Rc::clone(&app);
+        let stage_flag = stage.clone();
+        let img_ok = img.clone();
+        on(img.as_ref(), "load", move |_: Event| {
+            let mut a = rc.borrow_mut();
+            if a.renderer.upload_atlas_image(&img_ok) {
+                a.atlas_img = Some(img_ok.clone());
+                let _ = stage_flag.set_attribute("data-atlas-loaded", "true");
+                if let Some(dlg) = a.dialogue.as_ref() {
+                    paint_portrait(&a.dlg_canvas, a.atlas_img.as_ref(), dlg.script.portrait);
+                }
+                a.render_once();
+            }
+        })?;
+        img.set_src(&atlas_url);
+    }
 
     // --- Wire dock & modal buttons ---
     {

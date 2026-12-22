@@ -40,7 +40,7 @@ pub const EXPECTED_SKILL_COUNT: usize = 104;
 /// module's wasm-bindgen glue and its `.wasm`, which the page hands the glue
 /// by its own fingerprinted URL). favicon.svg and the fonts are linked
 /// without one. An asset not on disk is linked without a fingerprint.
-pub const VERSIONED_ASSETS: [&str; 11] = [
+pub const VERSIONED_ASSETS: [&str; 12] = [
     "styles.css",
     "landing.css",
     "graph.css",
@@ -48,6 +48,7 @@ pub const VERSIONED_ASSETS: [&str; 11] = [
     "site.js",
     "graph.js",
     "icons.svg",
+    "atelier-atlas.png",
     "atelier_web.js",
     "atelier_web_bg.wasm",
     "atelier_graph.js",

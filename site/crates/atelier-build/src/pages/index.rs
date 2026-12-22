@@ -257,7 +257,7 @@ fn hero(ctx: &PageCtx, graph: &BannerSummary, mods: &[String]) -> String {
     };
     format!(
         r##"<section class="hero">
-  <div class="courtyard" data-courtyard>
+  <div class="courtyard" data-courtyard data-atlas="{atlas_url}">
     <canvas class="courtyard__canvas" aria-label="Interactive isometric autumn courtyard of TBaguette’s Atelier"></canvas>
     <div class="courtyard__controls" role="toolbar" aria-label="Courtyard controls">
       <span class="courtyard__hint" aria-hidden="true">WASD / Click</span>
@@ -295,6 +295,7 @@ fn hero(ctx: &PageCtx, graph: &BannerSummary, mods: &[String]) -> String {
   </div>
 </section>"##,
         card = unfold::card(ctx, &unfold::CURRENT),
+        atlas_url = ctx.asset_url("atelier-atlas.png"),
         headline = escape_html(strings::HERO_HEADLINE),
         install = install_frame(ctx, true),
         lede = escape_html(&lede),

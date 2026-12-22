@@ -6,10 +6,9 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::*;
 use web_sys::{
     CanvasRenderingContext2d, Document, DomParser, Element, HtmlCanvasElement, HtmlElement,
-    SupportedType,
+    HtmlImageElement, SupportedType,
 };
 
-use super::atlas::{ATLAS_SIZE, crop_cell};
 use super::world::{
     CodexState, FAMILY_COLORS, MapId, MOD_COLORS, MOD_LABELS, MOD_SLUGS, mod_pos, shelf_pos,
 };
@@ -229,34 +228,34 @@ pub fn save_codex(codex: &CodexState) {
     }
 }
 
-/// Paints a crisp 32x32 pixel portrait cell from the procedural atlas onto a 2D `<canvas>`.
-pub fn paint_portrait(canvas: &HtmlCanvasElement, atlas: &[u8], ox: usize, oy: usize) {
-    canvas.set_width(32);
-    canvas.set_height(32);
+/// Blits a crisp GBA portrait sub-rect from `atelier-atlas.png` onto the dialogue `<canvas>`.
+pub fn paint_portrait(
+    canvas: &HtmlCanvasElement,
+    atlas_img: Option<&HtmlImageElement>,
+    rect: (f64, f64, f64, f64),
+) {
+    let (sx, sy, sw, sh) = rect;
+    canvas.set_width(64);
+    canvas.set_height(64);
     let Ok(Some(raw)) = canvas.get_context("2d") else {
         return;
     };
     let Ok(ctx) = raw.dyn_into::<CanvasRenderingContext2d>() else {
         return;
     };
-    ctx.clear_rect(0.0, 0.0, 32.0, 32.0);
-    let cell = crop_cell(atlas, ox, oy, 32, 32);
-    // Double-check bounds to match ATLAS_SIZE
-    debug_assert_eq!(atlas.len(), ATLAS_SIZE * ATLAS_SIZE * 4);
-    for y in 0..32usize {
-        for x in 0..32usize {
-            let i = (y * 32 + x) * 4;
-            let a = cell[i + 3];
-            if a < 20 {
-                continue;
-            }
-            let r = cell[i];
-            let g = cell[i + 1];
-            let b = cell[i + 2];
-            ctx.set_fill_style_str(&format!("rgb({r},{g},{b})"));
-            ctx.fill_rect(x as f64, y as f64, 1.0, 1.0);
-        }
-    }
+    ctx.set_image_smoothing_enabled(false);
+    ctx.clear_rect(0.0, 0.0, 64.0, 64.0);
+    let Some(img) = atlas_img else {
+        return;
+    };
+    let scale = (60.0 / sw.max(sh)).max(0.1);
+    let dw = sw * scale;
+    let dh = sh * scale;
+    let dx = (64.0 - dw) * 0.5;
+    let dy = 64.0 - dh - 2.0;
+    let _ = ctx.draw_image_with_html_image_element_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
+        img, sx, sy, sw, sh, dx, dy, dw, dh,
+    );
 }
 
 /// Draws the pixel-art overhead World Map of the Village (left) + Grand Grimoire Library (right).

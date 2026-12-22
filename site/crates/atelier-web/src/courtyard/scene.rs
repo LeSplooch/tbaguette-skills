@@ -1,21 +1,19 @@
-//! Multi-zone 3D isometric HD-2D scene builder, follow camera, fade warps, particles,
-//! dynamic colored point lights, and exact orthographic pick/project transforms —
-//! pure Rust with zero browser calls so all geometry and camera invariants run natively on host.
+//! Multi-zone 3D isometric Game Boy Advance HD-2D scene builder, follow camera, fade warps,
+//! particles, dynamic colored point lights, and exact orthographic pick/project transforms.
 
 use super::atlas::*;
 use super::world::{
-    District, FAMILY_COLORS, Interactable, MOD_COLORS, MapId, Spot, WARP_COURTYARD,
+    District, FAMILY_COLORS, Interactable, MOD_COLORS, MapId, NpcId, Spot, WARP_COURTYARD,
     WARP_DOOR_OUT, WARP_LIBRARY, WarpTarget, bounds_for, collides_on, mod_pos, nearest_spot,
     shelf_pos,
 };
 
 /// One textured quad vertex: `pos(3), uv(2), tint(3), flags(2)` = 10 floats.
 /// - `flags.x`: emissive boost (`0.0` normal lit surface, `1.0` self-lit glowing surface).
-/// - `flags.y`: puddle/sheen mask (`0.0` normal, `1.0` blends planar mirror reflection pass).
+/// - `flags.y`: puddle mask (`0.0` normal, `1.0` blends planar mirror reflection pass).
 pub const FLOATS_PER_VERTEX: usize = 10;
 
 pub const CAMERA_RIGHT: [f32; 3] = [0.707_106_77, 0.0, -0.707_106_77];
-/// Classic SNES 2:1 dimetric pitch (~29.5 deg elevation, look from +X +Y +Z toward origin).
 pub const CAMERA_SIN_P: f32 = 0.50;
 pub const CAMERA_COS_P: f32 = 0.866_025_4;
 
@@ -29,7 +27,7 @@ pub struct Particle {
     pub vz: f32,
     pub phase: f32,
     pub size: f32,
-    pub kind: u8, // 0 = maple leaf, 1 = smoke puff, 2 = lantern spark, 3 = warp burst star
+    pub kind: u8, // 0 = maple leaf, 1 = smoke puff, 2 = lantern spark
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,6 +41,7 @@ pub struct WorldState {
     pub time: f32,
     pub map: MapId,
     pub district: District,
+    pub outfit: Outfit,
     pub baker_x: f32,
     pub baker_z: f32,
     pub cam_x: f32,
@@ -68,10 +67,9 @@ pub struct WorldState {
 }
 
 impl WorldState {
-    pub fn new(start_day: bool) -> Self {
-        let mut particles = Vec::with_capacity(96);
-        // 44 drifting autumn maple leaves across the village
-        for i in 0..44u32 {
+    pub fn new(start_day: bool, outfit: Outfit) -> Self {
+        let mut particles = Vec::with_capacity(84);
+        for i in 0..38u32 {
             let fx = ((i * 73) % 100) as f32 / 100.0;
             let fy = ((i * 41) % 100) as f32 / 100.0;
             let fz = ((i * 29) % 100) as f32 / 100.0;
@@ -83,26 +81,24 @@ impl WorldState {
                 vy: -0.42 - (i % 4) as f32 * 0.08,
                 vz: 0.25 + (i % 5) as f32 * 0.07,
                 phase: i as f32 * 0.71,
-                size: 0.24 + (i % 2) as f32 * 0.07,
+                size: 0.26 + (i % 2) as f32 * 0.06,
                 kind: 0,
             });
         }
-        // 10 brick-oven smoke puffs rising over Hearth Square
         for i in 0..10u32 {
             particles.push(Particle {
-                x: -10.7,
-                y: 2.8 + (i as f32) * 0.45,
-                z: -0.7,
-                vx: 0.18,
+                x: -10.8,
+                y: 3.1 + (i as f32) * 0.45,
+                z: -0.8,
+                vx: 0.16,
                 vy: 0.56,
                 vz: 0.08,
                 phase: i as f32 * 1.13,
-                size: 0.32 + (i as f32) * 0.032,
+                size: 0.36 + (i as f32) * 0.04,
                 kind: 1,
             });
         }
-        // 28 warm golden lantern ember motes / library dust motes
-        for i in 0..28u32 {
+        for i in 0..24u32 {
             let fx = ((i * 53) % 100) as f32 / 100.0;
             let fz = ((i * 37) % 100) as f32 / 100.0;
             particles.push(Particle {
@@ -113,7 +109,7 @@ impl WorldState {
                 vy: 0.18 + (i % 3) as f32 * 0.07,
                 vz: 0.0,
                 phase: i as f32 * 0.9,
-                size: 0.19,
+                size: 0.22,
                 kind: 2,
             });
         }
@@ -123,6 +119,7 @@ impl WorldState {
             time: 0.0,
             map: start.map,
             district: District::Courtyard,
+            outfit,
             baker_x: start.x,
             baker_z: start.z,
             cam_x: start.x,
@@ -150,9 +147,7 @@ impl WorldState {
 
     pub fn set_walk_target(&mut self, x: f32, z: f32) {
         let (min_x, max_x, min_z, max_z) = bounds_for(self.map);
-        let cx = x.clamp(min_x, max_x);
-        let cz = z.clamp(min_z, max_z);
-        self.target = Some((cx, cz));
+        self.target = Some((x.clamp(min_x, max_x), z.clamp(min_z, max_z)));
         self.target_spot = None;
     }
 
@@ -202,8 +197,6 @@ impl WorldState {
         self.burst_timer = 0.95;
     }
 
-    /// Steps physics, follow camera, warp fade, and particles.
-    /// Returns `(arrived_interactable, entered_new_district, warp_completed)`.
     pub fn step(&mut self, dt: f32) -> (Option<Interactable>, Option<District>, bool) {
         let dt = dt.clamp(0.0, 0.08);
         self.time += dt;
@@ -238,14 +231,12 @@ impl WorldState {
 
         let mut arrived: Option<Interactable> = None;
 
-        // Immediate interaction when clicking a spot we already stand beside.
         if self.target.is_none()
             && let Some(spot) = self.target_spot.take()
         {
             arrived = Some(spot.id);
         }
 
-        // Isometric WASD/Arrow direction mapped back to world X/Z.
         let mut kx = 0.0_f32;
         let mut kz = 0.0_f32;
         if self.keys[0] { kx -= 1.0; kz -= 1.0; }
@@ -297,7 +288,6 @@ impl WorldState {
             self.walk_phase += dt * 8.4;
         }
 
-        // Smooth camera follow clamped softly inside the active map.
         let lerp_t = (dt * 6.5).min(1.0);
         let (target_cx, target_cz) = match self.map {
             MapId::Village => (
@@ -320,7 +310,6 @@ impl WorldState {
             None
         };
 
-        // Walking onto the cottage doorway or library exit mat triggers automatic transition!
         if self.exit_cooldown <= 0.0 && self.fade_phase == FadePhase::None && arrived.is_none() {
             match self.map {
                 MapId::Village => {
@@ -338,7 +327,6 @@ impl WorldState {
 
         self.near_spot = nearest_spot(self.map, self.baker_x, self.baker_z);
 
-        // Animate drifting leaves, oven smoke puffs, and golden embers/dust.
         for p in &mut self.particles {
             match p.kind {
                 0 => {
@@ -355,12 +343,12 @@ impl WorldState {
                     p.y += p.vy * dt;
                     p.x += (p.vx + (self.time * 1.3 + p.phase).sin() * 0.12) * dt;
                     p.z += p.vz * dt;
-                    p.size = 0.22 + (p.y - 2.6).max(0.0) * 0.07;
-                    if p.y > 7.2 {
-                        p.y = 2.7;
-                        p.x = -10.7;
-                        p.z = -0.7;
-                        p.size = 0.22;
+                    p.size = 0.24 + (p.y - 3.0).max(0.0) * 0.08;
+                    if p.y > 7.4 {
+                        p.y = 3.0;
+                        p.x = -10.8;
+                        p.z = -0.8;
+                        p.size = 0.24;
                     }
                 }
                 _ => {
@@ -402,55 +390,45 @@ impl WorldState {
         }
     }
 
-    /// 8 dynamic colored point lights: positions `[x, y, z, intensity]` + RGB colors `[r, g, b]`.
     pub fn lights(&self) -> ([[f32; 4]; 8], [[f32; 3]; 8]) {
-        let flick = 1.0 + (self.time * 9.5).sin() * 0.06 + (self.time * 15.1).cos() * 0.03;
-        let warm = [1.0, 0.68, 0.30];
-        let gold = [1.0, 0.82, 0.38];
+        let flick = 1.0 + (self.time * 9.5).sin() * 0.05 + (self.time * 15.1).cos() * 0.03;
+        let warm = [1.0, 0.72, 0.34];
+        let gold = [1.0, 0.84, 0.42];
         match self.map {
-            MapId::Village => {
-                let pos = [
-                    // 0: Baker-mage handheld lantern
-                    [self.baker_x - 0.18, 0.85, self.baker_z + 0.18, 0.85 * flick],
-                    // 1: Center Crumb magic floor sigil
-                    [-0.35, 0.55, -0.45, 0.85 + self.sigil_pulse * 0.65],
-                    // 2: Cottage doorway porch light
-                    [0.75, 2.05, -3.45, 0.72 * (1.0 + (self.time * 6.0).sin() * 0.03)],
-                    // 3: Hearth brick oven fire
-                    [-9.65, 1.05, -0.75, (1.25 + self.oven_flare * 0.65) * flick],
-                    // 4: Install scroll lectern glow
-                    [-8.6, 1.35, 3.6, 0.75 * flick],
-                    // 5: Mod Forge climb crown crystal
-                    [10.1, 1.85, -3.5, 0.95 + (self.time * 3.1).sin() * 0.14],
-                    // 6: Mod Forge front pedestals
+            MapId::Village => (
+                [
+                    [self.baker_x - 0.18, 0.85, self.baker_z + 0.18, 0.90 * flick],
+                    [-0.35, 0.55, -0.45, 0.92 + self.sigil_pulse * 0.65],
+                    [0.75, 2.05, -3.45, 0.78 * (1.0 + (self.time * 6.0).sin() * 0.03)],
+                    [-9.65, 1.15, -0.75, (1.28 + self.oven_flare * 0.65) * flick],
+                    [-8.6, 1.45, 3.6, 0.76 * flick],
+                    [10.1, 1.95, -3.5, 0.98 + (self.time * 3.1).sin() * 0.14],
                     [10.35, 1.45, 0.95, 0.85],
-                    // 7: Excuses Garden lantern
                     [0.2, 2.0, 7.6, 0.85 * flick],
-                ];
-                let cols = [
+                ],
+                [
                     warm,
                     gold,
                     warm,
-                    [1.0, 0.56, 0.24],
+                    [1.0, 0.58, 0.26],
                     gold,
                     MOD_COLORS[6],
                     MOD_COLORS[1],
-                    [1.0, 0.62, 0.34],
-                ];
-                (pos, cols)
-            }
-            MapId::Library => {
-                let pos = [
-                    [self.baker_x - 0.18, 0.85, self.baker_z + 0.18, 0.82 * flick],
+                    [1.0, 0.64, 0.36],
+                ],
+            ),
+            MapId::Library => (
+                [
+                    [self.baker_x - 0.18, 0.85, self.baker_z + 0.18, 0.86 * flick],
                     [-4.6, 2.2, -3.2, 0.82],
                     [4.6, 2.2, -3.2, 0.82],
                     [-4.6, 2.2, 2.4, 0.82],
                     [4.6, 2.2, 2.4, 0.82],
-                    [0.0, 2.1, -3.8, 0.95 * flick],
+                    [0.0, 2.1, -3.8, 0.98 * flick],
                     [0.0, 1.2, 6.4, 0.80],
-                    [0.0, 3.4, -5.2, 0.72],
-                ];
-                let cols = [
+                    [0.0, 3.4, -5.2, 0.75],
+                ],
+                [
                     warm,
                     FAMILY_COLORS[1],
                     FAMILY_COLORS[7],
@@ -458,15 +436,13 @@ impl WorldState {
                     FAMILY_COLORS[9],
                     gold,
                     warm,
-                    [0.98, 0.84, 0.58],
-                ];
-                (pos, cols)
-            }
+                    [0.98, 0.86, 0.60],
+                ],
+            ),
         }
     }
 }
 
-/// Converts normalized viewport coordinates `nx, ny` in `[-1, 1]` (`ny` up) to ground `(x, z)`.
 pub fn pick_ground(nx: f32, ny: f32, half_w: f32, half_h: f32, focus: [f32; 3]) -> (f32, f32) {
     let sx = nx * half_w;
     let sy = ny * half_h;
@@ -478,7 +454,6 @@ pub fn pick_ground(nx: f32, ny: f32, half_w: f32, half_h: f32, focus: [f32; 3]) 
     (x, z)
 }
 
-/// Exact forward projection from world `(wx, wy, wz)` to NDC `(nx, ny)` in `[-1, 1]`.
 pub fn project_world_to_ndc(
     wx: f32,
     wy: f32,
@@ -496,19 +471,16 @@ pub fn project_world_to_ndc(
     (sx / half_w, sy / half_h)
 }
 
-/// Camera focus smoothly tracks `state.cam_x / cam_z` so the whole village or library
-/// stays richly framed at full-viewport size with crisp SNES pixel scale.
 pub fn camera_focus_for(state: &WorldState, aspect: f32) -> ([f32; 3], f32, f32) {
-    let half_h = if aspect < 0.9 { 5.4 } else { 5.55 };
+    let half_h = if aspect < 0.9 { 5.45 } else { 5.65 };
     let half_w = half_h * aspect.max(0.55);
     let shift_y = match state.map {
-        MapId::Village => 0.85,
-        MapId::Library => 1.05,
+        MapId::Village => 0.95,
+        MapId::Library => 1.15,
     };
     ([state.cam_x, shift_y, state.cam_z], half_w, half_h)
 }
 
-/// Builds the full active-map vertex buffer.
 pub fn build_geometry(state: &WorldState, mirror_pass: bool, out: &mut Vec<f32>) {
     out.clear();
     let y_sign = if mirror_pass { -1.0 } else { 1.0 };
@@ -552,25 +524,29 @@ fn quad(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn box_faces(
+fn ground_decal(
     out: &mut Vec<f32>,
-    x0: f32,
-    y0: f32,
-    z0: f32,
-    x1: f32,
-    y1: f32,
-    z1: f32,
-    y_sign: f32,
-    uv_top: UvRect,
-    uv_front: UvRect,
-    uv_side: UvRect,
+    cx: f32,
+    y: f32,
+    cz: f32,
+    rx: f32,
+    rz: f32,
+    uv: UvRect,
+    tint: [f32; 3],
     emissive: f32,
+    puddle: f32,
 ) {
-    let ya = y0 * y_sign;
-    let yb = y1 * y_sign;
-    quad(out, [x0, yb, z1], [x1, yb, z1], [x1, yb, z0], [x0, yb, z0], uv_top, [1.06, 1.03, 1.0], emissive * 0.4, 0.0);
-    quad(out, [x0, ya, z1], [x1, ya, z1], [x1, yb, z1], [x0, yb, z1], uv_front, [0.95, 0.91, 0.89], emissive, 0.0);
-    quad(out, [x1, ya, z1], [x1, ya, z0], [x1, yb, z0], [x1, yb, z1], uv_side, [0.78, 0.75, 0.78], emissive, 0.0);
+    quad(
+        out,
+        [cx - rx, y, cz + rz],
+        [cx + rx, y, cz + rz],
+        [cx + rx, y, cz - rz],
+        [cx - rx, y, cz - rz],
+        uv,
+        tint,
+        emissive,
+        puddle,
+    );
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -601,31 +577,40 @@ fn billboard(
     push_vert(out, [cx - rx, y1, cz - rz], u0, uv.v0, tint, emissive, 0.0);
 }
 
-fn is_puddle_tile(x: i32, z: i32) -> bool {
-    matches!(
-        (x, z),
-        (1, -2) | (2, -2) | (3, -1) | (2, 1) | (1, 2) | (-2, 2) | (-1, 3) | (-7, -1) | (-6, 2) | (1, 6) | (-1, 7) | (2, 6)
-    )
+fn shadow(out: &mut Vec<f32>, cx: f32, cz: f32, rx: f32, rz: f32, mirror_pass: bool) {
+    if !mirror_pass {
+        ground_decal(out, cx, 0.014, cz, rx, rz, UV_SHADOW, [1.0, 1.0, 1.0], 0.0, 0.0);
+    }
 }
 
 fn emit_baker(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut Vec<f32>) {
-    let baker_uv = if state.walking {
-        if ((state.walk_phase) as u32) % 2 == 0 {
-            UV_BAKER_WALK_A
-        } else {
-            UV_BAKER_WALK_B
-        }
+    shadow(out, state.baker_x, state.baker_z, 0.65, 0.42, mirror_pass);
+    let frame = if state.walking {
+        1 + ((state.walk_phase as u8) % 2)
     } else {
-        UV_BAKER_IDLE
+        0
     };
+    let uv = uv_baker(state.outfit, frame);
     let hop = if state.walking {
         state.walk_phase.sin().abs() * 0.11
     } else {
-        (state.time * 2.8).sin() * 0.025
+        (state.time * 2.6).sin() * 0.02
     };
-    billboard(out, state.baker_x, hop, state.baker_z, 1.55, 1.55, baker_uv, state.facing_right, y_sign, [1.04, 0.99, 0.94], 0.16);
+    // Generated Baker-Mage faces 3/4 front-left by default; flip horizontally when walking right.
+    billboard(
+        out,
+        state.baker_x,
+        0.025 + hop,
+        state.baker_z,
+        1.78,
+        1.78,
+        uv,
+        state.facing_right,
+        y_sign,
+        [1.03, 1.0, 0.97],
+        0.10,
+    );
 
-    // Golden sparkle burst on teleport/stamp unlock!
     if !mirror_pass && state.burst_timer > 0.0 {
         let p = 1.0 - state.burst_timer;
         for i in 0..8u32 {
@@ -634,203 +619,208 @@ fn emit_baker(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut Vec<
             let sx = state.baker_x + a.cos() * r;
             let sz = state.baker_z + a.sin() * r;
             let sy = 0.4 + p * 1.35 + (i % 2) as f32 * 0.25;
-            let sz_s = 0.34 * state.burst_timer.min(1.0);
-            billboard(out, sx, sy, sz, sz_s, sz_s, UV_STAR_STAMP, false, 1.0, [1.3, 1.15, 0.85], 1.0);
+            let sz_s = 0.36 * state.burst_timer.min(1.0);
+            billboard(out, sx, sy, sz, sz_s, sz_s, UV_STAR_STAMP, false, 1.0, [1.25, 1.15, 0.85], 1.0);
         }
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn emit_npc(
     out: &mut Vec<f32>,
     time: f32,
     cx: f32,
     cz: f32,
-    uv: UvRect,
+    npc: NpcId,
     flip_x: bool,
     marker_uv: UvRect,
     y_sign: f32,
     mirror_pass: bool,
 ) {
+    shadow(out, cx, cz, 0.65, 0.42, mirror_pass);
     let breathe = (time * 2.2 + cx * 0.7).sin() * 0.02;
-    billboard(out, cx, breathe, cz, 1.52, 1.52, uv, flip_x, y_sign, [1.02, 0.98, 0.95], 0.10);
+    billboard(
+        out,
+        cx,
+        0.025 + breathe,
+        cz,
+        1.82,
+        1.82,
+        uv_npc(npc),
+        flip_x,
+        y_sign,
+        [1.02, 1.0, 0.98],
+        0.08,
+    );
     if !mirror_pass {
-        let bob = (time * 3.4 + cz).sin() * 0.07;
-        billboard(out, cx, 1.62 + bob, cz, 0.56, 0.56, marker_uv, false, 1.0, [1.18, 1.12, 0.96], 0.85);
+        let bob = (time * 3.2 + cz).sin() * 0.06;
+        billboard(out, cx, 1.88 + bob, cz, 0.56, 0.56, marker_uv, false, 1.0, [1.14, 1.1, 0.98], 0.82);
     }
 }
 
 fn build_village(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut Vec<f32>) {
     if !mirror_pass {
-        for z in -9..=12 {
-            for x in -15..=15 {
-                let fx = x as f32;
-                let fz = z as f32;
-                let in_plaza = (-4..=4).contains(&x) && (-4..=4).contains(&z);
-                let in_hearth = (-13..=-4).contains(&x) && (-4..=5).contains(&z);
-                let in_forge = (5..=13).contains(&x) && (-5..=4).contains(&z);
-                let in_garden = (-6..=6).contains(&x) && (5..=10).contains(&z);
+        // 2x2 world-unit seamless GBA tiles for calm, low-repetition stone paving!
+        for tz in -5..=6 {
+            for tx in -8..=7 {
+                let x0 = tx as f32 * 2.0;
+                let z0 = tz as f32 * 2.0;
+                let cx = x0 + 1.0;
+                let cz = z0 + 1.0;
+                let in_plaza = (-4.8..=4.8).contains(&cx) && (-4.8..=4.8).contains(&cz);
+                let in_hearth = (-13.2..=-4.6).contains(&cx) && (-4.6..=5.4).contains(&cz);
+                let in_forge = (4.6..=13.4).contains(&cx) && (-5.4..=4.6).contains(&cz);
+                let in_garden = (-6.2..=6.4).contains(&cx) && (4.6..=10.8).contains(&cz);
                 let paved = in_plaza || in_hearth || in_forge || in_garden;
-                let puddle = paved && is_puddle_tile(x, z);
                 let uv = if !paved {
                     UV_GRASS
-                } else if in_forge && x >= 7 && z <= 2 {
-                    UV_STONE_CAP
-                } else if puddle {
-                    UV_PUDDLE
-                } else if ((x * 7 + z * 13) & 3) == 0 {
-                    UV_COBBLE_LEAF
+                } else if in_forge && cx >= 7.0 && cz <= 2.4 {
+                    UV_FORGE_SLATE
                 } else {
                     UV_COBBLE
                 };
                 let tint = if !paved {
-                    [0.82, 0.86, 0.74]
-                } else if in_forge && x >= 7 && z <= 2 {
-                    [0.86, 0.82, 0.94]
+                    [0.92, 0.94, 0.88]
                 } else {
-                    [0.95, 0.92, 0.96]
+                    [0.98, 0.96, 1.0]
                 };
-                quad(out, [fx, 0.0, fz + 1.0], [fx + 1.0, 0.0, fz + 1.0], [fx + 1.0, 0.0, fz], [fx, 0.0, fz], uv, tint, 0.0, if puddle { 1.0 } else { 0.0 });
+                quad(out, [x0, 0.0, z0 + 2.0], [x0 + 2.0, 0.0, z0 + 2.0], [x0 + 2.0, 0.0, z0], [x0, 0.0, z0], uv, tint, 0.0, 0.0);
             }
         }
 
-        // Central Illuminated "The Crumb" floor sigil
-        let pulse = 0.85 + (state.time * 2.4).sin() * 0.12 + state.sigil_pulse * 0.9;
-        let (sx, sz, r) = (-0.35, -0.45, 2.0);
-        quad(
+        // Hand-placed organic wet puddles with planar mirror reflection pass!
+        for (px, pz, rx, rz) in [
+            (2.4, -2.0, 1.15, 0.78),
+            (2.8, 2.3, 1.05, 0.72),
+            (-2.6, 2.8, 1.1, 0.75),
+            (-7.2, -1.8, 1.0, 0.68),
+            (1.6, 6.4, 1.1, 0.72),
+        ] {
+            ground_decal(out, px, 0.011, pz, rx, rz, UV_PUDDLE, [1.0, 1.0, 1.0], 0.0, 1.0);
+        }
+
+        // Luminous Golden "The Crumb" floor sigil
+        let pulse = 0.92 + (state.time * 2.2).sin() * 0.10 + state.sigil_pulse * 0.65;
+        ground_decal(
             out,
-            [sx - r, 0.02, sz + r],
-            [sx + r, 0.02, sz + r],
-            [sx + r, 0.02, sz - r],
-            [sx - r, 0.02, sz - r],
+            -0.35,
+            0.02,
+            -0.45,
+            2.25,
+            2.25,
             UV_CRUMB_SIGIL,
-            [1.0 * pulse.min(1.5), 0.9 * pulse.min(1.4), 0.65],
-            0.95,
+            [1.08 * pulse.min(1.45), 0.98 * pulse.min(1.38), 0.82],
+            0.96,
             0.0,
         );
     }
 
-    // --- 1. Central Atelier Cottage (door enters Grand Grimoire Library!) ---
-    box_faces(out, -4.0, 0.0, -7.2, 5.1, 2.75, -4.0, y_sign, UV_STONE_CAP, UV_STUCCO, UV_STUCCO_BRACE, 0.0);
-    box_faces(out, -4.05, 0.0, -7.25, 5.15, 0.42, -3.95, y_sign, UV_STONE_CAP, UV_STONE_WALL, UV_STONE_WALL, 0.0);
-    box_faces(out, -4.1, 2.65, -7.25, 5.2, 3.85, -3.92, y_sign, UV_ROOF, UV_STUCCO_BRACE, UV_STUCCO_BRACE, 0.0);
-
-    // Arched door with warm portal shimmer inviting the player inside!
-    quad(out, [0.15, 0.0, -3.91], [1.4, 0.0, -3.91], [1.4, 1.98 * y_sign, -3.91], [0.15, 1.98 * y_sign, -3.91], UV_DOOR, [1.0, 0.96, 0.92], 0.0, 0.0);
-    if !mirror_pass {
-        let shimmer = 0.68 + (state.time * 3.0).sin() * 0.16;
-        billboard(out, 0.77, 0.15, -3.72, 1.25, 1.85, UV_ARCH_GLOW, false, 1.0, [1.1 * shimmer, 0.98 * shimmer, 0.75], 0.92);
-    }
-
-    let win_glow = 0.88 + (state.time * 1.9).sin() * 0.05;
-    for wx in [-3.1, -1.65, 2.1, 3.65] {
-        quad(out, [wx, 0.85 * y_sign, -3.90], [wx + 1.05, 0.85 * y_sign, -3.90], [wx + 1.05, 2.15 * y_sign, -3.90], [wx, 2.15 * y_sign, -3.90], UV_WINDOW, [1.15 * win_glow, 1.02 * win_glow, 0.85], 0.92, 0.0);
-    }
-    quad(out, [0.45, 3.35 * y_sign, -3.86], [1.5, 3.35 * y_sign, -3.86], [1.5, 4.45 * y_sign, -3.86], [0.45, 4.45 * y_sign, -3.86], UV_WINDOW_DORMER, [1.12 * win_glow, 1.0 * win_glow, 0.84], 0.88, 0.0);
-
-    // Pitched slate-shingle roof + chimney
-    box_faces(out, -4.35, 3.65, -7.45, 5.45, 4.25, -3.65, y_sign, UV_ROOF, UV_ROOF, UV_ROOF, 0.0);
-    box_faces(out, -4.25, 4.2, -7.25, 5.35, 4.78, -4.05, y_sign, UV_ROOF, UV_ROOF, UV_ROOF, 0.0);
-    box_faces(out, -4.15, 4.72, -7.0, 5.25, 5.25, -4.5, y_sign, UV_ROOF, UV_ROOF, UV_ROOF, 0.0);
-    box_faces(out, -4.05, 5.2, -6.7, 5.15, 5.65, -4.95, y_sign, UV_ROOF, UV_ROOF, UV_ROOF, 0.0);
-    box_faces(out, -3.45, 4.8, -6.65, -2.55, 6.45, -5.75, y_sign, UV_STONE_CAP, UV_STONE_WALL, UV_STONE_WALL, 0.0);
-
-    // Bench & bakery tray outside cottage
-    box_faces(out, -1.75, 0.0, -3.82, -0.2, 0.42, -3.32, y_sign, UV_WOOD_PLANK, UV_WOOD_PLANK, UV_WOOD_PLANK, 0.0);
-    box_faces(out, 2.75, 0.0, -3.65, 4.45, 0.72, -2.95, y_sign, UV_LOAF_TRAY, UV_WOOD_PLANK, UV_WOOD_PLANK, 0.0);
+    // --- 1. Central Hero Atelier Bakery Cottage (flipped so door & windows face down-left!) ---
+    shadow(out, 0.75, -4.6, 4.7, 1.8, mirror_pass);
+    billboard(out, 0.75, 0.0, -5.25, 9.8, 7.84, UV_COTTAGE, true, y_sign, [1.02, 0.99, 0.96], 0.16);
 
     // --- 2. West: Hearth & Oven Square + Guild Install Desk ---
-    let fire_glow = 0.92 + state.oven_flare * 0.55 + (state.time * 10.2).sin() * 0.08;
-    box_faces(out, -11.9, 0.0, -1.9, -9.55, 2.05, 0.35, y_sign, UV_STONE_CAP, UV_STONE_WALL, UV_OVEN_STONE, 0.0);
-    quad(out, [-9.53, 0.0, 0.35], [-9.53, 0.0, -1.9], [-9.53, 2.02 * y_sign, -1.9], [-9.53, 2.02 * y_sign, 0.35], UV_OVEN_STONE, [1.18 * fire_glow, 1.0 * fire_glow, 0.88], 0.55, 0.0);
-    box_faces(out, -11.35, 2.02, -1.35, -10.15, 3.35, -0.15, y_sign, UV_STONE_CAP, UV_STONE_WALL, UV_STONE_WALL, 0.0);
+    shadow(out, -10.7, -0.7, 2.1, 1.3, mirror_pass);
+    billboard(out, -10.7, 0.0, -0.75, 4.2, 4.2, UV_OVEN, false, y_sign, [1.03, 0.98, 0.94], 0.24);
 
-    // Low stone border along far-west edge
-    box_faces(out, -13.6, 0.0, -4.8, -12.95, 1.25, 5.2, y_sign, UV_STONE_CAP, UV_STONE_WALL, UV_STONE_WALL, 0.0);
-    // Hearth Bulletin Board (Fresh + Update Notes)
-    billboard(out, -10.2, 0.0, -3.2, 2.1, 2.1, UV_NOTICE_BOARD, false, y_sign, [1.04, 0.98, 0.92], 0.14);
-    // Guild Install Counter & Glowing Scroll Stand
-    box_faces(out, -9.6, 0.0, 3.7, -7.6, 0.88, 4.45, y_sign, UV_WOOD_PLANK, UV_CRATE, UV_WOOD_PLANK, 0.0);
-    billboard(out, -8.6, 0.65, 3.95, 1.45, 1.45, UV_SCROLL_STAND, false, y_sign, [1.18, 1.12, 0.96], 0.45);
-    // Bread barrel & crates
-    billboard(out, -8.8, 0.0, 1.25, 1.2, 1.2, UV_BREAD_BARREL, false, y_sign, [1.0, 0.96, 0.9], 0.0);
-    billboard(out, -11.2, 0.0, 2.6, 1.0, 1.0, UV_EASEL, false, y_sign, [1.0, 0.96, 0.92], 0.0);
+    shadow(out, -10.2, -3.2, 1.4, 0.7, mirror_pass);
+    billboard(out, -10.2, 0.0, -3.2, 2.7, 2.7, UV_NOTICE_BOARD, false, y_sign, [1.02, 0.99, 0.96], 0.08);
 
-    let flame_uv = if ((state.time * 6.0) as u32) % 2 == 0 { UV_FLAME_A } else { UV_FLAME_B };
-    let f_scale = 0.88 + state.oven_flare * 0.42;
-    billboard(out, -9.35, 0.35, -0.78, 0.84 * f_scale, 0.84 * f_scale, flame_uv, false, y_sign, [1.3, 1.1, 0.85], 1.0);
-    if !mirror_pass {
-        let bob = (state.time * 2.2).sin() * 0.04;
-        billboard(out, -10.2, 2.28 + bob, -0.78, 1.55, 0.78, UV_FRESH_SIGN, false, y_sign, [1.12, 1.06, 0.96], 0.48);
-    }
+    shadow(out, -8.6, 3.85, 1.1, 0.7, mirror_pass);
+    billboard(out, -8.6, 0.0, 3.85, 2.15, 2.62, UV_SCROLL_STAND, false, y_sign, [1.06, 1.02, 0.96], 0.28);
 
-    // --- 3. East: Clockwork Mod Forge & 7 Climb Pedestals ---
-    // Decorative raised rear stone shelf + Golden Goal Arch crowning "moves"
-    box_faces(out, 7.6, 0.0, -5.1, 12.8, 0.45, -3.9, y_sign, UV_STONE_CAP, UV_STONE_WALL, UV_STONE_WALL, 0.0);
-    billboard(out, 10.1, 0.25, -4.4, 3.3, 2.15, UV_GOAL_ARCH, false, y_sign, [1.14, 1.08, 0.96], 0.48);
-    billboard(out, 6.2, 0.0, -2.5, 1.0, 1.0, UV_ANVIL, false, y_sign, [1.02, 1.0, 1.04], 0.05);
+    shadow(out, -8.8, 1.25, 0.72, 0.45, mirror_pass);
+    billboard(out, -8.8, 0.0, 1.25, 1.45, 1.9, UV_BREAD_BARREL, false, y_sign, [1.0, 0.98, 0.95], 0.05);
+
+    shadow(out, -11.3, 2.55, 0.7, 0.45, mirror_pass);
+    billboard(out, -11.3, 0.0, 2.55, 1.35, 1.76, UV_EASEL, false, y_sign, [1.0, 0.98, 0.95], 0.05);
+
+    // --- 3. East: Clockwork Mod Forge & 7 Glowing Rune Pedestals ---
+    shadow(out, 10.1, -4.4, 2.2, 0.8, mirror_pass);
+    billboard(out, 10.1, 0.0, -4.4, 4.4, 2.94, UV_GOAL_ARCH, false, y_sign, [1.06, 1.02, 0.96], 0.36);
+
+    shadow(out, 6.2, -2.5, 0.7, 0.45, mirror_pass);
+    billboard(out, 6.2, 0.0, -2.5, 1.45, 1.45, UV_ANVIL, false, y_sign, [1.0, 1.0, 1.02], 0.06);
 
     for (i, c) in MOD_COLORS.iter().enumerate() {
         let (mx, mz, _, _) = mod_pos(i);
-        let h = if i == 6 { 1.15 } else { 0.72 + (i % 3) as f32 * 0.14 };
-        box_faces(out, mx - 0.45, 0.0, mz - 0.45, mx + 0.45, h, mz + 0.45, y_sign, UV_MOD_PEDESTAL, UV_MOD_PEDESTAL, UV_MOD_PEDESTAL, 0.16);
-        let bob = (state.time * 2.8 + i as f32 * 0.9).sin() * 0.09;
-        billboard(out, mx, h + 0.12 + bob, mz, 0.85, 0.95, UV_CRYSTAL, false, y_sign, [c[0] * 1.25, c[1] * 1.25, c[2] * 1.25], 0.96);
+        let ph = if i == 6 { 1.85 } else { 1.48 };
+        let pw = ph * (64.0 / 84.0);
+        shadow(out, mx, mz, 0.75, 0.52, mirror_pass);
+        billboard(out, mx, 0.02, mz, pw, ph, UV_MOD_PEDESTAL, false, y_sign, [1.0, 1.0, 1.02], 0.14);
+        let bob = (state.time * 2.8 + i as f32 * 0.9).sin() * 0.08;
+        billboard(
+            out,
+            mx,
+            ph * 0.88 + bob,
+            mz,
+            0.78,
+            1.1,
+            UV_CRYSTAL,
+            false,
+            y_sign,
+            [c[0] * 1.25, c[1] * 1.25, c[2] * 1.25],
+            0.94,
+        );
     }
 
     // --- 4. South: Excuses Garden & Wardrobe Chest ---
-    billboard(out, 0.2, 0.0, 8.75, 2.25, 2.25, UV_NOTICE_BOARD, false, y_sign, [1.16, 0.86, 0.82], 0.16);
-    billboard(out, -3.9, 0.0, 7.65, 1.15, 1.15, UV_CHEST, false, y_sign, [1.08, 1.0, 0.92], 0.12);
-    // Low picket fence framing the south garden edge
-    for fx in [-5.8, -4.0, -2.2, 2.2, 4.0, 5.8] {
-        quad(out, [fx - 0.85, 0.0, 10.6], [fx + 0.85, 0.0, 10.6], [fx + 0.85, 0.95 * y_sign, 10.6], [fx - 0.85, 0.95 * y_sign, 10.6], UV_FENCE, [1.0, 0.95, 0.9], 0.0, 0.0);
+    shadow(out, 0.2, 8.75, 1.45, 0.7, mirror_pass);
+    billboard(out, 0.2, 0.0, 8.75, 2.85, 2.85, UV_EXCUSES_BOARD, false, y_sign, [1.05, 0.98, 0.95], 0.10);
+
+    shadow(out, -3.9, 7.65, 0.85, 0.55, mirror_pass);
+    billboard(out, -3.9, 0.0, 7.65, 1.65, 1.54, UV_CHEST, false, y_sign, [1.02, 1.0, 0.96], 0.08);
+
+    for fx in [-5.6, -3.8, -2.0, 2.4, 4.2, 6.0] {
+        quad(out, [fx - 0.9, 0.0, 10.6], [fx + 0.9, 0.0, 10.6], [fx + 0.9, 1.08 * y_sign, 10.6], [fx - 0.9, 1.08 * y_sign, 10.6], UV_FENCE, [1.0, 0.96, 0.92], 0.0, 0.0);
     }
 
-    // --- 5. Crossroads Signpost, Props, Lanterns & Autumn Maple Canopy ---
-    billboard(out, 3.7, 0.0, 3.6, 1.05, 1.9, UV_SIGNPOST, false, y_sign, [1.05, 1.0, 0.92], 0.1);
-    billboard(out, 2.25, 0.0, -3.55, 0.78, 0.78, UV_PUMPKIN, false, y_sign, [1.05, 0.98, 0.9], 0.08);
-    billboard(out, 2.75, 0.0, -3.28, 0.56, 0.56, UV_PUMPKIN, true, y_sign, [1.05, 0.98, 0.9], 0.08);
-    billboard(out, 1.72, 0.0, -3.45, 0.8, 0.8, UV_FLOUR_SACK, false, y_sign, [1.0, 0.96, 0.92], 0.0);
+    // --- 5. Crossroads Signpost, Hanging Lanterns, Bushes & Autumn Maples ---
+    shadow(out, 3.7, 3.6, 0.65, 0.42, mirror_pass);
+    billboard(out, 3.7, 0.0, 3.6, 1.42, 2.13, UV_SIGNPOST, false, y_sign, [1.02, 0.99, 0.96], 0.06);
 
-    let l_sway = (state.time * 2.1).sin() * 0.03;
+    let l_sway = (state.time * 2.0).sin() * 0.025;
     for (lx, ly, lz) in [
-        (-1.25, 1.85, -3.58),
-        (2.55, 1.85, -3.58),
-        (-5.2, 1.75, 3.4),
-        (5.4, 1.75, 3.4),
-        (-2.2, 1.75, 7.6),
-        (4.4, 1.75, 7.6),
+        (-5.2, 1.45, 3.4),
+        (5.4, 1.45, 3.4),
+        (-2.2, 1.45, 7.6),
+        (4.4, 1.45, 7.6),
     ] {
-        billboard(out, lx + l_sway, ly, lz, 0.64, 0.68, UV_LANTERN, false, y_sign, [1.2, 1.08, 0.9], 1.0);
+        billboard(out, lx + l_sway, ly, lz, 0.92, 1.46, UV_LANTERN, false, y_sign, [1.14, 1.08, 0.96], 0.85);
     }
 
     let trees = [
-        (-6.2, -5.6, 4.4, 4.4, UV_MAPLE_A),
-        (-12.6, -4.6, 4.2, 4.2, UV_MAPLE_B),
-        (-13.4, 4.2, 4.0, 4.0, UV_MAPLE_A),
-        (6.4, -5.8, 4.6, 4.6, UV_MAPLE_B),
-        (13.8, -3.8, 4.2, 4.2, UV_MAPLE_A),
-        (14.2, 4.6, 3.8, 3.8, UV_MAPLE_B),
-        (-7.4, 9.8, 3.8, 3.8, UV_MAPLE_B),
-        (7.6, 10.6, 3.9, 3.9, UV_MAPLE_A),
+        (-6.8, -5.8, 4.7, 5.15, UV_MAPLE_A),
+        (-13.0, -4.6, 4.4, 4.82, UV_MAPLE_B),
+        (-13.5, 4.6, 4.2, 4.60, UV_MAPLE_A),
+        (6.8, -5.8, 4.9, 5.38, UV_MAPLE_B),
+        (13.8, -3.6, 4.4, 4.82, UV_MAPLE_A),
+        (14.3, 4.8, 4.0, 4.38, UV_MAPLE_B),
+        (-7.6, 10.0, 4.1, 4.50, UV_MAPLE_B),
+        (7.8, 10.8, 4.2, 4.60, UV_MAPLE_A),
     ];
     for (tx, tz, w, h, uv) in trees {
-        billboard(out, tx, 0.0, tz, w, h, uv, false, y_sign, [0.98, 0.94, 0.90], 0.0);
+        shadow(out, tx, tz, w * 0.34, w * 0.22, mirror_pass);
+        billboard(out, tx, 0.0, tz, w, h, uv, false, y_sign, [0.99, 0.97, 0.95], 0.0);
     }
-    billboard(out, -5.1, 0.0, 6.2, 1.3, 1.3, UV_BUSH, false, y_sign, [1.0, 0.95, 0.92], 0.0);
-    billboard(out, 5.1, 0.0, 6.2, 1.3, 1.3, UV_BUSH, true, y_sign, [1.0, 0.95, 0.92], 0.0);
+    shadow(out, -5.1, 6.2, 0.85, 0.55, mirror_pass);
+    billboard(out, -5.1, 0.0, 6.2, 1.85, 1.5, UV_BUSH, false, y_sign, [1.0, 0.98, 0.95], 0.0);
+    shadow(out, 5.1, 6.2, 0.85, 0.55, mirror_pass);
+    billboard(out, 5.1, 0.0, 6.2, 1.85, 1.5, UV_BUSH, true, y_sign, [1.0, 0.98, 0.95], 0.0);
 
-    // --- 6. Mochi the Sleeping Cat + 4 Village NPCs ---
+    // --- 6. Mochi the Cat + All 5 Unique GBA NPCs ---
+    shadow(out, 2.25, 0.95, 0.62, 0.38, mirror_pass);
     let cat_uv = if ((state.time * 1.4) as u32) % 2 == 0 { UV_CAT_A } else { UV_CAT_B };
-    billboard(out, 2.25, 0.0, 0.95, 1.08, 1.08, cat_uv, false, y_sign, [1.02, 0.97, 0.92], 0.0);
+    billboard(out, 2.25, 0.02, 0.95, 1.24, 0.96, cat_uv, false, y_sign, [1.02, 1.0, 0.96], 0.05);
     if !mirror_pass && state.heart_timer > 0.0 {
         let hy = 0.95 + (2.8 - state.heart_timer) * 0.25;
-        billboard(out, 2.25, hy, 0.95, 0.64, 0.64, UV_HEART, false, 1.0, [1.2, 1.05, 1.1], 0.88);
+        billboard(out, 2.25, hy, 0.95, 0.68, 0.68, UV_HEART, false, 1.0, [1.2, 1.06, 1.1], 0.88);
     }
 
-    emit_npc(out, state.time, -2.1, -2.4, UV_NPC_MASTER, true, UV_EXCLAIM, y_sign, mirror_pass);
-    emit_npc(out, state.time, -7.5, -0.2, UV_NPC_PIP, true, UV_TALK, y_sign, mirror_pass);
-    emit_npc(out, state.time, 6.3, 1.6, UV_NPC_COG, false, UV_EXCLAIM, y_sign, mirror_pass);
-    emit_npc(out, state.time, 2.8, 7.5, UV_NPC_SAGE, false, UV_TALK, y_sign, mirror_pass);
+    emit_npc(out, state.time, -2.1, -2.4, NpcId::Master, true, UV_EXCLAIM, y_sign, mirror_pass);
+    emit_npc(out, state.time, -7.5, -0.2, NpcId::Pip, true, UV_TALK, y_sign, mirror_pass);
+    emit_npc(out, state.time, 6.3, 1.6, NpcId::Cog, false, UV_EXCLAIM, y_sign, mirror_pass);
+    emit_npc(out, state.time, 2.8, 7.5, NpcId::Karen, false, UV_TALK, y_sign, mirror_pass);
 
     // --- 7. Player Baker-Mage ---
     emit_baker(state, y_sign, mirror_pass, out);
@@ -839,11 +829,11 @@ fn build_village(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut V
     if !mirror_pass {
         for p in &state.particles {
             match p.kind {
-                0 => billboard(out, p.x, p.y, p.z, p.size, p.size, UV_LEAF, p.phase.sin() > 0.0, 1.0, [1.0, 0.92, 0.84], 0.08),
-                1 => billboard(out, p.x, p.y, p.z, p.size, p.size, UV_SMOKE, false, 1.0, [0.92, 0.88, 0.94], 0.05),
+                0 => billboard(out, p.x, p.y, p.z, p.size, p.size, UV_LEAF, p.phase.sin() > 0.0, 1.0, [1.0, 0.94, 0.88], 0.08),
+                1 => billboard(out, p.x, p.y, p.z, p.size, p.size, UV_SMOKE, false, 1.0, [0.95, 0.92, 0.96], 0.05),
                 _ => {
                     let tw = 0.7 + (state.time * 4.2 + p.phase).sin() * 0.3;
-                    billboard(out, p.x, p.y, p.z, p.size * tw, p.size * tw, UV_SPARK, false, 1.0, [1.3, 1.15, 0.85], 1.0);
+                    billboard(out, p.x, p.y, p.z, p.size * tw, p.size * tw, UV_SPARK, false, 1.0, [1.25, 1.15, 0.88], 1.0);
                 }
             }
         }
@@ -852,46 +842,70 @@ fn build_village(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut V
 
 fn build_library(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut Vec<f32>) {
     if !mirror_pass {
-        for z in -6..=7 {
-            for x in -10..=9 {
-                let fx = x as f32;
-                let fz = z as f32;
-                let carpet = (-1..=0).contains(&x) && (-2..=6).contains(&z)
-                    || (-4..=3).contains(&x) && (-1..=0).contains(&z);
-                let uv = if carpet { UV_CARPET } else { UV_WOOD_FLOOR };
-                let tint = if carpet { [1.06, 0.96, 0.92] } else { [0.94, 0.90, 0.86] };
-                quad(out, [fx, 0.0, fz + 1.0], [fx + 1.0, 0.0, fz + 1.0], [fx + 1.0, 0.0, fz], [fx, 0.0, fz], uv, tint, 0.0, if !carpet && z == 5 { 0.4 } else { 0.0 });
+        // 2x2 world-unit warm herringbone oak parquet + symmetric burgundy filigree runner!
+        for tz in -3..=3 {
+            for tx in -5..=4 {
+                let x0 = tx as f32 * 2.0;
+                let z0 = tz as f32 * 2.0;
+                let is_runner = (-1..=0).contains(&tx) && (-1..=3).contains(&tz);
+                let is_cross = (-2..=1).contains(&tx) && tz == -1;
+                let uv = if is_runner || is_cross {
+                    UV_CARPET
+                } else {
+                    UV_WOOD_FLOOR
+                };
+                quad(out, [x0, 0.0, z0 + 2.0], [x0 + 2.0, 0.0, z0 + 2.0], [x0 + 2.0, 0.0, z0], [x0, 0.0, z0], uv, [0.98, 0.96, 0.94], 0.0, 0.0);
             }
         }
-
         // Glowing Exit Welcome Mat leading back out to the courtyard!
-        quad(out, [-0.85, 0.02, 7.5], [0.85, 0.02, 7.5], [0.85, 0.02, 6.25], [-0.85, 0.02, 6.25], UV_EXIT_MAT, [1.14, 1.08, 0.96], 0.55, 0.0);
+        ground_decal(out, 0.0, 0.018, 6.85, 0.95, 0.75, UV_EXIT_MAT, [1.08, 1.04, 0.96], 0.45, 0.0);
     }
 
-    // Back paneled timber wall + tall glowing stained glass windows
-    box_faces(out, -10.2, 0.0, -6.5, 10.2, 4.1, -5.65, y_sign, UV_WOOD_PLANK, UV_TIMBER_WALL, UV_TIMBER_WALL, 0.0);
-    box_faces(out, -10.4, 0.0, -6.5, -9.55, 3.8, 7.8, y_sign, UV_WOOD_PLANK, UV_TIMBER_WALL, UV_TIMBER_WALL, 0.0);
-
-    let win_glow = 0.92 + (state.time * 1.4).sin() * 0.05;
-    for wx in [-7.2, -3.9, -0.7, 2.5, 5.8] {
-        quad(out, [wx, 1.15 * y_sign, -5.62], [wx + 1.4, 1.15 * y_sign, -5.62], [wx + 1.4, 3.45 * y_sign, -5.62], [wx, 3.45 * y_sign, -5.62], UV_STAINED_GLASS, [1.12 * win_glow, 1.06 * win_glow, 0.96], 0.95, 0.0);
+    // Paneled dark oak north & west interior walls
+    for wx in [-8.0, -4.0, 0.0, 4.0, 8.0] {
+        quad(out, [wx - 2.0, 0.0, -5.65], [wx + 2.0, 0.0, -5.65], [wx + 2.0, 4.2 * y_sign, -5.65], [wx - 2.0, 4.2 * y_sign, -5.65], UV_TIMBER_WALL, [0.96, 0.92, 0.90], 0.0, 0.0);
+    }
+    for wz in [-4.0, 0.0, 4.0] {
+        quad(out, [-9.55, 0.0, wz + 2.0], [-9.55, 0.0, wz - 2.0], [-9.55, 4.2 * y_sign, wz - 2.0], [-9.55, 4.2 * y_sign, wz + 2.0], UV_TIMBER_WALL, [0.85, 0.80, 0.80], 0.0, 0.0);
     }
 
-    // Archivist Oak Reading Desk + Archivist Sage NPC
-    box_faces(out, -1.45, 0.0, -3.55, 1.45, 0.92, -2.55, y_sign, UV_DESK, UV_WOOD_PLANK, UV_WOOD_PLANK, 0.05);
-    emit_npc(out, state.time, 0.0, -4.0, UV_NPC_SAGE, false, UV_TALK, y_sign, mirror_pass);
+    // Glowing gothic arched stained-glass windows along north wall
+    let win_glow = 0.94 + (state.time * 1.4).sin() * 0.05;
+    for wx in [-6.8, -3.4, 0.0, 3.4, 6.8] {
+        billboard(out, wx, 0.95, -5.35, 1.85, 2.6, UV_STAINED_GLASS, false, y_sign, [1.08 * win_glow, 1.04 * win_glow, 0.98], 0.82);
+    }
 
-    // All 12 Skill Family Bookshelves with glowing family-colored crystals!
+    // Central Archivist Oak Reading Desk + Archivist Sage (clean sightline to Sage's face!)
+    shadow(out, 0.0, -2.6, 1.45, 0.65, mirror_pass);
+    billboard(out, 0.0, 0.0, -2.6, 2.55, 1.89, UV_DESK, false, y_sign, [1.02, 0.99, 0.96], 0.14);
+    emit_npc(out, state.time, -0.1, -4.35, NpcId::Sage, false, UV_TALK, y_sign, mirror_pass);
+
+    // All 12 Family Arcane Bookshelves crowned with glowing family-colored crystals!
     for (i, c) in FAMILY_COLORS.iter().enumerate() {
         let (sx, sz, _, _) = shelf_pos(i);
-        box_faces(out, sx - 1.1, 0.0, sz - 0.48, sx + 1.1, 2.15, sz + 0.48, y_sign, UV_WOOD_PLANK, UV_BOOKSHELF, if i % 3 == 0 { UV_POTION_SHELF } else { UV_BOOKSHELF }, 0.16);
+        let flip = i < 6; // West wing faces right into the aisle; East wing faces left!
+        shadow(out, sx, sz, 1.2, 0.65, mirror_pass);
+        billboard(out, sx, 0.0, sz, 2.38, 2.90, UV_BOOKSHELF, flip, y_sign, [1.0, 0.98, 0.96], 0.12);
         let bob = (state.time * 2.5 + i as f32 * 0.65).sin() * 0.08;
-        billboard(out, sx, 2.28 + bob, sz, 0.72, 0.78, UV_CRYSTAL, false, y_sign, [c[0] * 1.25, c[1] * 1.25, c[2] * 1.25], 0.95);
+        billboard(
+            out,
+            sx,
+            2.76 + bob,
+            sz,
+            0.66,
+            0.94,
+            UV_CRYSTAL,
+            false,
+            y_sign,
+            [c[0] * 1.25, c[1] * 1.25, c[2] * 1.25],
+            0.96,
+        );
     }
 
-    // Warm brass candelabra around the hall
-    for (cx, cz) in [(-2.6, -4.6), (2.6, -4.6), (-2.6, 3.2), (2.6, 3.2)] {
-        billboard(out, cx, 0.0, cz, 1.05, 1.55, UV_CANDELABRA, false, y_sign, [1.18, 1.08, 0.92], 0.92);
+    // Ornate sculpted brass floor candelabra
+    for (cx, cz) in [(-2.8, -4.5), (2.8, -4.5), (-2.8, 3.2), (2.8, 3.2)] {
+        shadow(out, cx, cz, 0.55, 0.35, mirror_pass);
+        billboard(out, cx, 0.0, cz, 1.26, 1.84, UV_CANDELABRA, false, y_sign, [1.14, 1.08, 0.96], 0.72);
     }
 
     // Player Baker-Mage
@@ -901,7 +915,7 @@ fn build_library(state: &WorldState, y_sign: f32, mirror_pass: bool, out: &mut V
     if !mirror_pass {
         for p in state.particles.iter().filter(|p| p.kind == 2) {
             let tw = 0.65 + (state.time * 3.8 + p.phase).sin() * 0.35;
-            billboard(out, p.x * 0.8, p.y, p.z * 0.7, p.size * tw, p.size * tw, UV_SPARK, false, 1.0, [1.28, 1.16, 0.88], 1.0);
+            billboard(out, p.x * 0.8, p.y, p.z * 0.7, p.size * tw, p.size * tw, UV_SPARK, false, 1.0, [1.24, 1.16, 0.88], 1.0);
         }
     }
 }
@@ -912,7 +926,7 @@ mod tests {
 
     #[test]
     fn pick_and_project_round_trip_at_arbitrary_focus() {
-        let mut s = WorldState::new(false);
+        let mut s = WorldState::new(false, Outfit::Pumpkin);
         s.cam_x = -3.4;
         s.cam_z = 2.1;
         let (focus, hw, hh) = camera_focus_for(&s, 1.6);
@@ -925,7 +939,7 @@ mod tests {
 
     #[test]
     fn baker_respects_bounds_and_obstacles_on_both_maps() {
-        let mut s = WorldState::new(false);
+        let mut s = WorldState::new(false, Outfit::Pumpkin);
         for map in [MapId::Village, MapId::Library] {
             s.map = map;
             let (min_x, max_x, min_z, max_z) = bounds_for(map);
@@ -943,7 +957,7 @@ mod tests {
 
     #[test]
     fn fade_warp_switches_village_and_library() {
-        let mut s = WorldState::new(false);
+        let mut s = WorldState::new(false, Outfit::Pumpkin);
         s.start_warp(WARP_LIBRARY, false);
         let mut switched = false;
         for _ in 0..40 {
@@ -959,7 +973,7 @@ mod tests {
 
     #[test]
     fn clicking_cat_triggers_heart_timer() {
-        let mut s = WorldState::new(false);
+        let mut s = WorldState::new(false, Outfit::Pumpkin);
         let cat = super::super::world::village_spots()
             .into_iter()
             .find(|sp| sp.id == Interactable::Cat)

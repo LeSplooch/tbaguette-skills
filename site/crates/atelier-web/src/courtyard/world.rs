@@ -559,18 +559,19 @@ pub struct DialogueChoice {
 pub struct DialogueScript {
     pub speaker: &'static str,
     pub role: &'static str,
-    /// Sprite cell coordinates `(x, y)` in atlas for the 32x32 portrait.
-    pub portrait: (usize, usize),
+    /// Pixel-space `(x, y, w, h)` rect inside `atelier-atlas.png` for the crisp portrait.
+    pub portrait: (f64, f64, f64, f64),
     pub text: &'static str,
     pub choices: &'static [DialogueChoice],
 }
 
 pub fn dialogue_for(npc: NpcId) -> DialogueScript {
+    use super::atlas::{PORTRAIT_COG, PORTRAIT_KAREN, PORTRAIT_MASTER, PORTRAIT_PIP, PORTRAIT_SAGE};
     match npc {
         NpcId::Master => DialogueScript {
             speaker: "Master TBaguette",
             role: "Head Baker of the Atelier",
-            portrait: (0, 112),
+            portrait: PORTRAIT_MASTER,
             text: "Welcome to the Atelier! Walk the grounds or step straight through my cottage door into the Grand Grimoire Library — all 104 skills wait on those shelves.",
             choices: &[
                 DialogueChoice { label: "Enter the Library", action: GameAction::Warp(WARP_LIBRARY) },
@@ -582,7 +583,7 @@ pub fn dialogue_for(npc: NpcId) -> DialogueScript {
         NpcId::Pip => DialogueScript {
             speaker: "Apprentice Pip",
             role: "Hearth & Fresh Batches",
-            portrait: (32, 112),
+            portrait: PORTRAIT_PIP,
             text: "Warm out of the brick oven! We track every fresh skill, release note, and update right on the Hearth Board. Need help setting up your first session?",
             choices: &[
                 DialogueChoice { label: "Read Oven Board", action: GameAction::OpenHearth },
@@ -594,7 +595,7 @@ pub fn dialogue_for(npc: NpcId) -> DialogueScript {
         NpcId::Cog => DialogueScript {
             speaker: "Blacksmith Cog",
             role: "Keeper of the Mod Forge",
-            portrait: (64, 112),
+            portrait: PORTRAIT_COG,
             text: "Skills teach your agent judgment. Mods reforge the harness itself! Climb these seven pedestals to inspect each standalone plugin.",
             choices: &[
                 DialogueChoice { label: "Meet All 7 Mods", action: GameAction::OpenModsHub },
@@ -606,7 +607,7 @@ pub fn dialogue_for(npc: NpcId) -> DialogueScript {
         NpcId::Karen => DialogueScript {
             speaker: "Scribe Karen",
             role: "Guardian of Red Flags",
-            portrait: (96, 112),
+            portrait: PORTRAIT_KAREN,
             text: "Before any agent skips a skill, it whispers an excuse. Our garden board pins every red flag beside the skill that refutes it. Care to check your stamps too?",
             choices: &[
                 DialogueChoice { label: "Read Excuses Board", action: GameAction::OpenExcuses },
@@ -618,7 +619,7 @@ pub fn dialogue_for(npc: NpcId) -> DialogueScript {
         NpcId::Sage => DialogueScript {
             speaker: "Archivist Sage",
             role: "Grand Grimoire Curator",
-            portrait: (96, 112),
+            portrait: PORTRAIT_SAGE,
             text: "Twelve families, 104 bound skills, and every cross-reference humming through The Crumb outside. Choose a wing to walk to — or search the whole spellbook at once.",
             choices: &[
                 DialogueChoice { label: "Search All 104 Skills", action: GameAction::OpenGrimoire(None) },
@@ -641,7 +642,7 @@ pub fn cat_dialogue(pets: u32) -> DialogueScript {
     DialogueScript {
         speaker: "Mochi",
         role: "Courtyard Tabby",
-        portrait: (96, 32),
+        portrait: super::atlas::PORTRAIT_CAT,
         text,
         choices: &[
             DialogueChoice { label: "View Stamps", action: GameAction::OpenCodex },
