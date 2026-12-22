@@ -49,7 +49,7 @@ mod strings {
         "Invoke using-tbaguette",
     ];
     pub const SKILLS_TITLE: &str = "The skills";
-    pub const SKILLS_INTRO: &str = "Findable by name, browsable by family, and written like something a colleague actually handed you. Grown out of my own projects over time, the collection is created and updated automatically — and often — by Claude Opus, always its latest version, as I code.";
+    pub const SKILLS_INTRO: &str = "Findable by name, browsable by family, and written like something a colleague actually handed you. Grown out of my own projects over time, the collection is created and updated automatically — and often — by Gemini Neon, always its latest version, as I code.";
     pub const FAMILY_INDEX_LABEL: &str = "Families";
     pub const SEARCH_LABEL: &str = "Search skills";
     pub const SEARCH_PLACEHOLDER: &str = "Search by name, summary, or category…";
