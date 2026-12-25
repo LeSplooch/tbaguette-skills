@@ -1,6 +1,8 @@
 ---
 name: writing-the-failing-test-first
 description: Use when implementing features, fixing bugs, or changing behavior before writing production code; when optimizing cost (caches, batches, cheaper backends) where existing tests pass; when a layer lacks a test runner; when features work individually yet fail together; or when fix loops drift into hacks. Covers writing one failing test first, confirming failure, minimal code to pass, and refactoring once green.
+user-invocable: true
+argument-hint: "[behavior or bug to test]"
 ---
 
 # Writing the failing test first

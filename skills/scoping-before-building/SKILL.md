@@ -1,6 +1,8 @@
 ---
 name: scoping-before-building
 description: Use when an idea, feature request, or new project needs to become an approved design before any code gets written, especially when it is unclear how much process the request actually needs. Covers classifying work as a spike, a bounded change, or an architectural one; asking clarifying questions one at a time; proposing and choosing between approaches; presenting a design for approval section by section; and writing and self-reviewing a spec before handing off to planning.
+user-invocable: true
+argument-hint: "[feature idea or problem]"
 ---
 
 # Scoping before building

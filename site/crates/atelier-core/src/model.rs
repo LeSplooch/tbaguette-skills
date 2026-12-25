@@ -225,6 +225,7 @@ static CATEGORIES: [Category; 12] = [
             "reviewing-code-deeply",
             "explaining-technical-work",
             "crouton",
+            "taking-an-aside",
             "handing-off-for-review",
             "verifying-review-feedback",
         ],

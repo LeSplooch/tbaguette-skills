@@ -1,6 +1,8 @@
 ---
 name: confirming-before-claiming-done
 description: Use before calling a fix, feature, or suite done, passing, or ready to commit, push, or ship; before repeating a subagent or tool success report; when relying on code inspection, dry runs, emulators, stale artifacts, edited tests, or a single unchecked location; or when release shrinking, client/daemon or JS/WASM version skew, or a stale shared checkout could hide breakage. Covers naming fresh checks, inducing required conditions, proving absence, and checking deployed refs.
+user-invocable: true
+argument-hint: "[claim or target to verify]"
 ---
 
 # Confirming before claiming done

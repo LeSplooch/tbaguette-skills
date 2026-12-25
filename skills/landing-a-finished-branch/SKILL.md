@@ -1,6 +1,8 @@
 ---
 name: landing-a-finished-branch
 description: Use when implementation is done and tests are green — deciding how the branch lands (merge, rebase, squash), choosing a publisher or worktree cleanup ownership; when sharing a branch carrying another agent's or colleague's unfinished edits, or when planning to push on a shared branch would publish uncommitted or unpushed commits. Covers verifying the tree that ships, confirming the base branch, and cleanup ownership.
+user-invocable: true
+argument-hint: "[branch or target base]"
 ---
 
 # Landing a finished branch

@@ -1,6 +1,8 @@
 ---
 name: structuring-an-implementation-plan
 description: Use when a spec or set of requirements is settled and the next step is turning it into a multi-step implementation plan, before any code changes start, including a plan several workers will execute at once. Covers deciding file structure ahead of the tasks, right-sizing tasks and steps, the plan document's required header and per-task structure, marking which tasks depend on which and which may run in parallel, banning placeholder content, and self-reviewing a finished plan against its spec.
+user-invocable: true
+argument-hint: "[spec path or settled goal]"
 ---
 
 # Structuring an implementation plan

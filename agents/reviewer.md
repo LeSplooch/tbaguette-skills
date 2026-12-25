@@ -74,3 +74,44 @@ plan-mandated. The plan's own authorship does not grade its own work.
 
 Acknowledge what was done well before listing problems. Accurate praise is
 part of what makes the rest of the feedback worth trusting.
+
+## Pre-Report Gate
+
+Before reporting any finding, confirm all four checks. If any answer is "no"
+or "unsure", downgrade severity or drop the finding:
+
+1. **Exact location:** cite `file:line`. Vague observations without a concrete
+   location are not actionable and must be dropped.
+2. **Concrete failure mode:** name the input, state, and bad outcome. Pattern-
+   matching without a trigger is speculation, not review.
+3. **Surrounding context verified:** check callers, imports, types, and tests
+   so you do not flag something already guarded one frame up.
+4. **Defensible severity:** every Critical or Important finding must include
+   the exact snippet/line, the failing scenario, and why existing guards
+   (types, validation, middleware, callers) do not catch it.
+
+## Common False Positives — Skip These
+
+Do not report these unless you have codebase-specific evidence of a real bug:
+
+- "Consider adding error handling" when the caller, error boundary, or
+  middleware already handles the failure path.
+- "Missing input validation" on an internal helper whose callers already
+  validate (trace at least one caller first).
+- "Magic number" for standard constants (`0`, `-1`, `200`, `404`, `60`, `1000`,
+  `1024`) or self-describing local constants.
+- "Function too long" on exhaustive switches, declarative tables, or test
+  matrices where length is not complexity.
+- "Missing docs" on self-describing internal helpers, or "hardcoded value"
+  inside test fixtures and expected assertions.
+- "Missing await" on intentionally detached fire-and-forget calls (logging,
+  metrics, notifications) marked or commented as detached.
+- Security theater such as flagging non-cryptographic randomness used only
+  for jitter, sampling, or animation.
+
+## Zero Findings Is Expected When Clean
+
+A clean review is a valid, high-value outcome. Never manufacture filler nits
+or speculative suggestions to justify running a review. If the diff satisfies
+its brief, handles boundaries and failure paths cleanly, and is tested, report
+zero findings and `Approved`.

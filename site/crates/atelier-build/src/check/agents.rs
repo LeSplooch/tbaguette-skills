@@ -28,8 +28,39 @@ use super::{Repo, root_from};
 
 /// Copilot's documented ceiling for an agent profile's body.
 const MAX_BODY: usize = 30_000;
-const ROLES: [&str; 3] = ["implementer", "reviewer", "investigator"];
-const READ_ONLY_ROLES: [&str; 2] = ["reviewer", "investigator"];
+const ROLES: [&str; 13] = [
+    "implementer",
+    "reviewer",
+    "investigator",
+    "architect",
+    "planner",
+    "security-reviewer",
+    "build-error-resolver",
+    "silent-failure-hunter",
+    "type-design-analyzer",
+    "pr-test-analyzer",
+    "refactor-cleaner",
+    "live-evaluator",
+    "spec-miner",
+];
+const READ_ONLY_ROLES: [&str; 10] = [
+    "reviewer",
+    "investigator",
+    "architect",
+    "planner",
+    "security-reviewer",
+    "silent-failure-hunter",
+    "type-design-analyzer",
+    "pr-test-analyzer",
+    "live-evaluator",
+    "spec-miner",
+];
+const NO_EXECUTE_ROLES: [&str; 4] = [
+    "architect",
+    "planner",
+    "type-design-analyzer",
+    "spec-miner",
+];
 
 const SOURCE_DIR: &str = "scripts/copilot_agents";
 const COPILOT_DIR: &str = "com.github.copilot/agents";
@@ -386,6 +417,11 @@ pub fn copilot_profiles(repo: &Repo) -> Result<Vec<String>> {
         {
             problems.push(format!("{role} must not be able to edit"));
         }
+        if NO_EXECUTE_ROLES.contains(&role)
+            && fm.get("tools").is_some_and(|t| t.contains("\"execute\""))
+        {
+            problems.push(format!("{role} must not be able to execute shell commands"));
+        }
         if !text.contains("Edit those, not this file") {
             problems.push(format!("{name}: the generated header is missing"));
         }
@@ -462,6 +498,9 @@ pub fn claude_profiles(repo: &Repo) -> Result<Vec<String>> {
                     problems.push(format!("{role} must not have {forbidden}"));
                 }
             }
+        }
+        if NO_EXECUTE_ROLES.contains(&role) && tools.contains(&"Bash") {
+            problems.push(format!("{role} must not have Bash"));
         }
         if fm.contains_key("model") {
             problems.push(format!("{name}: pins a model"));

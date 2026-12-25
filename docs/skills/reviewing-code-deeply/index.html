@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:47:31+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:47:31Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,14 +67,14 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">reviewing-code-deeply</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-25T22:53:53.477498+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Communicating</span>
     <a class="skill-article__graph-link" href="/tbaguette-skills/graph/#skill=reviewing-code-deeply"><svg class="icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-graph"></use></svg><span>See its place in the graph</span></a>
   </div>
   <div class="skill-trigger skill-trigger--long">
-    <p class="skill-trigger__text" id="skill-trigger-text">Use when reviewing a PR, patch, diff, or commit series — deciding what deserves a comment, blocking vs approving, or phrasing concerns; when reviews generate too many comments, diffs are too large, or reviews keep passing bugs; when guards omit one case or light review skips generated/docs paths; or when revision rounds lack verdicts. Covers review priority order, reviewing tests, absent cases, and blocking vs non-blocking.</p>
+    <p class="skill-trigger__text" id="skill-trigger-text">Use when reviewing a PR, patch, diff, or commit series — deciding what deserves a comment, blocking vs approving, or phrasing concerns; when reviews generate too many comments, diffs are too large, or reviews keep passing bugs; when guards omit one case or light review skips generated/docs paths; or when revision rounds lack verdicts. Covers review priority order, reviewing tests, absent cases, fail-closed parallel review, and blocking vs non-blocking.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
 </div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=reviewing-code-deeply">Cited by 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/karen-and-the-manager/">karen-and-the-manager</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handing-off-for-review/">handing-off-for-review</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/verifying-review-feedback/">verifying-review-feedback</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=reviewing-code-deeply">Cites 4</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/confirming-before-claiming-done/">confirming-before-claiming-done</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handing-off-for-review/">handing-off-for-review</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/verifying-review-feedback/">verifying-review-feedback</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
@@ -105,6 +105,9 @@
 <table><thead><tr><th>Marker</th><th>Meaning</th><th>Use for</th></tr></thead><tbody><tr><td><strong>blocking</strong></td><td>I will not approve until this changes</td><td>Levels 1–2, and genuine design damage</td></tr><tr><td><strong>non-blocking</strong></td><td>Take it or leave it; approving either way</td><td>Levels 3–4</td></tr><tr><td><strong>nit</strong></td><td>Cosmetic, strictly optional</td><td>More than ~3 means fix the tooling instead</td></tr><tr><td><strong>question</strong></td><td>I genuinely do not know</td><td>Never as a rhetorical stand-in for &quot;this is wrong&quot;</td></tr></tbody></table>
 <p>Ask rather than assert when you do not understand. &quot;What happens if this runs during a config reload?&quot; is answerable; &quot;this breaks during a config reload&quot; — when it does not — costs the author a defense and costs you the next reviewee's attention.</p>
 <p>Give the <em>why</em> on every blocking comment. &quot;Use a set&quot; is a preference. &quot;This is quadratic on a collection that reaches ~50k rows in production&quot; is a defect report, and the author can evaluate it.</p>
+<h2 id="fail-closed-3-stage-parallel-review">Fail-closed 3-stage parallel review</h2>
+<p>For large or high-risk diffs where a single pass blurs correctness, security, tests, and silent failures together, split review into three bounded stages:</p>
+<ol><li><strong>Stage 1 — Parallel independent lenses.</strong> Run separate read-only review lenses over the exact same diff snapshot (for example correctness/spec, security boundaries, silent-failure hunting, and test-coverage analysis). Each lens works independently so one lens's optimism never anchors another.</li><li><strong>Stage 2 — Evidence deduplication.</strong> Merge overlapping findings by <code>file:line</code> and failure mechanism, keeping the strongest concrete trigger and dropping duplicates rather than inflating comment counts.</li><li><strong>Stage 3 — Adversarial verification and fail-closed verdict.</strong> Re-check each surviving blocking candidate against surrounding callers, types, and tests; keep only findings with concrete proof (<code>confidence &gt;= 0.8</code> with exact <code>file:line</code>, trigger input, and why existing guards miss it). <strong>Fail closed on review errors:</strong> if any required lens times out, errors, or returns malformed output, the aggregate verdict is <strong>Incomplete / Blocked</strong> — never stamp &quot;Approved&quot; on a partial pass whose missing lens was the one meant to catch the defect.</li></ol>
 <h2 id="review-your-own-review-before-sending">Review your own review before sending</h2>
 <ul><li>Count the comments. Past ~15 on one change, or at any comment requesting a different architecture, this is a design conversation happening after the code was written. Say that in one summary comment, stop line-commenting, and move it to a conversation.</li><li>Collapse repeats: one comment naming the pattern and &quot;same in 6 other places&quot;, not seven comments.</li><li>Delete every comment you could not defend as changing behavior, risk, or the next reader's time.</li><li>Open with a summary of what you checked and what you did not. &quot;I read the state machine closely and skimmed the generated client&quot; is honest and calibrates the author's trust; silence implies you read everything.</li></ul>
 <h2 id="approve-on-trust-and-know-the-limits">Approve on trust, and know the limits</h2>
@@ -162,6 +165,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/crouton/">
       <span class="see-also__name">crouton</span>
       <span class="see-also__summary">Use when asked for terse or token-saving output (caveman mode, brief replies, fewer tokens, save context)…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/taking-an-aside/">
+      <span class="see-also__name">taking-an-aside</span>
+      <span class="see-also__summary">Use when the user asks a quick side question, sanity check…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/handing-off-for-review/">
       <span class="see-also__name">handing-off-for-review</span>

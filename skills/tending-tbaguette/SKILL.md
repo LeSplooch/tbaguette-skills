@@ -1,6 +1,8 @@
 ---
 name: tending-tbaguette
 description: Use at the start of every conversation, in any repo, to capture project-agnostic lessons while using TBaguette — generalizable corrections, skill gaps or wrong assumptions, missing judgment calls, edited installed plugins, or contribution questions. Covers the agnosticism bar, lightweight capture, scrubbing identifying details, picking the right skill, the per-PR human approval gate, fork-and-PR submission, restoring dirty installs, declined commands, and updates via keeping-tbaguette-current.
+user-invocable: true
+argument-hint: "[lesson or review]"
 ---
 
 # Tending TBaguette

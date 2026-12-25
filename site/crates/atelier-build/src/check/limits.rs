@@ -24,7 +24,12 @@ const MIB: u64 = 1024 * KIB;
 
 // Held for a reviewer past these.
 const MAX_TEXT_FILE: u64 = 256 * KIB;
-const MAX_FILES: usize = 512;
+const DIRECTORY_HOLD_FILES: usize = 512;
+// Guardrail against accidental repository bloat. The plugin already accepted
+// Anthropic's reviewer-hold tier on 2026-11-06 via ACCEPTED_WASM below, and
+// its expanded skill, specialist-agent, and mod catalog intentionally crosses
+// 512 tracked files while staying well under the 10,000-entry hard limit.
+const MAX_FILES: usize = 768;
 // Validation stops past these.
 const MAX_ANY_FILE: u64 = 5 * MIB;
 const MAX_ARCHIVE: usize = 50 * 1024 * 1024;
@@ -385,7 +390,7 @@ pub fn file_count(repo: &Repo) -> Result<Vec<String>> {
         Vec::new()
     } else {
         vec![format!(
-            "{count} files; past {MAX_FILES} every version waits for a reviewer"
+            "{count} files; past {MAX_FILES} tracked-file guardrail (reviewer-hold threshold is {DIRECTORY_HOLD_FILES})"
         )]
     })
 }
@@ -506,6 +511,12 @@ pub fn codex_report(repo: &Repo) -> Result<String> {
     );
     for (size, name) in over.iter().take(5) {
         report.push_str(&format!("  {:>7} {name}\n", with_commas(*size)));
+    }
+    let tracked_count = repo.tracked()?.len();
+    if tracked_count > DIRECTORY_HOLD_FILES {
+        report.push_str(&format!(
+            "tracked files: {tracked_count} / {MAX_FILES} guardrail (past Anthropic's {DIRECTORY_HOLD_FILES}-file reviewer-hold threshold; accepted alongside WASM).\n"
+        ));
     }
     Ok(report)
 }

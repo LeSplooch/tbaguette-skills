@@ -1,6 +1,6 @@
 # TBaguette's Atelier
 
-104 skills for your coding harness — judgment calls, code
+105 skills for your coding harness — judgment calls, code
 comprehension, change discipline, testing, debugging, systems design, defensive
 security, communication, and tooling. Every one is project-agnostic, stack-agnostic,
 and language-agnostic, so the same skill works whether you're in a Rust firmware repo

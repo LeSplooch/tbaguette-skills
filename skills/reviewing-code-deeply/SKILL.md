@@ -1,6 +1,8 @@
 ---
 name: reviewing-code-deeply
-description: Use when reviewing a PR, patch, diff, or commit series — deciding what deserves a comment, blocking vs approving, or phrasing concerns; when reviews generate too many comments, diffs are too large, or reviews keep passing bugs; when guards omit one case or light review skips generated/docs paths; or when revision rounds lack verdicts. Covers review priority order, reviewing tests, absent cases, and blocking vs non-blocking.
+description: Use when reviewing a PR, patch, diff, or commit series — deciding what deserves a comment, blocking vs approving, or phrasing concerns; when reviews generate too many comments, diffs are too large, or reviews keep passing bugs; when guards omit one case or light review skips generated/docs paths; or when revision rounds lack verdicts. Covers review priority order, reviewing tests, absent cases, fail-closed parallel review, and blocking vs non-blocking.
+user-invocable: true
+argument-hint: "[pr, commit range, or file]"
 ---
 
 # Reviewing Code Deeply
@@ -90,6 +92,14 @@ Unmarked comments make the author guess, and they guess "blocking" — which is 
 Ask rather than assert when you do not understand. "What happens if this runs during a config reload?" is answerable; "this breaks during a config reload" — when it does not — costs the author a defense and costs you the next reviewee's attention.
 
 Give the *why* on every blocking comment. "Use a set" is a preference. "This is quadratic on a collection that reaches ~50k rows in production" is a defect report, and the author can evaluate it.
+
+## Fail-closed 3-stage parallel review
+
+For large or high-risk diffs where a single pass blurs correctness, security, tests, and silent failures together, split review into three bounded stages:
+
+1. **Stage 1 — Parallel independent lenses.** Run separate read-only review lenses over the exact same diff snapshot (for example correctness/spec, security boundaries, silent-failure hunting, and test-coverage analysis). Each lens works independently so one lens's optimism never anchors another.
+2. **Stage 2 — Evidence deduplication.** Merge overlapping findings by `file:line` and failure mechanism, keeping the strongest concrete trigger and dropping duplicates rather than inflating comment counts.
+3. **Stage 3 — Adversarial verification and fail-closed verdict.** Re-check each surviving blocking candidate against surrounding callers, types, and tests; keep only findings with concrete proof (`confidence >= 0.8` with exact `file:line`, trigger input, and why existing guards miss it). **Fail closed on review errors:** if any required lens times out, errors, or returns malformed output, the aggregate verdict is **Incomplete / Blocked** — never stamp "Approved" on a partial pass whose missing lens was the one meant to catch the defect.
 
 ## Review your own review before sending
 

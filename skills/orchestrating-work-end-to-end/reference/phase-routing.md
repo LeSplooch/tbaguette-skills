@@ -405,6 +405,7 @@ These do not belong to a phase. They govern the run itself, or the library.
 | `calibrating-confidence` | Any phase reporting something as known that is inferred |
 | `knowing-when-to-stop` | Any phase whose returns have started shrinking |
 | `managing-scope-drift` | Any phase where the work is quietly widening or narrowing |
+| `taking-an-aside` | Any phase interrupted by a quick side question that should be answered cleanly without altering files or plan state |
 | `writing-postmortems` | The run itself failed in a way worth learning from |
 | `bounding-autonomous-work` | Any phase entered with nobody available to answer its gate |
 | `checkpointing-long-runs` | Any phase whose progress would be lost if the context ended here |

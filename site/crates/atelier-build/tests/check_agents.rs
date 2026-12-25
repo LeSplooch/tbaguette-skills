@@ -198,7 +198,21 @@ fn agents_claude_profiles_names_an_unknown_tool_category() {
 
 #[test]
 fn every_claude_code_agent_can_use_the_skills() {
-    for role in ["implementer", "reviewer", "investigator"] {
+    for role in [
+        "implementer",
+        "reviewer",
+        "investigator",
+        "architect",
+        "planner",
+        "security-reviewer",
+        "build-error-resolver",
+        "silent-failure-hunter",
+        "type-design-analyzer",
+        "pr-test-analyzer",
+        "refactor-cleaner",
+        "live-evaluator",
+        "spec-miner",
+    ] {
         let text =
             std::fs::read_to_string(common::real_root().join(format!("agents/{role}.md"))).unwrap();
         let tools = text
@@ -215,4 +229,19 @@ fn every_claude_code_agent_can_use_the_skills() {
             "{role}: {tools}"
         );
     }
+}
+
+#[test]
+fn agents_copilot_profiles_blocks_execute_on_analysis_only_roles() {
+    breaks(
+        "agents-copilot-profiles",
+        "architect must not be able to execute",
+        |c| {
+            c.replace(
+                "scripts/copilot_agents/architect.md",
+                "tools: [\"read\", \"search\"]",
+                "tools: [\"execute\", \"read\", \"search\"]",
+            );
+        },
+    );
 }

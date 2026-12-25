@@ -1,6 +1,8 @@
 ---
 name: karen-and-the-manager
 description: Use when work is about to be called done, shipped, or handed off and has only ever been reviewed by whoever built it; when a red-team pass or a code review just came back clean and that itself feels suspicious; when polish keeps getting waved through as good enough; or when the strongest remaining tool for catching defects is a reviewer who refuses to be satisfied. Pairs with knowing-when-to-stop, invoked right after, to bound the result.
+user-invocable: true
+argument-hint: "[deliverable or diff]"
 ---
 
 # Karen and the manager

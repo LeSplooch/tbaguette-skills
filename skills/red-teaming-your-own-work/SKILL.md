@@ -1,6 +1,8 @@
 ---
 name: red-teaming-your-own-work
-description: Use when a change, plan, design, or recommendation has been reviewed only by its author, before handing off work others act on, or after defects slipped through; when trusting a confirmed measurement, a null search/benchmark, or a recalled citation; or before publishing an internal artifact to end users. Covers adversarial self-review, attack checklists, result-shape checks, reopening cross-references, stranger-machine audits, and bounding nulls.
+description: Use when a change, plan, design, or recommendation has been reviewed only by its author, before handing off work others act on, or after defects slipped through; when trusting a confirmed measurement, a null search/benchmark, or a recalled citation; or before publishing an internal artifact to end users. Covers adversarial self-review, attack checklists, result-shape checks, reopening cross-references, stranger-machine audits, cross-provider critique invariants, and bounding nulls.
+user-invocable: true
+argument-hint: "[diff, plan, or artifact]"
 ---
 
 # Red-teaming your own work
@@ -175,6 +177,16 @@ Reviewing immediately after writing re-executes the same reasoning path and repr
 - Discard the intermediate reasoning entirely and reload only the original request and the final artifact.
 
 The comparison that finds defects is written-behaviour against requested-behaviour, with intended-behaviour excluded from the room.
+
+## Cross-provider adversarial critique invariants
+
+When a review or design decision warrants a second model family to break shared-author blind spots (`routing-around-capability-gaps`), enforce five non-negotiable invariants:
+
+1. **Explicit consent across provider boundaries.** Never ship proprietary source code, diffs, or secrets to a different provider without explicit user consent for that provider boundary.
+2. **Sanitized environment allowlist.** Launch external critic subprocesses with an explicit minimal environment allowlist — never inherit arbitrary host credentials, cloud keys, or unrelated tokens.
+3. **Read-only confinement with external tools off.** Restrict the critic to read-only inspection and disable write tools and external MCP servers so untrusted code in the diff cannot pivot through the critic's tool belt.
+4. **Honest provenance labeling.** Stamp every critique report with its true isolation level: `cross-provider` (distinct model family actually ran), `same-provider` (independent session on the same model family), or `unverified` (critic unavailable or errored). Never blur fallback onto the same model into a cross-provider verdict.
+5. **Deterministic blocking override.** If any surviving Critical or blocking finding has verified `file:line` evidence after re-checking callers, the aggregate verdict overrides to **FAIL** regardless of optimistic summary prose.
 
 ## Bounded, then stop
 

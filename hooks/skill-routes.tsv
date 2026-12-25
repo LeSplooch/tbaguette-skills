@@ -45,3 +45,4 @@ handling-untrusted-input	 (path traversal|sql injection|xss|ssrf|untrusted input
 redacting-sensitive-output	 (redact|redaction|bearer tokens|customer emails|sanitize logs) 
 formidable	 (ui|ux|redesign|user interface|layout|landing page|webpage|animation|animations|animated|icon|icons|emoji|emojis|dark theme|light theme|themed|scrollbar|scrollbars|dashboard|look better|looks better|beautiful|spectacular|fullscreen|full screen|add a graph|add a chart) 
 scoping-before-building	 (lets add|lets create|lets make|lets implement|lets build|lets launch|we need to|we need a|we need an|new feature|implement a|implement an) 
+taking-an-aside	 (quick aside|side question|quick side question|unrelated question) 

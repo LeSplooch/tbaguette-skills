@@ -1,6 +1,6 @@
 # TBaguette's Atelier
 
-104 skills, shipped as the `tbaguette-atelier` plugin. Invoke any of them via your
+105 skills, shipped as the `tbaguette-atelier` plugin. Invoke any of them via your
 harness's skill tool (`tbaguette-atelier:<skill-name>`) or by reading
 `skills/<name>/SKILL.md` directly — they also load automatically when their
 `description:` matches the situation. This file is for humans browsing what exists.
@@ -162,6 +162,7 @@ neighbour.
 | `reviewing-code-deeply` | Reviewing in priority order; finding what is absent |
 | `explaining-technical-work` | Conclusion first; altitude chosen by what the reader will do |
 | `crouton` | Terse on purpose: what really costs tokens, which words survive any cut, where compression stops |
+| `taking-an-aside` | Answer a quick side question in one turn with zero side effects and resume the interrupted step cleanly |
 | `handing-off-for-review` | What a reviewer needs up front; when a request is premature |
 | `verifying-review-feedback` | Verifying feedback before acting on it; fix vs. pushback vs. clarifying question |
 

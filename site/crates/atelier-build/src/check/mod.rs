@@ -426,7 +426,7 @@ pub fn gates() -> Vec<Gate> {
         ),
         gate!(
             "limits-file-count",
-            "no more than 512 tracked files",
+            "no more than 768 tracked files",
             limits::file_count
         ),
         gate!(

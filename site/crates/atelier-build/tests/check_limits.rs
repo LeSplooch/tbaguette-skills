@@ -293,8 +293,8 @@ fn limits_file_count_holds() {
 
 #[test]
 fn limits_file_count_names_the_ceiling() {
-    breaks("limits-file-count", "files; past 512", |c| {
-        for i in 0..300 {
+    breaks("limits-file-count", "files; past 768", |c| {
+        for i in 0..400 {
             c.write(&format!("extra/{i}.txt"), "x");
         }
     });

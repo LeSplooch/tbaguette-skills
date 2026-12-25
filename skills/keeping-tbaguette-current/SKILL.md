@@ -1,6 +1,8 @@
 ---
 name: keeping-tbaguette-current
 description: Use at the start of every conversation, unconditionally — not gated on how long it's been since the last check — and any time the user asks whether TBaguette is current, what changed recently, or wants to sync to the latest skills. Checks the installed plugin against the published repo, updates it if it can fast-forward cleanly, and reports what changed in a short, readable summary — never a raw commit log.
+user-invocable: true
+argument-hint: "[check or sync]"
 ---
 
 # Keeping TBaguette current

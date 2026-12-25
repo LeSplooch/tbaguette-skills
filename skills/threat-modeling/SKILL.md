@@ -1,6 +1,8 @@
 ---
 name: threat-modeling
 description: Use when adding a trust boundary, sensitive data class, external integration, or auth/authz change; writing a security review; asking what could go wrong; or finding limits, quotas, or uniqueness enforced on only one write path (missing import, sync, restore, or admin) or only at creation. Also when a sandbox audit came back clean or a loopback listener is called safe. Covers STRIDE, trust boundaries, data flow, attacker tiers, and risk ranking.
+user-invocable: true
+argument-hint: "[component, endpoint, or design]"
 ---
 
 # Threat Modeling

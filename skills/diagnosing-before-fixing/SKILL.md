@@ -1,6 +1,8 @@
 ---
 name: diagnosing-before-fixing
 description: Use when a bug, crash, or test failure needs a root cause before patching, when a quick fix tempts or an earlier fix failed, or when blaming the network, CI, flakes, or the machine without proof. Also when measurements contradict, a parameter has no effect (byte-identical output), a missing log is read as absence, or a bug shows only in a stand-in. Covers reproduce-hypothesize-test, origin tracing, architecture escalation, and cross-layer fix checks.
+user-invocable: true
+argument-hint: "[symptom, error, or failing test]"
 ---
 
 # Diagnosing before fixing

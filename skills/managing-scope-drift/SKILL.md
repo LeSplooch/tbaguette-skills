@@ -16,7 +16,7 @@ Scope changing is not a failure; changing it silently is. Both directions count 
 - A genuine problem is found in passing, unrelated to the task
 - Tempted to also clean up, rename, refactor, or improve nearby code
 - One requested item is harder than the rest and is drifting toward omission
-- Not for: judging whether the work is finished to standard — that is `knowing-when-to-stop`. This is about what belongs in the work at all.
+- Not for: judging whether the work is finished to standard — that is `knowing-when-to-stop`. Answering an unrelated quick side question mid-task without mutating the active plan — that is `taking-an-aside`. This is about what belongs in the work at all.
 
 ## Three classes, one test
 

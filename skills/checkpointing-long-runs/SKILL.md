@@ -1,6 +1,8 @@
 ---
 name: checkpointing-long-runs
 description: Use when work outlives its context — multi-session plans, wide sweeps, impending compaction, or handoffs to another agent or person; right after compaction; when prior background jobs lack completion records; when recording dead ends; or when relying on pre-boundary approvals or recalled docs. Covers durable state placement, checkpoint seams, recording expensive facts first, re-reading at boundaries, bounding negatives, and successor briefs.
+user-invocable: true
+argument-hint: "[save, resume, or handoff path]"
 ---
 
 # Checkpointing long runs
