@@ -34,6 +34,7 @@ dependencies = [
  "atelier-core",
  "chrono",
  "fancy-regex",
+ "getrandom",
  "regex",
  "serde",
  "serde_json",

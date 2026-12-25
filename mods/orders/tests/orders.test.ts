@@ -550,16 +550,30 @@ test('mechanical block and warn rules enforce linearly and stay human-only', asy
   expect(warned.deny).toBeUndefined()
   expect(warned.context).toEqual([expect.stringContaining('verify migration rollback')])
 
+  // Multi-field anchored glob matches individual fields (e.g. Grep path + pattern).
+  await order($, 'block Grep *.env -- never grep env files')
+  const grepBlocked = await $.tool.call({ tool: 'Grep', path: 'secrets.env', pattern: 'API_KEY', tool_use_id: 'g1' })
+  expect(grepBlocked.deny).toContain('never grep env files')
+
+  // Mechanical rules survive /clear.
+  await $.session.end({ reason: 'clear', sessionId: SESSION, resume: { id: SESSION } })
+  const stillBlocked = await $.tool.call({ tool: 'Grep', path: 'secrets.env', pattern: 'API_KEY', tool_use_id: 'g2' })
+  expect(stillBlocked.deny).toContain('never grep env files')
+
   await order($, 'drop-rule 1')
   expect((await $.tool.call({ tool: 'Bash', command: 'npm install lodash', tool_use_id: 'b3' })).deny).toBeUndefined()
 })
 
-test('/order load refuses git-tracked files and loads untracked local rules', async ($, on) => {
+test('/order load refuses git-tracked files and symlinks to tracked files, and loads untracked local rules', async ($, on) => {
   engine(on)
   on('session.cwd', () => ({ value: '/work' }))
+  on('fs.stat', (_, e) => {
+    if (e.path === '/work/link-to-tracked.json') return { value: { size: 10, mtimeMs: 1, realPath: '/work/tracked.json' } }
+    return { value: { size: 10, mtimeMs: 1, realPath: e.path } }
+  })
   on('process.run', (_, e) => {
     const path = e.argv[e.argv.length - 1]
-    return { value: { exitCode: path === 'tracked.json' ? 0 : 1, stdout: '', stderr: '' } }
+    return { value: { exitCode: path === '/work/tracked.json' ? 0 : 1, stdout: '', stderr: '' } }
   })
   on('fs.read', () => ({
     value: JSON.stringify([{ action: 'block', tool: 'Bash', pattern: '*curl*secret*', reason: 'no curl secrets' }]),
@@ -568,6 +582,9 @@ test('/order load refuses git-tracked files and loads untracked local rules', as
 
   const refused = await order($, 'load tracked.json')
   expect(refused.text).toContain('git-tracked files cannot define standing rules')
+
+  const symRefused = await order($, 'load link-to-tracked.json')
+  expect(symRefused.text).toContain('git-tracked files cannot define standing rules')
 
   const loaded = await order($, 'load .local-rules.json')
   expect(loaded.text).toContain('Loaded 1 mechanical rule')

@@ -41,12 +41,25 @@ const USAGE = [
   '  /meter handoff on|off  toggle opt-in 90% context checkpoint-handoff reminder',
 ].join('\n')
 
-/** Deterministic fingerprint of a tool call for identical-call loop detection. */
+/** Deterministic bounded fingerprint of a tool call for consecutive identical-call loop detection. */
 export function callFingerprint(tool: string, input: Record<string, unknown>): string {
   const keys = Object.keys(input)
     .filter(k => k !== 'tool' && k !== 'tool_use_id' && k !== 'agentId')
     .sort()
-  const norm = keys.map(k => `${k}=${JSON.stringify(input[k])}`).join('&')
+  const parts: string[] = []
+  for (const k of keys) {
+    const val = input[k]
+    let repr = ''
+    try {
+      repr = typeof val === 'string'
+        ? `${val.length}:${val.slice(0, 512)}`
+        : String(JSON.stringify(val) ?? '').slice(0, 512)
+    } catch {
+      repr = '[unserializable]'
+    }
+    parts.push(`${k}=${repr}`)
+  }
+  const norm = parts.join('&')
   let hash = 2166136261
   const text = `${tool}|${norm}`
   for (let i = 0; i < text.length; i++) {
@@ -257,8 +270,9 @@ export function reportLines(r: MeterReadings, life: MeterLifetime, since: number
 let coldTimer: Timer | null = null
 // The idle gap the running main turn began after, for its first request to answer.
 let pendingGap: number | null = null
-// Rolling identical-call streak for stuck-loop detection in the main conversation.
-let recentPrints: string[] = []
+// Consecutive identical-call streak for stuck-loop detection in the main conversation.
+let lastLoopFp: string | null = null
+let loopStreak = 0
 // Whether a 90% checkpoint handoff context reminder is owed on the next tool result.
 let handoffOwed = false
 
@@ -325,7 +339,8 @@ async function report($: EngineInterface): Promise<string> {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    recentPrints = []
+    lastLoopFp = null
+    loopStreak = 0
     handoffOwed = false
     await $.command.register({
       name: 'meter',
@@ -354,6 +369,8 @@ export const register: Register = on => {
   on('session.end', { reason: 'clear' }, async ($, e, next) => {
     disarm()
     pendingGap = null
+    lastLoopFp = null
+    loopStreak = 0
     await update($, lastActivity, () => null)
     const r = await update($, readings, prev => ({ ...prev, context: null, cold: null }))
     $.ui.status(statusLine(r))
@@ -385,6 +402,8 @@ export const register: Register = on => {
   on('turn.complete', async ($, e, next) => {
     const done = await next(e)
     if (e.agentId === undefined) {
+      lastLoopFp = null
+      loopStreak = 0
       const now = await $.clock.now()
       await update($, lastActivity, () => now)
       arm($, (await read($, lifetime)).ms)
@@ -401,6 +420,8 @@ export const register: Register = on => {
 
   // The send goes at once and its answer passes on untouched; the estimate is refreshed after.
   on('prompt.submit', ($, e, next) => {
+    lastLoopFp = null
+    loopStreak = 0
     $.clock.after(0, () => void refreshCold($))
     return next(e)
   }).catch(($, e, next) => next(e))
@@ -424,17 +445,22 @@ export const register: Register = on => {
     )
   })
 
-  // Detect 5-call identical-input stuck loops and deliver opt-in 90% handoff reminders once.
+  // Detect 5 consecutive identical-input tool calls (true streak, reset across turns) and deliver opt-in 90% handoff reminders once.
   on('tool.call', async ($, e, next) => {
     const answer = await next(e)
     if (e.agentId !== undefined || answer.deny !== undefined) return answer
     const notes: string[] = []
     const fp = callFingerprint(String(e.tool), e as unknown as Record<string, unknown>)
-    recentPrints = [...recentPrints.slice(-(LOOP_THRESHOLD + 1)), fp]
-    const sameCount = recentPrints.filter(p => p === fp).length
-    if (sameCount >= LOOP_THRESHOLD) {
-      recentPrints = []
-      notes.push(`[meter] Stuck-loop warning: ${String(e.tool)} was called ${LOOP_THRESHOLD} times with identical inputs. Re-examine the root cause or change approach before repeating.`)
+    if (fp === lastLoopFp) {
+      loopStreak++
+    } else {
+      lastLoopFp = fp
+      loopStreak = 1
+    }
+    if (loopStreak >= LOOP_THRESHOLD) {
+      lastLoopFp = null
+      loopStreak = 0
+      notes.push(`[meter] Stuck-loop warning: ${String(e.tool)} was called ${LOOP_THRESHOLD} times in a row with identical inputs. Re-examine the root cause or change approach before repeating.`)
     }
     if (handoffOwed) {
       handoffOwed = false
@@ -442,7 +468,7 @@ export const register: Register = on => {
     }
     if (notes.length === 0) return answer
     return { ...answer, context: [...(answer.context ?? []), ...notes] }
-  })
+  }).catch(($, e, next) => (next.called ? next(e) : next(e)))
 
   on('command.run', { command: 'meter' }, async ($, e) => {
     const verb = e.args.trim().toLowerCase()

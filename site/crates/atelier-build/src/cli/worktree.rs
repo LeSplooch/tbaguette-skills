@@ -82,9 +82,14 @@ pub fn parse_porcelain_z(bytes: &[u8]) -> Vec<RawWorktree> {
 }
 
 /// Parses `git merge-tree --write-tree --name-only -z` output for conflicted paths.
-pub fn parse_merge_tree_z(exit_code: i32, bytes: &[u8]) -> Vec<String> {
+pub fn parse_merge_tree_z(exit_code: i32, bytes: &[u8]) -> Result<Vec<String>> {
     if exit_code == 0 {
-        return Vec::new();
+        return Ok(Vec::new());
+    }
+    if exit_code != 1 {
+        bail!(
+            "git merge-tree --write-tree failed with exit code {exit_code} (requires git >= 2.38 and a valid base ref)"
+        );
     }
     let mut fields = bytes.split(|b| *b == 0);
     // First NUL-terminated token is the tree OID.
@@ -102,7 +107,7 @@ pub fn parse_merge_tree_z(exit_code: i32, bytes: &[u8]) -> Vec<String> {
     }
     out.sort();
     out.dedup();
-    out
+    Ok(out)
 }
 
 /// Pure safety classifier: ONLY clean, unlocked, non-main, non-current, merged worktrees
@@ -140,6 +145,17 @@ pub fn classify_worktree(
 }
 
 pub fn inspect_worktrees(repo: &Path, base_ref: &str) -> Result<Vec<WorktreeStatus>> {
+    if base_ref.is_empty() || base_ref.starts_with('-') {
+        bail!("invalid --base ref {base_ref:?}");
+    }
+    // Verify base_ref resolves to a commit before classifying any worktree.
+    let verify_base = clean_git_cmd(repo)
+        .args(["rev-parse", "--verify", "--quiet", &format!("{base_ref}^{{commit}}")])
+        .output()?;
+    if !verify_base.status.success() {
+        bail!("--base ref {base_ref:?} does not resolve to a commit");
+    }
+
     let list_out = clean_git_cmd(repo)
         .args(["worktree", "list", "--porcelain", "-z"])
         .output()?;
@@ -150,22 +166,26 @@ pub fn inspect_worktrees(repo: &Path, base_ref: &str) -> Result<Vec<WorktreeStat
         );
     }
     let raw = parse_porcelain_z(&list_out.stdout);
-    let current_canon = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
+    let repo_canon = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
+    let cwd_canon = std::env::current_dir()
+        .ok()
+        .and_then(|d| d.canonicalize().ok());
 
     let mut statuses = Vec::new();
     for (idx, wt) in raw.iter().enumerate() {
         let wt_path = PathBuf::from(&wt.path);
         let is_main = idx == 0;
-        let is_current = wt_path
-            .canonicalize()
-            .is_ok_and(|c| c == current_canon);
+        let is_current = wt_path.canonicalize().is_ok_and(|c| {
+            c == repo_canon || cwd_canon.as_ref().is_some_and(|cwd| cwd.starts_with(&c))
+        });
+        // Fail closed: any git status failure or non-zero exit counts as dirty.
         let dirty = if wt.bare || !wt_path.exists() {
             false
         } else {
             clean_git_cmd(&wt_path)
                 .args(["status", "--porcelain=v1", "-z"])
                 .output()
-                .map(|o| !o.stdout.is_empty())
+                .map(|o| !o.status.success() || !o.stdout.is_empty())
                 .unwrap_or(true)
         };
         let merged = if wt.head.is_empty() {
@@ -179,7 +199,7 @@ pub fn inspect_worktrees(repo: &Path, base_ref: &str) -> Result<Vec<WorktreeStat
         let conflicts = if is_main || merged || wt.head.is_empty() {
             Vec::new()
         } else {
-            clean_git_cmd(repo)
+            let mt_out = clean_git_cmd(repo)
                 .args([
                     "merge-tree",
                     "--write-tree",
@@ -188,9 +208,8 @@ pub fn inspect_worktrees(repo: &Path, base_ref: &str) -> Result<Vec<WorktreeStat
                     base_ref,
                     &wt.head,
                 ])
-                .output()
-                .map(|o| parse_merge_tree_z(o.status.code().unwrap_or(1), &o.stdout))
-                .unwrap_or_default()
+                .output()?;
+            parse_merge_tree_z(mt_out.status.code().unwrap_or(2), &mt_out.stdout)?
         };
         let (action, reason) =
             classify_worktree(is_main, is_current, wt.locked, dirty, merged, &conflicts);
@@ -223,18 +242,20 @@ pub fn run_worktree(args: Vec<String>) -> ExitCode {
                 let items = inspect_worktrees(&root, &base_ref)?;
                 if sub == "cleanup" && apply {
                     let mut removed = Vec::new();
+                    let mut failed = 0usize;
                     for item in &items {
                         if item.action != "remove" {
                             continue;
                         }
                         let out = clean_git_cmd(&root)
-                            .args(["worktree", "remove", &item.path])
+                            .args(["worktree", "remove", "--", &item.path])
                             .output()?;
                         if out.status.success() {
                             removed.push(item.path.clone());
                         } else {
+                            failed += 1;
                             eprintln!(
-                                "skipped {}: {}",
+                                "failed removing {}: {}",
                                 item.path,
                                 String::from_utf8_lossy(&out.stderr).trim()
                             );
@@ -245,7 +266,11 @@ pub fn run_worktree(args: Vec<String>) -> ExitCode {
                     } else {
                         println!("removed {} merged clean worktree(s).", removed.len());
                     }
-                    return Ok(ExitCode::SUCCESS);
+                    return Ok(if failed == 0 {
+                        ExitCode::SUCCESS
+                    } else {
+                        ExitCode::from(1)
+                    });
                 }
                 if as_json {
                     println!("{}", serde_json::to_string_pretty(&items)?);
@@ -265,7 +290,9 @@ pub fn run_worktree(args: Vec<String>) -> ExitCode {
                     println!("\ndry-run: {removable} worktree(s) eligible for removal. Pass --apply to remove only `remove`-classified worktrees.");
                 }
             }
-            other => bail!("usage: atelier worktree <status|cleanup> [--base REF] [--apply] [--json] [--root DIR] (got {other:?})"),
+            other => bail!(
+                "usage: atelier worktree <status|cleanup> [--base REF] [--apply] [--json] [--root DIR] (got {other:?})"
+            ),
         }
         Ok(ExitCode::SUCCESS)
     })();

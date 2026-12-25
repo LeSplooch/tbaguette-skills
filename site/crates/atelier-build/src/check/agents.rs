@@ -1,21 +1,22 @@
-//! The three delegation roles rendered as custom agents, for Copilot CLI
-//! (`com.github.copilot/agents/*.agent.md`) and Claude Code (`agents/*.md`);
-//! `site/atelier agents` renders them, `site/atelier agents --check` and the
-//! `agents-*` gates keep them current.
+//! The 13 specialist delegation roles rendered as custom agents, for Copilot
+//! CLI (`com.github.copilot/agents/*.agent.md`), Claude Code (`agents/*.md`),
+//! and 6 secondary harness targets via `site/atelier agents --target ...`.
 //!
-//! Sources are `scripts/copilot_agents/<name>.md`. Two tokens pull text out of
-//! delegating-tasks-with-review-gates' own dispatch templates, so an agent can
-//! never drift from the skill it serves:
+//! Sources are `scripts/copilot_agents/<name>.md`. Three tokens pull text out
+//! of delegating-tasks-with-review-gates' own dispatch templates, so an agent
+//! can never drift from the skill it serves:
 //!
 //! - `{{IMPLEMENTER_DISCIPLINE}}`: implementer-prompt.md's prompt, from
 //!   "## You Do Not Dispatch Subagents" to its end;
-//! - `{{REVIEWER_SHARED}}`: reviewer-prompt.md's shared reviewer discipline
-//!   (its first fenced block).
+//! - `{{REVIEWER_SHARED}}`: reviewer-prompt.md's full shared reviewer discipline
+//!   (including diff-reviewer `## Tests` rules and `Approved` clean-pass note);
+//! - `{{REVIEWER_CORE}}`: verdict-agnostic & test-policy-agnostic shared core
+//!   (read-only guard, no subagents, don't trust the report, calibration, 4-point
+//!   Pre-Report Gate, common false positives, and clean-pass expectation) for
+//!   specialist auditors with their own verdict schema or live-testing mandate.
 //!
-//! Both harnesses share one body; only the frontmatter's tool list is
-//! translated, from Copilot's tool categories to Claude Code's tool names. A
-//! template whose shape changes fails the render loudly rather than shipping
-//! an agent with a hole in it.
+//! All 8 targets compile through `compile_ir` so least-privilege non-escalation,
+//! non-empty tool allowlists, and zero model pinning hold everywhere.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -55,23 +56,22 @@ const READ_ONLY_ROLES: [&str; 10] = [
     "live-evaluator",
     "spec-miner",
 ];
-const NO_EXECUTE_ROLES: [&str; 4] = [
+/// Static analysis and defensive security audit roles that must never hold shell execution.
+const NO_EXECUTE_ROLES: [&str; 7] = [
     "architect",
     "planner",
+    "security-reviewer",
+    "silent-failure-hunter",
     "type-design-analyzer",
+    "pr-test-analyzer",
     "spec-miner",
 ];
 
 const SOURCE_DIR: &str = "scripts/copilot_agents";
 const COPILOT_DIR: &str = "com.github.copilot/agents";
-// Claude Code's default agents directory. Its manifest field takes only a list
-// of .md files, and `claude plugin details` counted zero agents through it.
 const CLAUDE_DIR: &str = "agents";
 const TEMPLATE_DIR: &str = "skills/delegating-tasks-with-review-gates/reference";
 
-/// Copilot's tool categories, as Claude Code spells them. Grep and Glob are
-/// absent from some Claude Code builds; a listed tool the build lacks is not
-/// offered, and Bash still searches.
 const CLAUDE_TOOLS: [(&str, &[&str]); 4] = [
     ("execute", &["Bash"]),
     ("read", &["Read"]),
@@ -79,7 +79,6 @@ const CLAUDE_TOOLS: [(&str, &[&str]); 4] = [
     ("edit", &["Edit", "Write"]),
 ];
 
-/// Added to every Claude Code agent's tools, whatever its Copilot categories.
 const SKILL_TOOL: &str = "Skill";
 
 fn header(name: &str) -> String {
@@ -89,7 +88,6 @@ fn header(name: &str) -> String {
     )
 }
 
-/// The text between triple-backtick fences, one string per fenced block.
 fn fenced_blocks(text: &str) -> Vec<String> {
     let mut blocks = Vec::new();
     let mut current: Option<Vec<&str>> = None;
@@ -106,7 +104,6 @@ fn fenced_blocks(text: &str) -> Vec<String> {
     blocks
 }
 
-/// The body of the `prompt: |` literal block, dedented four spaces.
 fn dispatch_prompt(block: &str, label: &str) -> Result<String> {
     let marker = Regex::new(r"^\s*prompt:\s*\|\s*$").expect("static regex");
     let lines: Vec<&str> = block.split('\n').collect();
@@ -131,7 +128,29 @@ fn first_block(root: &Path, file: &str) -> Result<String> {
         .ok_or_else(|| anyhow!("{file}: no fenced block"))
 }
 
-/// The two tokens' replacement texts.
+/// Builds the verdict-agnostic and test-policy-agnostic core discipline from
+/// `reviewer-prompt.md` so specialist roles (like `live-evaluator`,
+/// `silent-failure-hunter`, and `pr-test-analyzer`) inherit the Pre-Report Gate
+/// and anti-inflation rules without contradicting their own test execution
+/// mandate or custom verdict schema.
+fn extract_reviewer_core(shared: &str) -> Result<String> {
+    let tests_start = shared
+        .find("## Tests\n")
+        .ok_or_else(|| anyhow!("reviewer-prompt.md shared block: '## Tests' not found"))?;
+    let cal_start = shared
+        .find("## Calibration\n")
+        .ok_or_else(|| anyhow!("reviewer-prompt.md shared block: '## Calibration' not found"))?;
+    let mut core = String::new();
+    core.push_str(&shared[..tests_start]);
+    core.push_str(&shared[cal_start..]);
+    core = core.replace(
+        "report zero findings and `Approved`.",
+        "report zero findings using the clean verdict defined in your Output Format above.",
+    );
+    Ok(core.trim_end().to_string())
+}
+
+/// The three tokens' replacement texts.
 pub fn tokens(root: &Path) -> Result<Vec<(&'static str, String)>> {
     let implementer = dispatch_prompt(
         &first_block(root, "implementer-prompt.md")?,
@@ -156,9 +175,11 @@ pub fn tokens(root: &Path) -> Result<Vec<(&'static str, String)>> {
             bail!("reviewer-prompt.md shared block: '{heading}' not found");
         }
     }
+    let core = extract_reviewer_core(&shared)?;
     Ok(vec![
         ("{{IMPLEMENTER_DISCIPLINE}}", discipline),
         ("{{REVIEWER_SHARED}}", shared),
+        ("{{REVIEWER_CORE}}", core),
     ])
 }
 
@@ -212,7 +233,7 @@ pub fn render(root: &Path) -> Result<BTreeMap<String, String>> {
 }
 
 /// The Claude Code agents: `<role>.md`, the same body with the tool list
-/// translated.
+/// translated. Refuses any source missing an explicit `tools:` line.
 pub fn render_claude(root: &Path) -> Result<BTreeMap<String, String>> {
     let tools_line = Regex::new(r"^tools:\s*\[(.*)\]\s*$").expect("static regex");
     let quoted = Regex::new(r#""([a-z]+)""#).expect("static regex");
@@ -224,11 +245,13 @@ pub fn render_claude(root: &Path) -> Result<BTreeMap<String, String>> {
             .split_once("\n---\n")
             .ok_or_else(|| anyhow!("{name}: frontmatter is never closed"))?;
         let mut lines = Vec::new();
+        let mut saw_tools = false;
         for line in head.split('\n') {
             let Some(found) = tools_line.captures(line) else {
                 lines.push(line.to_string());
                 continue;
             };
+            saw_tools = true;
             let mut tools = Vec::new();
             let mut unknown = Vec::new();
             for category in quoted.captures_iter(&found[1]) {
@@ -240,13 +263,15 @@ pub fn render_claude(root: &Path) -> Result<BTreeMap<String, String>> {
             if !unknown.is_empty() {
                 bail!("{name}: no Claude Code tools for {unknown:?}");
             }
-            // Skill is Claude Code's alone: without it these roles could not
-            // use the library they ship in, and Copilot reaches a skill by
-            // description instead. Emit a YAML flow sequence so Antigravity
-            // (which requires []string) parses the same agents/ files cleanly.
+            if tools.is_empty() {
+                bail!("{name}: empty tools list is forbidden");
+            }
             tools.push(SKILL_TOOL);
             let quoted_tools: Vec<String> = tools.iter().map(|t| format!("\"{t}\"")).collect();
             lines.push(format!("tools: [{}]", quoted_tools.join(", ")));
+        }
+        if !saw_tools {
+            bail!("{name}: missing explicit tools: allowlist in frontmatter");
         }
         let file = format!("{}.md", name.trim_end_matches(".agent.md"));
         out.insert(file, format!("---\n{}\n---\n{body}", lines.join("\n")));
@@ -273,8 +298,6 @@ const SETS: [AgentSet; 2] = [
     },
 ];
 
-/// Every way the committed files differ from the render: `stale: <path>` for a
-/// missing or different file, `no source: <path>` for one nothing renders.
 pub fn staleness(root: &Path) -> Result<Vec<String>> {
     let mut problems = Vec::new();
     for set in &SETS {
@@ -316,6 +339,9 @@ pub struct AgentIr {
 
 /// Parses all canonical agents into the typed single-IR list and enforces
 /// non-escalation and non-empty tool allowlist invariants before emission.
+/// `read_only` and `no_execute` are derived from the declared tool categories
+/// (fail-closed for any newly added read-only agent), while `READ_ONLY_ROLES`
+/// and `NO_EXECUTE_ROLES` assert no regression on known roles.
 pub fn compile_ir(root: &Path) -> Result<Vec<AgentIr>> {
     let rendered = render(root)?;
     let quoted = Regex::new(r#""([a-z]+)""#).expect("static regex");
@@ -334,12 +360,12 @@ pub fn compile_ir(root: &Path) -> Result<Vec<AgentIr>> {
         if categories.is_empty() {
             bail!("{role}: empty tool allowlist forbidden (some harnesses interpret empty as allow-all)");
         }
-        let read_only = READ_ONLY_ROLES.contains(&role.as_str());
-        let no_execute = NO_EXECUTE_ROLES.contains(&role.as_str());
-        if read_only && categories.iter().any(|c| c == "edit") {
+        let has_edit = categories.iter().any(|c| c == "edit");
+        let has_execute = categories.iter().any(|c| c == "execute");
+        if READ_ONLY_ROLES.contains(&role.as_str()) && has_edit {
             bail!("{role}: non-escalation violation — read-only role includes edit");
         }
-        if no_execute && categories.iter().any(|c| c == "execute") {
+        if NO_EXECUTE_ROLES.contains(&role.as_str()) && has_execute {
             bail!("{role}: non-escalation violation — no-execute role includes execute");
         }
         out.push(AgentIr {
@@ -347,22 +373,37 @@ pub fn compile_ir(root: &Path) -> Result<Vec<AgentIr>> {
             description: fm.get("description").cloned().unwrap_or_default(),
             categories,
             body: body(&text).to_string(),
-            read_only,
-            no_execute,
+            read_only: !has_edit,
+            no_execute: !has_execute,
         });
     }
     Ok(out)
 }
 
+/// Strips Claude-specific `tbaguette-atelier:` skill prefixes and HTML generator
+/// comments when rendering secondary harness formats.
+fn portable_body(raw_body: &str) -> String {
+    let lines: Vec<&str> = raw_body
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("<!-- Generated by site/atelier agents"))
+        .collect();
+    lines
+        .join("\n")
+        .replace("tbaguette-atelier:", "")
+        .trim_start_matches('\n')
+        .to_string()
+}
+
 /// Compiles the single IR into any supported harness target (`claude`,
 /// `copilot`, `pi`, `devin`, `cursor`, `opencode`, `codex`, `qwen`).
+/// Every target — including `claude` and `copilot` — is gated through `compile_ir`.
 pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, String>> {
+    let ir = compile_ir(root)?;
     match target {
         "copilot" => return render(root),
         "claude" => return render_claude(root),
         _ => {}
     }
-    let ir = compile_ir(root)?;
     let mut out = BTreeMap::new();
     for a in &ir {
         let mut translated: Vec<&'static str> = Vec::new();
@@ -394,34 +435,39 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
         if translated.is_empty() {
             bail!("{}: target {target:?} produced empty tool allowlist", a.name);
         }
-        // Compile-time post-translation non-escalation verification
         if a.read_only
             && translated
                 .iter()
                 .any(|t| matches!(*t, "edit" | "write" | "edit_file" | "apply_patch"))
         {
-            bail!("{}: target {target:?} escalated read-only role with write tool", a.name);
+            bail!(
+                "{}: target {target:?} escalated read-only role with write tool",
+                a.name
+            );
         }
         if a.no_execute
             && translated
                 .iter()
                 .any(|t| matches!(*t, "bash" | "shell" | "run_terminal_cmd"))
         {
-            bail!("{}: target {target:?} escalated no-execute role with shell tool", a.name);
+            bail!(
+                "{}: target {target:?} escalated no-execute role with shell tool",
+                a.name
+            );
         }
 
+        let clean_body = portable_body(&a.body);
         let (filename, rendered) = match target {
+            // Cursor `.mdc` rules support only `description`, `globs`, and `alwaysApply`
+            // in frontmatter (not enforced tool allowlists); state tool constraints explicitly
+            // in body rather than emitting an unenforced `tools:` frontmatter field.
             "cursor" => (
                 format!("{}.mdc", a.name),
                 format!(
-                    "---\ndescription: {}\nalwaysApply: false\ntools: [{}]\n---\n{}",
+                    "---\ndescription: {}\nalwaysApply: false\n---\n\n> Advisory tool scope (Cursor `.mdc` rules do not enforce tool allowlists at runtime): {}\n\n{}\n",
                     serde_json::to_string(&a.description)?,
-                    translated
-                        .iter()
-                        .map(|t| format!("\"{t}\""))
-                        .collect::<Vec<_>>()
-                        .join(", "),
-                    a.body
+                    translated.join(", "),
+                    clean_body.trim()
                 ),
             ),
             "opencode" => {
@@ -434,7 +480,7 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
                         "edit": if a.read_only { "deny" } else { "allow" },
                         "bash": if a.no_execute { "deny" } else { "ask" }
                     },
-                    "prompt": a.body.trim()
+                    "prompt": clean_body.trim()
                 });
                 (
                     format!("{}.json", a.name),
@@ -447,13 +493,17 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
                     "name = {}\ndescription = {}\nsandbox_mode = {}\nallowed_tools = [{}]\ninstructions = {}\n",
                     serde_json::to_string(&a.name)?,
                     serde_json::to_string(&a.description)?,
-                    if a.read_only { "\"read-only\"" } else { "\"workspace-write\"" },
+                    if a.read_only {
+                        "\"read-only\""
+                    } else {
+                        "\"workspace-write\""
+                    },
                     translated
                         .iter()
                         .map(|t| format!("\"{t}\""))
                         .collect::<Vec<_>>()
                         .join(", "),
-                    serde_json::to_string(a.body.trim())?,
+                    serde_json::to_string(clean_body.trim())?,
                 ),
             ),
             "qwen" => {
@@ -462,7 +512,7 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
                     "description": a.description,
                     "readOnly": a.read_only,
                     "tools": translated,
-                    "systemPrompt": a.body.trim()
+                    "systemPrompt": clean_body.trim()
                 });
                 (
                     format!("{}.json", a.name),
@@ -472,7 +522,7 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
             "pi" | "devin" => (
                 format!("{}.md", a.name),
                 format!(
-                    "---\nname: {}\ndescription: {}\nread_only: {}\ntools: [{}]\n---\n{}",
+                    "---\nname: {}\ndescription: {}\nread_only: {}\ntools: [{}]\n---\n\n{}\n",
                     a.name,
                     serde_json::to_string(&a.description)?,
                     a.read_only,
@@ -481,7 +531,7 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
                         .map(|t| format!("\"{t}\""))
                         .collect::<Vec<_>>()
                         .join(", "),
-                    a.body
+                    clean_body.trim()
                 ),
             ),
             other => bail!("unsupported agent target {other:?}"),
@@ -491,14 +541,14 @@ pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, Strin
     Ok(out)
 }
 
-/// `atelier-build agents [--check] [--target TARGET] [--out DIR] [--root DIR]`:
-/// write Copilot+Claude sets by default, or compile any supported target IR.
 pub fn run_agents(args: Vec<String>) -> ExitCode {
     let result = (|| -> Result<ExitCode> {
         let root = root_from(&args)?;
         if let Some(target) = crate::cli::opt_value(&args, "target")? {
             let targets: Vec<&str> = if target == "all" {
-                vec!["claude", "copilot", "pi", "devin", "cursor", "opencode", "codex", "qwen"]
+                vec![
+                    "claude", "copilot", "pi", "devin", "cursor", "opencode", "codex", "qwen",
+                ]
             } else {
                 vec![target.as_str()]
             };
@@ -515,7 +565,11 @@ pub fn run_agents(args: Vec<String>) -> ExitCode {
                     for (name, text) in &files {
                         std::fs::write(dir.join(name), text)?;
                     }
-                    println!("compiled {} agents for target {t} -> {}", files.len(), dir.display());
+                    println!(
+                        "compiled {} agents for target {t} -> {}",
+                        files.len(),
+                        dir.display()
+                    );
                 } else {
                     println!("verified {} agents for target {t}", files.len());
                 }
@@ -534,6 +588,8 @@ pub fn run_agents(args: Vec<String>) -> ExitCode {
             println!("run: atelier-build agents");
             return Ok(ExitCode::from(1));
         }
+        // Validate single IR before writing committed Claude/Copilot targets.
+        let _ = compile_ir(&root)?;
         for set in &SETS {
             let dir = root.join(set.dir);
             std::fs::create_dir_all(&dir)?;
@@ -550,7 +606,6 @@ pub fn run_agents(args: Vec<String>) -> ExitCode {
     })
 }
 
-/// `name: value` pairs of an agent's frontmatter.
 fn frontmatter(text: &str) -> BTreeMap<String, String> {
     let line = Regex::new(r"^([\w-]+):\s*(.*)$").expect("static regex");
     let head = text.split("\n---\n").next().unwrap_or_default();
@@ -566,7 +621,6 @@ fn body(text: &str) -> &str {
     text.split_once("\n---\n").map_or("", |(_, body)| body)
 }
 
-/// Gate: the committed agents are exactly what the renderer writes.
 pub fn fresh(repo: &Repo) -> Result<Vec<String>> {
     let mut problems = staleness(&repo.root)?;
     if !problems.is_empty() {
@@ -575,8 +629,6 @@ pub fn fresh(repo: &Repo) -> Result<Vec<String>> {
     Ok(problems)
 }
 
-/// Gate: each Copilot profile is well formed, the read-only roles cannot edit,
-/// and the template text is embedded rather than paraphrased.
 pub fn copilot_profiles(repo: &Repo) -> Result<Vec<String>> {
     let rendered = render(&repo.root)?;
     let mut problems = Vec::new();
@@ -657,7 +709,6 @@ pub fn copilot_profiles(repo: &Repo) -> Result<Vec<String>> {
     Ok(problems)
 }
 
-/// Gate: the Claude Code agents share the Copilot body and use Claude tool names.
 pub fn claude_profiles(repo: &Repo) -> Result<Vec<String>> {
     let copilot = render(&repo.root)?;
     let claude = render_claude(&repo.root)?;

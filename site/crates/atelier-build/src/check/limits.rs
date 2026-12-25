@@ -325,28 +325,22 @@ pub fn hook_events(repo: &Repo) -> Result<Vec<String>> {
 pub fn package_launchers(repo: &Repo) -> Result<Vec<String>> {
     let launcher = Regex::new(r"\b(npx|bunx|pnpm\s+dlx|yarn\s+dlx|uvx|pipx\s+run|uv\s+run)\b")
         .expect("static regex");
-    let hooks = repo.json("hooks/hooks.json")?;
     let mut texts: Vec<(String, String)> = Vec::new();
-    for groups in hooks["hooks"]
-        .as_object()
-        .into_iter()
-        .flat_map(|o| o.values())
-    {
-        for group in groups.as_array().into_iter().flatten() {
-            for hook in group["hooks"].as_array().into_iter().flatten() {
-                if let Some(command) = hook["command"].as_str() {
-                    texts.push((
-                        format!("a hooks/hooks.json command ({command:?})"),
-                        command.to_string(),
-                    ));
-                }
-            }
+    for hook_json in [
+        "hooks/hooks.json",
+        "hooks/hooks-codex.json",
+        "hooks/hooks-copilot.json",
+        "hooks/hooks-cursor.json",
+        "com.github.copilot/hooks/hooks.json",
+        "hooks.json",
+    ] {
+        if repo.is_file(hook_json) {
+            texts.push((hook_json.to_string(), repo.read(hook_json)?));
         }
     }
-    for script in ["run-hook.cmd", "session-start", "user-prompt-submit"] {
-        let rel = format!("hooks/{script}");
-        if repo.is_file(&rel) {
-            texts.push((rel.clone(), repo.read(&rel)?));
+    for path in repo.regular_files()? {
+        if path.starts_with("hooks/") && !path.ends_with(".json") && !path.ends_with(".tsv") {
+            texts.push((path.to_string(), repo.read(path)?));
         }
     }
     Ok(texts

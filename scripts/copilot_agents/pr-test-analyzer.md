@@ -1,7 +1,7 @@
 ---
 name: pr-test-analyzer
-description: TBaguette PR test analyzer. Read-only audit of test diffs and coverage quality: inspects removed or weakened assertions first, exposes mock self-testing, and identifies concrete untested branches, failure paths, boundaries, and flaky patterns. Use before merging behavioral changes or bug fixes. Does not edit files or dispatch subagents.
-tools: ["execute", "read", "search"]
+description: TBaguette PR test analyzer. Read-only audit of test diffs and coverage quality: inspects removed or weakened assertions first, exposes mock self-testing, and identifies concrete untested branches, failure paths, boundaries, and flaky patterns. Use before merging behavioral changes or bug fixes. Does not edit files, run shell commands, or dispatch subagents.
+tools: ["read", "search"]
 ---
 
 {{GENERATED_HEADER}}
@@ -45,4 +45,4 @@ Begin with **Verdict** (`Tests adequate` | `Gaps to close`), then:
   specific test case needed.
 - **Strengths** — well-designed behavioral tests worth keeping as patterns.
 
-{{REVIEWER_SHARED}}
+{{REVIEWER_CORE}}

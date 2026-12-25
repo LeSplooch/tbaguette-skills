@@ -2,38 +2,25 @@
 # Portable PreToolUse guardrail for harnesses that execute command hooks
 # (Codex, Cursor, Copilot, OpenCode, or Claude Code without mods).
 #
-# Blocks git hook bypasses (--no-verify, core.hooksPath, HUSKY=0), protects
-# existing linter/formatter/typecheck configs from silent weakening, and
-# optionally blocks catastrophic destructive commands when
+# Blocks git hook bypasses (--no-verify, -n, core.hooksPath, --config-env,
+# HUSKY=0, GIT_CONFIG_PARAMETERS), protects existing linter/formatter/typecheck
+# configs across Edit/Write and Bash (resolving symlinks and tracking `cd`),
+# and optionally blocks catastrophic destructive commands when
 # TBAGUETTE_GUARD_DESTRUCTIVE=1 is set in the environment.
 #
-# Bounded stdin read (64 KiB, 2s timeout). Exits 0 always; emits a JSON deny
-# decision when a rule triggers. Never prints bypass hints in model-visible output.
+# Fails closed on malformed or oversized (>4 MiB) hook payloads.
+# Never prints bypass hints in model-visible output.
 set -euo pipefail
 
-payload=""
-IFS= read -r -d '' -t 2 -n 65536 payload || true
-[ -n "$payload" ] || exit 0
-
-# Prefer python3 for safe JSON parsing and heredoc stripping; fall back to
-# clean fail-open if python3 is unavailable on minimal environments.
 command -v python3 >/dev/null 2>&1 || exit 0
 
-exec python3 -I - "$payload" <<'PY'
+IFS= read -r -d '' PY_SCRIPT <<'PY' || true
 import json
 import os
 import re
 import sys
 
-raw = sys.argv[1]
-try:
-    data = json.loads(raw)
-except Exception:
-    sys.exit(0)
-
-tool = str(data.get("tool_name") or data.get("tool") or "")
-tool_input = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
-cwd = str(data.get("cwd") or os.getcwd())
+MAX_BYTES = 4 * 1024 * 1024
 
 PROTECTED_EXACT = {
     "biome.json", "biome.jsonc", "ruff.toml", ".ruff.toml",
@@ -49,32 +36,19 @@ PROTECTED_RES = [
     re.compile(r"^\.stylelintrc(?:\.[a-z0-9]+)?$", re.I),
     re.compile(r"^phpstan\.neon(?:\.dist)?$", re.I),
 ]
-
-
-def is_protected(path: str) -> bool:
-    clean = path.replace("\\", "/").rstrip("/")
-    if re.search(r"(?:^|/)\.githooks(?:/|$)", clean):
-        return True
-    base = clean.rsplit("/", 1)[-1]
-    return base in PROTECTED_EXACT or any(rx.match(base) for rx in PROTECTED_RES)
-
-
-def strip_heredocs(cmd: str) -> str:
-    out = []
-    lines = cmd.splitlines()
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        m = re.search(r"<<-?\s*['\"]?([A-Za-z0-9_.-]+)['\"]?", line)
-        out.append(line)
-        i += 1
-        if m:
-            delim = m.group(1)
-            while i < len(lines) and lines[i].lstrip("\t") != delim:
-                i += 1
-            if i < len(lines):
-                i += 1
-    return "\n".join(out)
+WRAPPERS = {
+    "env", "command", "exec", "time", "nice", "nohup", "sudo", "builtin", "export",
+    "!", "{", "if", "then", "else", "do", "while", "until",
+}
+WRAPPER_VAL_FLAGS = {
+    "env": {"-u", "--unset", "-C", "--chdir", "-S", "--split-string"},
+    "sudo": {"-u", "--user", "-g", "--group", "-C", "-h", "-p", "-r", "-t", "-T", "-U"},
+    "nice": {"-n", "--adjustment"},
+    "exec": {"-a"},
+}
+GIT_VAL_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix"}
+SHELL_CMDS = {"sh", "bash", "zsh", "dash", "ksh"}
+BYPASS_SUBS = {"commit", "push", "merge", "rebase", "cherry-pick", "am"}
 
 
 def deny(reason: str) -> None:
@@ -88,11 +62,284 @@ def deny(reason: str) -> None:
     sys.exit(0)
 
 
+raw = sys.stdin.read(MAX_BYTES + 1)
+if not raw:
+    sys.exit(0)
+if len(raw) > MAX_BYTES:
+    deny("guard: hook payload exceeded maximum safe inspection size; refusing guarded tool call.")
+
+try:
+    data = json.loads(raw)
+except Exception:
+    deny("guard: malformed hook payload JSON; refusing guarded tool call (fail-closed).")
+
+if not isinstance(data, dict):
+    deny("guard: non-object hook payload; refusing guarded tool call.")
+
+tool = str(data.get("tool_name") or data.get("tool") or "")
+tool_input = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+cwd = str(data.get("cwd") or os.getcwd())
+
+
+def is_protected(path: str) -> bool:
+    clean = path.replace("\\", "/").rstrip("/")
+    if re.search(r"(?:^|/)\.githooks(?:/|$)", clean, re.I):
+        return True
+    base = clean.rsplit("/", 1)[-1].lower()
+    return base in PROTECTED_EXACT or any(rx.match(base) for rx in PROTECTED_RES)
+
+
+def extract_subshell(cmd: str, start: int, kind: str) -> tuple[int, str]:
+    n = len(cmd)
+    if kind == "`":
+        j = start + 1
+        buf = []
+        while j < n:
+            if cmd[j] == "\\" and j + 1 < n:
+                j += 1
+                buf.append(cmd[j])
+            elif cmd[j] == "`":
+                return j, "".join(buf)
+            else:
+                buf.append(cmd[j])
+            j += 1
+        return n - 1, "".join(buf)
+    j = start + 2
+    depth = 1
+    iq = ""
+    buf = []
+    while j < n and depth > 0:
+        ch = cmd[j]
+        if iq:
+            if ch == iq:
+                iq = ""
+            elif ch == "\\" and iq == '"' and j + 1 < n:
+                buf.append(ch + cmd[j + 1])
+                j += 2
+                continue
+            buf.append(ch)
+        elif ch in ("'", '"'):
+            iq = ch
+            buf.append(ch)
+        elif ch == "(":
+            depth += 1
+            buf.append(ch)
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return j, "".join(buf)
+            buf.append(ch)
+        else:
+            buf.append(ch)
+        j += 1
+    return n - 1, "".join(buf)
+
+
+def tokenize_segments(cmd: str, depth: int = 0) -> list[list[str]]:
+    if depth > 4:
+        return []
+    out: list[list[str]] = []
+    words: list[str] = []
+    word: list[str] = []
+    in_word = False
+    quote = ""
+    heredocs: list[tuple[str, bool]] = []
+
+    def end_word() -> None:
+        nonlocal in_word
+        if in_word:
+            words.append("".join(word))
+            word.clear()
+            in_word = False
+
+    def end_seg() -> None:
+        end_word()
+        if words:
+            out.append(list(words))
+            words.clear()
+
+    def skip_bodies(start_pos: int) -> int:
+        at = start_pos
+        n = len(cmd)
+        for delim, stripped in heredocs:
+            scan = at
+            found_end = -1
+            while scan < n:
+                nl = cmd.find("\n", scan)
+                line = cmd[scan : n if nl == -1 else nl]
+                nxt = n if nl == -1 else nl + 1
+                if (line.lstrip("\t") if stripped else line) == delim:
+                    found_end = nxt
+                    break
+                scan = nxt
+            if found_end == -1:
+                heredocs.clear()
+                return start_pos
+            at = found_end
+        heredocs.clear()
+        return at
+
+    i = 0
+    n = len(cmd)
+    while i < n:
+        c = cmd[i]
+        if quote == "" and not in_word and c == "#":
+            nl = cmd.find("\n", i)
+            if nl == -1:
+                break
+            i = nl
+            continue
+        if quote == "" and c == "<" and i + 1 < n and cmd[i + 1] == "<":
+            nxt2 = cmd[i + 2] if i + 2 < n else ""
+            if nxt2 not in ("<", "("):
+                end_word()
+                at = i + 2
+                stripped = at < n and cmd[at] == "-"
+                if stripped:
+                    at += 1
+                while at < n and cmd[at] in (" ", "\t"):
+                    at += 1
+                delim_chars = []
+                while at < n:
+                    d = cmd[at]
+                    if d in ("'", '"', "\\"):
+                        at += 1
+                        continue
+                    if d in " \t\r\n;&|()<>":
+                        break
+                    delim_chars.append(d)
+                    at += 1
+                if delim_chars:
+                    heredocs.append(("".join(delim_chars), stripped))
+                i = at
+                continue
+        if quote == "" and c == "\n" and heredocs:
+            end_seg()
+            i = skip_bodies(i + 1)
+            continue
+        if quote in ("", '"') and c == "$" and i + 1 < n and cmd[i + 1] == "(":
+            end, inner = extract_subshell(cmd, i, "$(")
+            out.extend(tokenize_segments(inner, depth + 1))
+            i = end + 1
+            continue
+        if quote in ("", '"') and c == "`":
+            end, inner = extract_subshell(cmd, i, "`")
+            out.extend(tokenize_segments(inner, depth + 1))
+            i = end + 1
+            continue
+        if quote:
+            if c == quote:
+                quote = ""
+            elif c == "\\" and quote == '"' and i + 1 < n:
+                i += 1
+                word.append(cmd[i])
+            else:
+                word.append(c)
+        elif c in ("'", '"'):
+            quote = c
+            in_word = True
+        elif c == "\\":
+            if i + 1 < n and cmd[i + 1] == "\n":
+                i += 1
+            elif i + 1 < n:
+                i += 1
+                word.append(cmd[i])
+                in_word = True
+        elif c == ">":
+            fd = "".join(word) if in_word and "".join(word).isdigit() else ""
+            if not fd:
+                end_word()
+            else:
+                word.clear()
+                in_word = False
+            if i + 1 < n and cmd[i + 1] == ">":
+                words.append(f"{fd}>>")
+                i += 1
+            else:
+                words.append(f"{fd}>")
+        elif c in ";&|\n()":
+            end_seg()
+        elif c in " \t\r":
+            end_word()
+        else:
+            word.append(c)
+            in_word = True
+        i += 1
+    end_seg()
+    return out
+
+
+def unwrap(words: list[str]) -> tuple[list[str], str, list[str]] | None:
+    envs: list[str] = []
+    i = 0
+    while i < len(words):
+        w = words[i]
+        if re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w):
+            envs.append(w)
+            i += 1
+            continue
+        if w in WRAPPERS:
+            wrapper = w
+            i += 1
+            if wrapper == "export":
+                while i < len(words):
+                    cur = words[i]
+                    if cur.startswith("-"):
+                        i += 1
+                    elif re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", cur):
+                        envs.append(cur)
+                        i += 1
+                    else:
+                        break
+                continue
+            vflags = WRAPPER_VAL_FLAGS.get(wrapper, set())
+            while i < len(words):
+                cur = words[i]
+                if cur == "--":
+                    i += 1
+                    break
+                if wrapper == "env" and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", cur):
+                    envs.append(cur)
+                    i += 1
+                    continue
+                if cur.startswith("-"):
+                    i += 2 if cur in vflags else 1
+                    continue
+                break
+            continue
+        break
+    if i >= len(words):
+        return (envs, "", []) if envs else None
+    cmd = words[i].rsplit("/", 1)[-1]
+    return envs, cmd, words[i + 1 :]
+
+
+def expanded_segments(cmd: str, depth: int = 0) -> list[list[str]]:
+    if depth > 4:
+        return []
+    out: list[list[str]] = []
+    for seg in tokenize_segments(cmd):
+        out.append(seg)
+        parsed = unwrap(seg)
+        if not parsed:
+            continue
+        _, name, args = parsed
+        if name in SHELL_CMDS:
+            for idx, a in enumerate(args):
+                if (a == "-c" or re.match(r"^-[A-Za-z]*c[A-Za-z]*$", a)) and idx + 1 < len(args):
+                    out.extend(expanded_segments(args[idx + 1], depth + 1))
+                    break
+        elif name == "eval" and args:
+            out.extend(expanded_segments(" ".join(args), depth + 1))
+    return out
+
+
 if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
     target = str(tool_input.get("file_path") or tool_input.get("notebook_path") or "")
-    if target and is_protected(target):
+    if target:
         abs_path = target if os.path.isabs(target) else os.path.normpath(os.path.join(cwd, target))
-        if os.path.exists(abs_path):
+        real_path = os.path.realpath(abs_path)
+        if os.path.exists(abs_path) and (is_protected(target) or is_protected(real_path)):
             deny(
                 f'guard: refused edit to existing quality-gate config "{target}". '
                 "Fix the code so the check passes instead of relaxing the config."
@@ -100,17 +347,111 @@ if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
 
 if tool in ("Bash", "bash", "shell"):
     cmd = str(tool_input.get("command") or "")
-    stripped = strip_heredocs(cmd)
-    if re.search(r"\b(?:HUSKY=0|LEFTHOOK=0|OVERCOMMIT_DISABLE=1)\b", stripped):
-        deny("guard: refused hook-bypass environment variable. Resolve the underlying hook failure directly.")
-    if re.search(r"\bgit\b[^\n;|&]*(?:-c\s*core\.hooksPath=|config\b[^\n;|&]*\bcore\.hooksPath\b)", stripped, re.I):
-        deny("guard: refused core.hooksPath override. Resolve the underlying hook failure directly.")
-    if re.search(r"\bgit\b[^\n;|&]*\b(?:commit|push|merge|rebase|cherry-pick|am)\b[^\n;|&]*--no-verify\b", stripped):
-        deny("guard: refused git --no-verify. Resolve the underlying hook failure directly.")
-    if os.environ.get("TBAGUETTE_GUARD_DESTRUCTIVE") == "1":
-        if re.search(r"\brm\s+-[A-Za-z]*r[A-Za-z]*f|\brm\s+-[A-Za-z]*f[A-Za-z]*r", stripped):
-            if re.search(r"(?:^|\s)(?:/|/\*|~|~/|\.|./|\$HOME)(?:\s|$)", stripped):
-                deny("guard: refused catastrophic recursive delete.")
-        if re.search(r"\bgit\b[^\n;|&]*\b(?:reset\s+--hard|clean\s+-[A-Za-z]*f)\b", stripped):
-            deny("guard: refused destructive git command.")
+    active_cwd = cwd
+    for seg in expanded_segments(cmd):
+        parsed = unwrap(seg)
+        if parsed:
+            envs, name, args = parsed
+            for pair in envs:
+                if re.match(r"^(?:HUSKY=0|LEFTHOOK=0|OVERCOMMIT_DISABLE=1)$", pair, re.I):
+                    deny("guard: refused hook-bypass environment variable. Resolve the underlying hook failure directly.")
+                if re.match(r"^GIT_CONFIG_PARAMETERS=", pair, re.I) and re.search(r"core\.hookspath", pair, re.I):
+                    deny("guard: refused GIT_CONFIG_PARAMETERS core.hooksPath override.")
+                if re.match(r"^GIT_CONFIG_KEY_\d+=core\.hookspath$", pair, re.I):
+                    deny("guard: refused GIT_CONFIG_KEY core.hooksPath override.")
+            if name == "cd":
+                dest = next((a for a in args if not a.startswith("-")), None)
+                if dest:
+                    active_cwd = dest if os.path.isabs(dest) else os.path.normpath(os.path.join(active_cwd, dest))
+            if name == "git":
+                idx = 0
+                while idx < len(args):
+                    a = args[idx]
+                    if a == "-c":
+                        if idx + 1 < len(args) and re.match(r"^core\.hookspath=", args[idx + 1], re.I):
+                            deny("guard: refused git -c core.hooksPath override.")
+                        idx += 2
+                        continue
+                    if a.startswith("-c") and re.match(r"^core\.hookspath=", a[2:], re.I):
+                        deny("guard: refused git -c core.hooksPath override.")
+                    if a == "--config-env":
+                        if idx + 1 < len(args) and re.match(r"^core\.hookspath=", args[idx + 1], re.I):
+                            deny("guard: refused git --config-env core.hooksPath override.")
+                        idx += 2
+                        continue
+                    if a.startswith("--config-env=") and re.match(r"^core\.hookspath=", a[len("--config-env=") :], re.I):
+                        deny("guard: refused git --config-env core.hooksPath override.")
+                    if a in GIT_VAL_OPTS:
+                        idx += 2
+                        continue
+                    if a.startswith("-"):
+                        idx += 1
+                        continue
+                    break
+                sub = args[idx] if idx < len(args) else ""
+                rest = args[idx + 1 :]
+                if sub == "config" and any(re.match(r"^core\.hookspath$", r, re.I) for r in rest):
+                    deny("guard: refused git config core.hooksPath mutation.")
+                if sub in BYPASS_SUBS:
+                    for r in rest:
+                        if r == "--":
+                            break
+                        if r == "--no-verify":
+                            deny(f"guard: refused git {sub} --no-verify.")
+                        if sub == "commit" and re.match(r"^-[A-Za-z]*n[A-Za-z]*$", r):
+                            for ch in r[1:]:
+                                if ch == "n":
+                                    deny("guard: refused git commit -n (--no-verify).")
+                                if ch in "mFCct":
+                                    break
+                if os.environ.get("TBAGUETTE_GUARD_DESTRUCTIVE") == "1":
+                    if sub == "reset" and "--hard" in rest:
+                        deny("guard: refused git reset --hard.")
+                    if sub == "clean" and any(r == "--force" or re.match(r"^-[A-Za-z]*f", r) for r in rest):
+                        deny("guard: refused git clean -f.")
+                    if sub == "push":
+                        def is_main(x: str) -> bool:
+                            return x in ("main", "master") or x.endswith(":main") or x.endswith(":master")
+                        hard = any(r in ("--force", "-f") for r in rest)
+                        plus = any(r.startswith("+") and is_main(r[1:]) for r in rest)
+                        if (hard and any(is_main(r) for r in rest)) or plus:
+                            deny("guard: refused force push to main/master.")
+            if name == "rm" and os.environ.get("TBAGUETTE_GUARD_DESTRUCTIVE") == "1":
+                flags = [a for a in args if a.startswith("-")]
+                targets = [a for a in args if not a.startswith("-")]
+                has_r = any(f == "--recursive" or re.match(r"^-[A-Za-z]*[rR]", f) for f in flags)
+                has_f = any(f == "--force" or re.match(r"^-[A-Za-z]*f", f) for f in flags)
+                if has_r and has_f:
+                    for t in targets:
+                        if t in ("/", "/*", "~", "~/", ".", "./", "..", "$HOME"):
+                            deny("guard: refused catastrophic recursive delete.")
+
+        # Bash protected-config mutation checks (redirects, sed -i, tee, rm, mv, cp)
+        cand_targets: list[str] = []
+        for si, tok in enumerate(seg):
+            m = re.match(r"^(?:\d*)>>?(.+)$", tok)
+            if m and not m.group(1).startswith("&"):
+                cand_targets.append(m.group(1))
+            elif re.match(r"^(?:\d*)>>?$", tok) and si + 1 < len(seg):
+                cand_targets.append(seg[si + 1])
+        if parsed:
+            _, name, args = parsed
+            if name == "sed" and any(a == "-i" or a.startswith("-i") or a == "--in-place" for a in args):
+                cand_targets.extend(a for a in args if not a.startswith("-"))
+            elif name in ("tee", "rm", "mv"):
+                cand_targets.extend(a for a in args if not a.startswith("-"))
+            elif name == "cp":
+                nonflags = [a for a in args if not a.startswith("-")]
+                if nonflags:
+                    cand_targets.append(nonflags[-1])
+        for t in cand_targets:
+            if not is_protected(t):
+                continue
+            abs_t = t if os.path.isabs(t) else os.path.normpath(os.path.join(active_cwd, t))
+            if os.path.exists(abs_t):
+                deny(
+                    f'guard: refused shell mutation of existing quality-gate config "{t}". '
+                    "Fix the code rather than weakening the check."
+                )
 PY
+exec python3 -I -c "$PY_SCRIPT"

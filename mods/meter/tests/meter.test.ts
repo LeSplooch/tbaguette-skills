@@ -569,6 +569,14 @@ test('stuck-loop detection warns once after 5 identical tool calls and resets', 
   expect(fifth.context).toEqual([expect.stringContaining('Stuck-loop warning: Bash was called 5 times')])
   const sixth = await $.tool.call({ tool: 'Bash', command: 'cargo test', tool_use_id: 'u6' })
   expect(sixth.context).toBeUndefined()
+
+  // Interleaved calls (normal edit-test cycle) must NOT trigger a consecutive stuck-loop warning.
+  for (let i = 1; i <= 4; i++) {
+    await $.tool.call({ tool: 'Bash', command: 'cargo test', tool_use_id: `t${i}` })
+    await $.tool.call({ tool: 'Edit', file_path: `src/f${i}.rs`, tool_use_id: `e${i}` })
+  }
+  const fifthNonConsec = await $.tool.call({ tool: 'Bash', command: 'cargo test', tool_use_id: 't5' })
+  expect(fifthNonConsec.context).toBeUndefined()
 })
 
 test('opt-in 90% checkpoint handoff fires when enabled and stays off by default', async ($, on) => {

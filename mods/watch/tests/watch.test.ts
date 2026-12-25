@@ -350,3 +350,17 @@ test('/watch stalls flags command watches and idle transcripts past threshold', 
   expect(report).toContain('Stalls past 15 min')
   expect(report).toContain('watch #1 (make build)')
 })
+
+test('/watch stalls never reports 23h phantom stall on --for 1h watches or flags idle users between turns', async ($, on) => {
+  const seen = engine(on, [1])
+  await begin($)
+  await watch($, 'every 5m --for 1h make quick')
+  // Do NOT advance past 15m; even before first tick progress, startedAt prevents 23h phantom stall.
+  expect((await watch($, 'stalls 15')).text).toContain('No stalls past 15 min')
+  // Complete a turn, then stay idle between turns for 30m: session transcript must NOT be flagged.
+  await $.turn.start({ turnId: 't1', text: 'hello' })
+  await $.turn.complete({ answer: 'ok', durationMs: 100, reason: 'answer', isAborted: false, turnId: 't1' })
+  await watch($, 'stop 1')
+  await seen.clock.advance(30 * 60_000)
+  expect((await watch($, 'stalls 15')).text).toContain('No stalls past 15 min')
+})

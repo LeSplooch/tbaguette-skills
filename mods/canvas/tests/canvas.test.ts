@@ -9,6 +9,7 @@ function engine(
   on: On,
   opts: {
     pendingItems?: { id: number; verdict: string; summary: string; annotations?: { selector: string; quote: string; comment: string }[] }[]
+    failConfirm?: boolean
   } = {},
 ) {
   const calls: string[][] = []
@@ -32,8 +33,9 @@ function engine(
           exitCode: 0,
           stdout: JSON.stringify({
             mode: argv[2],
-            url: 'http://127.0.0.1:43210/#token=abc',
-            stateFile: `/work/.atelier-canvas-${argv[2]}.json`,
+            url: 'http://127.0.0.1:43210/',
+            stateFile: `/home/user/.local/state/atelier/canvas-${argv[2]}.json`,
+            detached: true,
           }),
           stderr: '',
         },
@@ -43,8 +45,14 @@ function engine(
       return { value: { exitCode: 0, stdout: JSON.stringify({ claimId: 'c', items }), stderr: '' } }
     }
     if (argv.includes('--confirm')) {
+      if (opts.failConfirm) {
+        return { value: { exitCode: 2, stdout: '', stderr: 'confirm failed' } }
+      }
       items = []
       return { value: { exitCode: 0, stdout: JSON.stringify({ confirmed: 1 }), stderr: '' } }
+    }
+    if (argv.includes('--abort')) {
+      return { value: { exitCode: 0, stdout: JSON.stringify({ aborted: 1 }), stderr: '' } }
     }
     if (argv[2] === 'end') {
       return { value: { exitCode: 0, stdout: JSON.stringify({ stopped: true }), stderr: '' } }
@@ -65,7 +73,7 @@ async function start($: any) {
   await $.session.start({ cwd: '/work', surface: 'terminal', isInteractive: true })
 }
 
-test('opens Plan Canvas and UI Canvas for humans and refuses non-human origins', async ($, on) => {
+test('opens detached Plan/UI Canvas using private XDG stateFile and closes prior session on relaunch', async ($, on) => {
   const env = engine(on)
   await start($)
 
@@ -76,12 +84,19 @@ test('opens Plan Canvas and UI Canvas for humans and refuses non-human origins',
   expect(opened.text).toContain('canvas (plan) opened')
   expect(opened.text).toContain('http://127.0.0.1:43210/')
 
+  const launchCall = env.calls.find(c => c[2] === 'plan')!
+  expect(launchCall).toContain('--detach')
+  expect(launchCall).not.toContain('--state-file')
+
+  // Relaunching a second canvas closes the previous server first.
+  await $.command.run({ command: 'canvas', args: 'ui mockup.html', origin: PERSON, presentation: PRESENTATION })
+  expect(env.calls.some(c => c[2] === 'end')).toBe(true)
+
   const status = await $.command.run({ command: 'canvas', args: 'status', origin: PERSON, presentation: PRESENTATION })
-  expect(status.text).toContain('docs/plan.md')
+  expect(status.text).toContain('mockup.html')
 
   const closed = await $.command.run({ command: 'canvas', args: 'close', origin: PERSON, presentation: PRESENTATION })
-  expect(closed.text).toContain('closed plan session')
-  expect(env.calls.some(c => c.includes('end'))).toBe(true)
+  expect(closed.text).toContain('closed ui session')
 })
 
 test('Stop backstop delivers pending canvas feedback via two-phase take+confirm once per turn', async ($, on) => {
@@ -108,4 +123,18 @@ test('Stop backstop delivers pending canvas feedback via two-phase take+confirm 
   // Second stop in same cycle never loops
   const stop2 = await $.classic.Stop({ stop_hook_active: true })
   expect(stop2.block).toBeUndefined()
+})
+
+test('Stop backstop aborts claim when --confirm exits non-zero so feedback is never lost', async ($, on) => {
+  const env = engine(on, {
+    pendingItems: [{ id: 2, verdict: 'approve', summary: 'Ship it' }],
+    failConfirm: true,
+  })
+  await start($)
+  await $.command.run({ command: 'canvas', args: 'plan docs/plan.md', origin: PERSON, presentation: PRESENTATION })
+
+  const stop1 = await $.classic.Stop({})
+  expect(stop1.block).toBeUndefined()
+  expect(env.calls.some(c => c.includes('--confirm'))).toBe(true)
+  expect(env.calls.some(c => c.includes('--abort'))).toBe(true)
 })

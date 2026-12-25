@@ -16,12 +16,19 @@ const state = atom({ plugin: 'guard', key: 'state' } as const, INITIAL, { shape:
 
 const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 const WRAPPERS = new Set([
-  'env', 'command', 'exec', 'time', 'nice', 'nohup', 'sudo', 'builtin',
+  'env', 'command', 'exec', 'time', 'nice', 'nohup', 'sudo', 'builtin', 'export',
   '!', '{', 'if', 'then', 'else', 'do', 'while', 'until',
 ])
+const WRAPPER_VALUE_FLAGS: Record<string, Set<string>> = {
+  env: new Set(['-u', '--unset', '-C', '--chdir', '-S', '--split-string']),
+  sudo: new Set(['-u', '--user', '-g', '--group', '-C', '-h', '-p', '-r', '-t', '-T', '-U']),
+  nice: new Set(['-n', '--adjustment']),
+  exec: new Set(['-a']),
+}
 const GIT_VALUE_OPTIONS = new Set([
-  '-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--super-prefix',
+  '-C', '-c', '--git-dir', '--work-tree', '--namespace', '--super-prefix',
 ])
+const SHELL_CMDS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh'])
 const HOOK_BYPASS_SUBCOMMANDS = new Set(['commit', 'push', 'merge', 'rebase', 'cherry-pick', 'am'])
 
 const PROTECTED_EXACT = new Set([
@@ -61,8 +68,15 @@ const USAGE = [
   '  /guard off | on              pause or resume guard for this session',
 ].join('\n')
 
-/** Heredoc-aware shell tokenizer splitting simple commands on `;`, `&`, `|`, newlines, parens, backticks. */
-export function segments(command: string): string[][] {
+/**
+ * Quote-, comment-, redirect-, heredoc-, and command-substitution-aware shell tokenizer.
+ * - Ignores `# ...` shell comments at word boundaries so `# <<X` cannot poison heredoc skipping.
+ * - Extracts nested `$(...)` and `` `...` `` substitutions inside double quotes as executable segments.
+ * - Tokenizes unquoted `>` / `>>` cleanly even without whitespace (`echo '{}'>tsconfig.json`).
+ * - Only skips a heredoc body when a matching closing delimiter line actually exists.
+ */
+export function segments(command: string, depth = 0): string[][] {
+  if (depth > 4) return []
   const out: string[][] = []
   let words: string[] = []
   let word = ''
@@ -82,18 +96,86 @@ export function segments(command: string): string[][] {
   const skipBodies = (from: number): number => {
     let at = from
     for (const { delimiter, stripped } of heredocs) {
-      while (at < command.length) {
-        const end = command.indexOf('\n', at)
-        const line = command.slice(at, end === -1 ? command.length : end)
-        at = end === -1 ? command.length : end + 1
-        if ((stripped ? line.replace(/^\t+/, '') : line) === delimiter) break
+      let scan = at
+      let foundEnd = -1
+      while (scan < command.length) {
+        const end = command.indexOf('\n', scan)
+        const line = command.slice(scan, end === -1 ? command.length : end)
+        const nextPos = end === -1 ? command.length : end + 1
+        if ((stripped ? line.replace(/^\t+/, '') : line) === delimiter) {
+          foundEnd = nextPos
+          break
+        }
+        scan = nextPos
       }
+      // Fail closed on unclosed heredocs: do NOT swallow the rest of the command uninspected.
+      if (foundEnd === -1) {
+        heredocs.length = 0
+        return from
+      }
+      at = foundEnd
     }
     heredocs.length = 0
     return at
   }
+
+  const extractSubshell = (startIdx: number, kind: '$(' | '`'): { end: number; inner: string } => {
+    if (kind === '`') {
+      let j = startIdx + 1
+      let buf = ''
+      while (j < command.length) {
+        if (command[j] === '\\' && j + 1 < command.length) {
+          buf += command[++j]
+        } else if (command[j] === '`') {
+          return { end: j, inner: buf }
+        } else {
+          buf += command[j]
+        }
+        j++
+      }
+      return { end: command.length - 1, inner: buf }
+    }
+    let j = startIdx + 2
+    let parenDepth = 1
+    let innerQ = ''
+    let buf = ''
+    while (j < command.length && parenDepth > 0) {
+      const ch = command[j] ?? ''
+      if (innerQ !== '') {
+        if (ch === innerQ) innerQ = ''
+        else if (ch === '\\' && innerQ === '"' && j + 1 < command.length) {
+          buf += ch + command[++j]
+          j++
+          continue
+        }
+        buf += ch
+      } else if (ch === "'" || ch === '"') {
+        innerQ = ch
+        buf += ch
+      } else if (ch === '(') {
+        parenDepth++
+        buf += ch
+      } else if (ch === ')') {
+        parenDepth--
+        if (parenDepth === 0) return { end: j, inner: buf }
+        buf += ch
+      } else {
+        buf += ch
+      }
+      j++
+    }
+    return { end: command.length - 1, inner: buf }
+  }
+
   for (let i = 0; i < command.length; i++) {
     const c = command[i] ?? ''
+    // Unquoted shell comment at word start: skip to newline so `# <<X` cannot poison heredoc state.
+    if (quote === '' && !inWord && c === '#') {
+      const nl = command.indexOf('\n', i)
+      if (nl === -1) break
+      i = nl - 1
+      continue
+    }
     if (quote === '' && c === '<' && command[i + 1] === '<' && command[i + 2] !== '<' && command[i + 2] !== '(') {
       endWord()
       let at = i + 2
@@ -116,6 +198,19 @@ export function segments(command: string): string[][] {
       i = skipBodies(i + 1) - 1
       continue
     }
+    // Extract command substitutions both unquoted and inside double quotes.
+    if ((quote === '' || quote === '"') && c === '$' && command[i + 1] === '(') {
+      const { end, inner } = extractSubshell(i, '$(')
+      for (const subSeg of segments(inner, depth + 1)) out.push(subSeg)
+      i = end
+      continue
+    }
+    if ((quote === '' || quote === '"') && c === '`') {
+      const { end, inner } = extractSubshell(i, '`')
+      for (const subSeg of segments(inner, depth + 1)) out.push(subSeg)
+      i = end
+      continue
+    }
     if (quote !== '') {
       if (c === quote) quote = ''
       else if (c === '\\' && quote === '"' && i + 1 < command.length) word += command[++i]
@@ -129,7 +224,21 @@ export function segments(command: string): string[][] {
         word += command[++i]
         inWord = true
       }
-    } else if (';&|\n()`'.includes(c)) {
+    } else if (c === '>') {
+      // Split redirect operators cleanly even without whitespace (`echo '{}'>tsconfig.json`).
+      const fdPrefix = inWord && /^\d+$/.test(word) ? word : ''
+      if (fdPrefix === '') endWord()
+      else {
+        word = ''
+        inWord = false
+      }
+      if (command[i + 1] === '>') {
+        words.push(`${fdPrefix}>>`)
+        i++
+      } else {
+        words.push(`${fdPrefix}>`)
+      }
+    } else if (';&|\n()'.includes(c)) {
       endSegment()
     } else if (c === ' ' || c === '\t' || c === '\r') {
       endWord()
@@ -155,8 +264,8 @@ export function normalizePath(cwd: string, target: string): string {
 
 export function isProtectedConfigPath(path: string): boolean {
   const clean = path.replace(/\\/g, '/').replace(/\/+$/, '')
-  if (/(?:^|\/)\.githooks(?:\/|$)/.test(clean)) return true
-  const base = clean.split('/').pop() ?? ''
+  if (/(?:^|\/)\.githooks(?:\/|$)/i.test(clean)) return true
+  const base = (clean.split('/').pop() ?? '').toLowerCase()
   if (PROTECTED_EXACT.has(base)) return true
   return PROTECTED_PATTERNS.some(re => re.test(base))
 }
@@ -172,31 +281,88 @@ function unwrapCommand(words: string[]): { envVars: string[]; cmd: string; args:
       continue
     }
     if (WRAPPERS.has(w)) {
+      const wrapper = w
       i++
-      if (w === 'env') {
-        while (i < words.length && (words[i]?.startsWith('-') || /^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i] ?? ''))) {
-          if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(words[i] ?? '')) envVars.push(words[i]!)
-          i++
+      if (wrapper === 'export') {
+        while (i < words.length) {
+          const cur = words[i] ?? ''
+          if (cur.startsWith('-')) {
+            i++
+          } else if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(cur)) {
+            envVars.push(cur)
+            i++
+          } else {
+            break
+          }
         }
+        continue
+      }
+      const valFlags = WRAPPER_VALUE_FLAGS[wrapper]
+      while (i < words.length) {
+        const cur = words[i] ?? ''
+        if (cur === '--') {
+          i++
+          break
+        }
+        if (wrapper === 'env' && /^[A-Za-z_][A-Za-z0-9_]*=/.test(cur)) {
+          envVars.push(cur)
+          i++
+          continue
+        }
+        if (cur.startsWith('-')) {
+          if (valFlags?.has(cur)) i += 2
+          else i++
+          continue
+        }
+        break
       }
       continue
     }
     break
   }
   const raw = words[i]
-  if (raw === undefined) return null
+  if (raw === undefined) {
+    return envVars.length > 0 ? { envVars, cmd: '', args: [] } : null
+  }
   const cmd = raw.split('/').pop() ?? raw
   return { envVars, cmd, args: words.slice(i + 1) }
 }
 
-/** Detects git hook bypasses (`--no-verify`, `core.hooksPath`, `HUSKY=0`, `LEFTHOOK=0`, `OVERCOMMIT_DISABLE=1`). */
+/** Expands segments recursively through `sh -c`, `bash -c`, and `eval`. */
+function expandedSegments(command: string, depth = 0): string[][] {
+  if (depth > 4) return []
+  const base = segments(command)
+  const all: string[][] = []
+  for (const seg of base) {
+    all.push(seg)
+    const parsed = unwrapCommand(seg)
+    if (parsed === null) continue
+    if (SHELL_CMDS.has(parsed.cmd)) {
+      const cIdx = parsed.args.findIndex(a => a === '-c' || /^-[A-Za-z]*c[A-Za-z]*$/.test(a))
+      if (cIdx >= 0 && parsed.args[cIdx + 1] !== undefined) {
+        all.push(...expandedSegments(parsed.args[cIdx + 1]!, depth + 1))
+      }
+    } else if (parsed.cmd === 'eval' && parsed.args.length > 0) {
+      all.push(...expandedSegments(parsed.args.join(' '), depth + 1))
+    }
+  }
+  return all
+}
+
+/** Detects git hook bypasses (`--no-verify`, `-n`, `core.hooksPath`, `--config-env`, `HUSKY=0`, `GIT_CONFIG_PARAMETERS`, etc.). */
 export function detectHookBypass(command: string): string | null {
-  for (const seg of segments(command)) {
+  for (const seg of expandedSegments(command)) {
     const parsed = unwrapCommand(seg)
     if (parsed === null) continue
     for (const pair of parsed.envVars) {
       if (/^(?:HUSKY=0|LEFTHOOK=0|OVERCOMMIT_DISABLE=1)$/i.test(pair)) {
         return `environment hook bypass (${pair})`
+      }
+      if (/^GIT_CONFIG_PARAMETERS=/i.test(pair) && /core\.hookspath/i.test(pair)) {
+        return 'GIT_CONFIG_PARAMETERS core.hooksPath override'
+      }
+      if (/^GIT_CONFIG_KEY_\d+=core\.hookspath$/i.test(pair)) {
+        return 'GIT_CONFIG_KEY core.hooksPath override'
       }
     }
     if (parsed.cmd !== 'git') continue
@@ -211,6 +377,19 @@ export function detectHookBypass(command: string): string | null {
       }
       if (arg.startsWith('-c') && /^core\.hookspath=/i.test(arg.slice(2))) {
         return 'git -c core.hooksPath override'
+      }
+      if (arg === '--config-env') {
+        const val = parsed.args[idx + 1] ?? ''
+        if (/^core\.hookspath=/i.test(val)) return 'git --config-env core.hooksPath override'
+        idx += 2
+        continue
+      }
+      if (arg.startsWith('--config-env=')) {
+        if (/^core\.hookspath=/i.test(arg.slice('--config-env='.length))) {
+          return 'git --config-env core.hooksPath override'
+        }
+        idx++
+        continue
       }
       if (GIT_VALUE_OPTIONS.has(arg)) {
         idx += 2
@@ -232,7 +411,6 @@ export function detectHookBypass(command: string): string | null {
         if (a === '--') break
         if (a === '--no-verify') return `git ${sub} --no-verify`
         if (sub === 'commit' && /^-[A-Za-z]*n[A-Za-z]*$/.test(a)) {
-          // Stop checking short flags after a value-taking flag letter (`-m`, `-F`, `-C`, `-c`, `-t`)
           let beforeValue = true
           for (let j = 1; j < a.length; j++) {
             const ch = a[j]
@@ -249,32 +427,50 @@ export function detectHookBypass(command: string): string | null {
   return null
 }
 
-/** Extracts protected config paths written or mutated by shell redirects, sed -i, tee, rm, mv, or cp. */
-export function bashProtectedConfigTargets(command: string): string[] {
+/**
+ * Extracts protected config paths written or mutated by shell redirects, `sed -i`, `tee`, `rm`, `mv`, or `cp`.
+ * Tracks `cd` across command segments when `baseCwd` is supplied so `cd sub && echo '{}' > tsconfig.json`
+ * resolves against `sub`.
+ */
+export function bashProtectedConfigTargets(command: string, baseCwd?: string): string[] {
   const hits: string[] = []
-  for (const seg of segments(command)) {
+  let activeDir = baseCwd
+  const record = (rawTarget: string) => {
+    if (!isProtectedConfigPath(rawTarget)) return
+    if (activeDir !== undefined && !rawTarget.startsWith('/')) {
+      hits.push(normalizePath(activeDir, rawTarget))
+    } else {
+      hits.push(rawTarget)
+    }
+  }
+
+  for (const seg of expandedSegments(command)) {
+    const parsed = unwrapCommand(seg)
+    if (parsed !== null && parsed.cmd === 'cd' && activeDir !== undefined) {
+      const dest = parsed.args.find(a => !a.startsWith('-'))
+      if (dest !== undefined) activeDir = normalizePath(activeDir, dest)
+    }
     for (let i = 0; i < seg.length; i++) {
       const tok = seg[i] ?? ''
       const redirInline = /^(?:\d*)>>?(.+)$/.exec(tok)
       if (redirInline !== null && !redirInline[1]!.startsWith('&')) {
-        if (isProtectedConfigPath(redirInline[1]!)) hits.push(redirInline[1]!)
+        record(redirInline[1]!)
       } else if (/^(?:\d*)>>?$/.test(tok)) {
         const nextTok = seg[i + 1]
-        if (nextTok !== undefined && isProtectedConfigPath(nextTok)) hits.push(nextTok)
+        if (nextTok !== undefined) record(nextTok)
       }
     }
-    const parsed = unwrapCommand(seg)
     if (parsed === null) continue
     if (parsed.cmd === 'sed' && parsed.args.some(a => a === '-i' || a.startsWith('-i') || a === '--in-place')) {
       for (const a of parsed.args) {
-        if (!a.startsWith('-') && isProtectedConfigPath(a)) hits.push(a)
+        if (!a.startsWith('-')) record(a)
       }
     } else if (parsed.cmd === 'tee' || parsed.cmd === 'rm' || parsed.cmd === 'mv' || parsed.cmd === 'cp') {
       const targets = parsed.cmd === 'cp'
         ? parsed.args.filter(a => !a.startsWith('-')).slice(-1)
         : parsed.args.filter(a => !a.startsWith('-'))
       for (const a of targets) {
-        if (isProtectedConfigPath(a)) hits.push(a)
+        record(a)
       }
     }
   }
@@ -283,7 +479,7 @@ export function bashProtectedConfigTargets(command: string): string[] {
 
 /** Opt-in detector for catastrophic destructive shell commands (heredoc bodies already stripped by segments()). */
 export function detectDestructiveCommand(command: string): string | null {
-  for (const seg of segments(command)) {
+  for (const seg of expandedSegments(command)) {
     const parsed = unwrapCommand(seg)
     if (parsed === null) continue
     if (parsed.cmd === 'rm') {
@@ -306,8 +502,12 @@ export function detectDestructiveCommand(command: string): string | null {
         const rest = parsed.args.slice(subIdx + 1)
         if (sub === 'reset' && rest.includes('--hard')) return 'git reset --hard'
         if (sub === 'clean' && rest.some(a => a === '--force' || /^-[A-Za-z]*f/.test(a))) return 'git clean -f'
-        if (sub === 'push' && rest.some(a => a === '--force' || a === '-f') && !rest.includes('--force-with-lease')) {
-          if (rest.some(a => a === 'main' || a === 'master' || a.endsWith(':main') || a.endsWith(':master'))) {
+        if (sub === 'push') {
+          const targetsProtectedBranch = (arg: string) =>
+            arg === 'main' || arg === 'master' || arg.endsWith(':main') || arg.endsWith(':master')
+          const hasHardForce = rest.some(a => a === '--force' || a === '-f')
+          const hasPlusRefspec = rest.some(a => a.startsWith('+') && targetsProtectedBranch(a.slice(1)))
+          if ((hasHardForce && rest.some(targetsProtectedBranch)) || hasPlusRefspec) {
             return 'force push to main/master'
           }
         }
@@ -328,12 +528,12 @@ async function isPerson($: EngineInterface, origin: Pick<PromptOrigin, 'kind'>):
   return origin.kind === 'sdk' && (await $.session.surfaces()).length > 0
 }
 
-async function exists($: EngineInterface, absPath: string): Promise<boolean> {
+async function statExisting($: EngineInterface, absPath: string): Promise<{ exists: boolean; realPath: string }> {
   try {
-    await $.fs.stat(absPath)
-    return true
+    const info = await $.fs.stat(absPath, { resolve: true })
+    return { exists: true, realPath: typeof info?.realPath === 'string' ? info.realPath : absPath }
   } catch {
-    return false
+    return { exists: false, realPath: absPath }
   }
 }
 
@@ -382,22 +582,24 @@ export const register: Register = on => {
     if (!s.isOn) return next(e)
     cwd = await $.session.cwd().then(c => (typeof c === 'string' && c !== '' ? c : cwd), () => cwd)
 
-    // 1. Write-tool protection of existing linter / formatter / typecheck configs
+    // 1. Write-tool protection of existing linter / formatter / typecheck configs (resolving symlinks!)
     if (WRITE_TOOLS.has(String(e.tool))) {
       const input = e as { file_path?: unknown; notebook_path?: unknown }
       const rawPath = typeof input.file_path === 'string' ? input.file_path
         : typeof input.notebook_path === 'string' ? input.notebook_path
         : null
-      if (rawPath !== null && isProtectedConfigPath(rawPath)) {
+      if (rawPath !== null) {
         const abs = normalizePath(cwd, rawPath)
-        const isUnlocked = s.unlocked.includes(abs) || s.unlocked.includes(rawPath)
-        if (!isUnlocked && (await exists($, abs))) {
-          if (await consumeAllowOnce($)) return next(e)
-          await recordBlock($)
-          showStatus($, await read($, state))
-          // Deliberately omits slash-command names so model-visible denials never leak bypass hints.
-          return {
-            deny: `guard: refused edit to existing quality-gate config "${rawPath}". Fix the code so the check passes instead of relaxing the config, or ask the person to override.`,
+        const info = await statExisting($, abs)
+        if (info.exists && (isProtectedConfigPath(rawPath) || isProtectedConfigPath(info.realPath))) {
+          const isUnlocked = s.unlocked.includes(abs) || s.unlocked.includes(info.realPath) || s.unlocked.includes(rawPath)
+          if (!isUnlocked) {
+            if (await consumeAllowOnce($)) return next(e)
+            await recordBlock($)
+            showStatus($, await read($, state))
+            return {
+              deny: `guard: refused edit to existing quality-gate config "${rawPath}". Fix the code so the check passes instead of relaxing the config, or ask the person to override.`,
+            }
           }
         }
       }
@@ -419,11 +621,12 @@ export const register: Register = on => {
         }
       }
 
-      const configTargets = bashProtectedConfigTargets(command)
+      const configTargets = bashProtectedConfigTargets(command, cwd)
       for (const rawTarget of configTargets) {
         const abs = normalizePath(cwd, rawTarget)
-        const isUnlocked = s.unlocked.includes(abs) || s.unlocked.includes(rawTarget)
-        if (!isUnlocked && (await exists($, abs))) {
+        const info = await statExisting($, abs)
+        const isUnlocked = s.unlocked.includes(abs) || s.unlocked.includes(info.realPath) || s.unlocked.includes(rawTarget)
+        if (!isUnlocked && info.exists) {
           if (await consumeAllowOnce($)) return next(e)
           await recordBlock($)
           showStatus($, await read($, state))

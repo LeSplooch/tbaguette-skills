@@ -2,8 +2,10 @@
 //!
 //! Security properties:
 //! - Zero external `<script>`, `<link>`, or font URLs.
-//! - Bearer token bootstrapped strictly from `location.hash` (`#token=...`)
-//!   into closure memory and immediately scrubbed from URL history.
+//! - Zero inline `<script>` blocks: JS is served strictly from same-origin
+//!   `/canvas-plan.js` and `/canvas-ui.js` under `script-src 'self'`.
+//! - Browser auth uses single-use `#code=...` exchange into an `HttpOnly`
+//!   session cookie + per-session CSRF header, immediately scrubbing `location.hash`.
 //! - Zero `window.addEventListener('message', ...)` handlers: verdicts and
 //!   feedback submissions originate strictly from top-window chrome.
 
@@ -88,12 +90,19 @@ textarea { width: 100%; min-height: 80px; font: inherit; padding: 8px; border: 1
     <div class="status-msg" id="status-msg"></div>
   </aside>
 </main>
-<script>
-(() => {
-  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const TOKEN = hash.get('token') || '';
-  if (TOKEN) history.replaceState(null, '', location.pathname);
+<script src="/canvas-plan.js" defer></script>
+</body>
+</html>
+"##;
 
+pub const PLAN_CANVAS_JS: &str = r##"(() => {
+  const nativeFetch = window.fetch.bind(window);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const CODE = hash.get('code') || '';
+  const LEGACY_TOKEN = hash.get('token') || '';
+  if (CODE || LEGACY_TOKEN) history.replaceState(null, '', location.pathname);
+
+  let csrfToken = '';
   const state = { sha256: '', mtimeMs: 0, annotations: [] };
   const docRoot = document.getElementById('doc-root');
   const fileLabel = document.getElementById('file-label');
@@ -103,7 +112,27 @@ textarea { width: 100%; min-height: 80px; font: inherit; padding: 8px; border: 1
   const statusMsg = document.getElementById('status-msg');
 
   function authHeaders(extra) {
-    return Object.assign({ 'Authorization': 'Bearer ' + TOKEN }, extra || {});
+    const base = csrfToken
+      ? { 'X-Canvas-Csrf': csrfToken }
+      : (LEGACY_TOKEN ? { 'Authorization': 'Bearer ' + LEGACY_TOKEN } : {});
+    return Object.assign(base, extra || {});
+  }
+
+  async function bootstrapAuth() {
+    if (!CODE) return true;
+    const res = await nativeFetch('/api/exchange', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: CODE }),
+    });
+    if (!res.ok) {
+      statusMsg.textContent = 'Session bootstrap failed (' + res.status + ')';
+      return false;
+    }
+    const data = await res.json();
+    csrfToken = data.csrf || '';
+    return true;
   }
 
   function renderAnnotations() {
@@ -149,7 +178,7 @@ textarea { width: 100%; min-height: 80px; font: inherit; padding: 8px; border: 1
   }
 
   async function refreshDoc() {
-    const res = await fetch('/api/doc', { headers: authHeaders() });
+    const res = await nativeFetch('/api/doc', { credentials: 'same-origin', headers: authHeaders() });
     if (!res.ok) {
       statusMsg.textContent = 'Auth or load error (' + res.status + ')';
       return;
@@ -176,8 +205,9 @@ textarea { width: 100%; min-height: 80px; font: inherit; padding: 8px; border: 1
       summary: summaryInput.value.trim(),
       annotations: state.annotations,
     };
-    const res = await fetch('/api/feedback', {
+    const res = await nativeFetch('/api/feedback', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(payload),
     });
@@ -196,12 +226,12 @@ textarea { width: 100%; min-height: 80px; font: inherit; padding: 8px; border: 1
   document.getElementById('btn-changes').addEventListener('click', () => submitVerdict('request_changes'));
   document.getElementById('btn-comment').addEventListener('click', () => submitVerdict('comment'));
 
-  refreshDoc();
-  setInterval(refreshDoc, 1500);
+  bootstrapAuth().then((ok) => {
+    if (!ok) return;
+    refreshDoc();
+    setInterval(refreshDoc, 1500);
+  });
 })();
-</script>
-</body>
-</html>
 "##;
 
 const UI_CANVAS_HTML: &str = r##"<!doctype html>
@@ -315,12 +345,19 @@ aside.inspector {
   <div class="handle h-se" data-dir="se"></div><div class="handle h-s" data-dir="s"></div>
   <div class="handle h-sw" data-dir="sw"></div><div class="handle h-w" data-dir="w"></div>
 </div>
-<script>
-(() => {
-  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
-  const TOKEN = hash.get('token') || '';
-  if (TOKEN) history.replaceState(null, '', location.pathname);
+<script src="/canvas-ui.js" defer></script>
+</body>
+</html>
+"##;
 
+pub const UI_CANVAS_JS: &str = r##"(() => {
+  const nativeFetch = window.fetch.bind(window);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const CODE = hash.get('code') || '';
+  const LEGACY_TOKEN = hash.get('token') || '';
+  if (CODE || LEGACY_TOKEN) history.replaceState(null, '', location.pathname);
+
+  let csrfToken = '';
   const host = document.getElementById('shadow-host');
   const shadow = host.attachShadow({ mode: 'open' });
   const stageWrap = document.getElementById('stage-wrap');
@@ -332,6 +369,8 @@ aside.inspector {
   const fileLabel = document.getElementById('file-label');
 
   let sourceSha256 = '';
+  let origShell = null; // { prefix, suffix } if source had <body>...</body>
+  let currentScale = 1;
   let selected = null;
   let animPaused = false;
   let ops = [];
@@ -339,7 +378,27 @@ aside.inspector {
   let redoStack = [];
 
   function authHeaders(extra) {
-    return Object.assign({ 'Authorization': 'Bearer ' + TOKEN }, extra || {});
+    const base = csrfToken
+      ? { 'X-Canvas-Csrf': csrfToken }
+      : (LEGACY_TOKEN ? { 'Authorization': 'Bearer ' + LEGACY_TOKEN } : {});
+    return Object.assign(base, extra || {});
+  }
+
+  async function bootstrapAuth() {
+    if (!CODE) return true;
+    const res = await nativeFetch('/api/exchange', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: CODE }),
+    });
+    if (!res.ok) {
+      statusMsg.textContent = 'Session bootstrap failed (' + res.status + ')';
+      return false;
+    }
+    const data = await res.json();
+    csrfToken = data.csrf || '';
+    return true;
   }
 
   function snapshot() {
@@ -354,8 +413,8 @@ aside.inspector {
     vpFrame.style.width = w + 'px';
     vpFrame.style.height = h + 'px';
     const availW = Math.max(320, stageWrap.clientWidth - 48);
-    const scale = Math.min(1, availW / w);
-    vpFrame.style.transform = scale < 1 ? 'scale(' + scale.toFixed(4) + ')' : 'none';
+    currentScale = Math.min(1, availW / w);
+    vpFrame.style.transform = currentScale < 1 ? 'scale(' + currentScale.toFixed(4) + ')' : 'none';
     updateOverlay();
   }
 
@@ -373,12 +432,14 @@ aside.inspector {
       return;
     }
     const r = selected.getBoundingClientRect();
+    const unscaledW = Math.round(r.width / currentScale);
+    const unscaledH = Math.round(r.height / currentScale);
     selectBox.style.display = 'block';
     selectBox.style.left = r.left + 'px';
     selectBox.style.top = r.top + 'px';
     selectBox.style.width = r.width + 'px';
     selectBox.style.height = r.height + 'px';
-    selectTag.textContent = selected.tagName.toLowerCase() + ' ' + Math.round(r.width) + '×' + Math.round(r.height);
+    selectTag.textContent = selected.tagName.toLowerCase() + ' ' + unscaledW + '×' + unscaledH;
   }
 
   function syncInspector() {
@@ -420,7 +481,7 @@ aside.inspector {
     updateOverlay();
   });
 
-  // 8-handle resize interaction
+  // 8-handle resize interaction (unscaled by active viewport scale)
   selectBox.querySelectorAll('.handle').forEach(h => {
     h.addEventListener('mousedown', (ev) => {
       if (!selected) return;
@@ -429,9 +490,11 @@ aside.inspector {
       const dir = h.dataset.dir;
       const startX = ev.clientX, startY = ev.clientY;
       const rect = selected.getBoundingClientRect();
-      const origW = rect.width, origH = rect.height;
+      const scale = currentScale || 1;
+      const origW = rect.width / scale, origH = rect.height / scale;
       const onMove = (m) => {
-        const dx = m.clientX - startX, dy = m.clientY - startY;
+        const dx = (m.clientX - startX) / scale;
+        const dy = (m.clientY - startY) / scale;
         if (dir.includes('e')) selected.style.width = Math.max(8, Math.round(origW + dx)) + 'px';
         if (dir.includes('w')) selected.style.width = Math.max(8, Math.round(origW - dx)) + 'px';
         if (dir.includes('s')) selected.style.height = Math.max(8, Math.round(origH + dy)) + 'px';
@@ -451,9 +514,11 @@ aside.inspector {
 
   // Shadow DOM click selection, double-click inline text edit, drag-reorder siblings
   shadow.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.isContentEditable) return;
     ev.preventDefault();
     ev.stopPropagation();
     selected = ev.target;
+    selected.setAttribute('data-atelier-draggable', '1');
     selected.setAttribute('draggable', 'true');
     syncInspector();
   });
@@ -485,9 +550,20 @@ aside.inspector {
     dragged = null;
   });
 
+  function isEditingText(ev) {
+    if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+      return true;
+    }
+    if (shadow.activeElement && shadow.activeElement.isContentEditable) {
+      return true;
+    }
+    const path = typeof ev.composedPath === 'function' ? ev.composedPath() : [];
+    return path.some(n => n && n.isContentEditable);
+  }
+
   // Keyboard arrow nudge + undo/redo + delete
   window.addEventListener('keydown', (ev) => {
-    if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (isEditingText(ev)) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') {
       ev.preventDefault();
       if (ev.shiftKey) document.getElementById('btn-redo').click();
@@ -499,10 +575,12 @@ aside.inspector {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(ev.key)) {
       ev.preventDefault();
       snapshot();
-      if (ev.key === 'ArrowLeft') selected.style.marginLeft = (parseInt(getComputedStyle(selected).marginLeft, 10) - step) + 'px';
-      if (ev.key === 'ArrowRight') selected.style.marginLeft = (parseInt(getComputedStyle(selected).marginLeft, 10) + step) + 'px';
-      if (ev.key === 'ArrowUp') selected.style.marginTop = (parseInt(getComputedStyle(selected).marginTop, 10) - step) + 'px';
-      if (ev.key === 'ArrowDown') selected.style.marginTop = (parseInt(getComputedStyle(selected).marginTop, 10) + step) + 'px';
+      const ml = parseInt(getComputedStyle(selected).marginLeft, 10) || 0;
+      const mt = parseInt(getComputedStyle(selected).marginTop, 10) || 0;
+      if (ev.key === 'ArrowLeft') selected.style.marginLeft = (ml - step) + 'px';
+      if (ev.key === 'ArrowRight') selected.style.marginLeft = (ml + step) + 'px';
+      if (ev.key === 'ArrowUp') selected.style.marginTop = (mt - step) + 'px';
+      if (ev.key === 'ArrowDown') selected.style.marginTop = (mt + step) + 'px';
       ops.push({ op: 'nudge', key: ev.key, step });
       syncInspector();
     } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
@@ -510,6 +588,25 @@ aside.inspector {
       document.getElementById('btn-delete').click();
     }
   });
+
+  function cleanExportHtml() {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = shadow.innerHTML;
+    const pauseEl = tmp.querySelector('#atelier-pause-anim');
+    if (pauseEl) pauseEl.remove();
+    tmp.querySelectorAll('[data-atelier-draggable]').forEach(el => {
+      el.removeAttribute('draggable');
+      el.removeAttribute('data-atelier-draggable');
+    });
+    tmp.querySelectorAll('[contenteditable]').forEach(el => {
+      el.removeAttribute('contenteditable');
+    });
+    const inner = tmp.innerHTML;
+    if (origShell) {
+      return origShell.prefix + inner + origShell.suffix;
+    }
+    return inner;
+  }
 
   document.getElementById('vp-desktop').addEventListener('click', () => setViewport(1280, 800, 'vp-desktop'));
   document.getElementById('vp-mobile').addEventListener('click', () => setViewport(393, 852, 'vp-mobile'));
@@ -551,12 +648,13 @@ aside.inspector {
     updateOverlay();
   });
   document.getElementById('btn-export').addEventListener('click', async () => {
-    const res = await fetch('/api/export-ui', {
+    const res = await nativeFetch('/api/export-ui', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         sourceSha256,
-        editedHtml: shadow.innerHTML,
+        editedHtml: cleanExportHtml(),
         operations: ops,
       }),
     });
@@ -572,7 +670,9 @@ aside.inspector {
   stageWrap.addEventListener('scroll', updateOverlay);
 
   async function init() {
-    const res = await fetch('/api/doc', { headers: authHeaders() });
+    const ok = await bootstrapAuth();
+    if (!ok) return;
+    const res = await nativeFetch('/api/doc', { credentials: 'same-origin', headers: authHeaders() });
     if (!res.ok) {
       statusMsg.textContent = 'Load error (' + res.status + ')';
       return;
@@ -580,13 +680,22 @@ aside.inspector {
     const data = await res.json();
     sourceSha256 = data.sha256;
     fileLabel.textContent = data.path;
-    shadow.innerHTML = data.html;
+    const bodyOpen = data.html.match(/<body[^>]*>/i);
+    const bodyClose = data.html.match(/<\/body>/i);
+    if (bodyOpen && bodyClose && bodyClose.index > bodyOpen.index) {
+      const start = bodyOpen.index + bodyOpen[0].length;
+      origShell = {
+        prefix: data.html.slice(0, start),
+        suffix: data.html.slice(bodyClose.index),
+      };
+      shadow.innerHTML = data.html.slice(start, bodyClose.index);
+    } else {
+      origShell = null;
+      shadow.innerHTML = data.html;
+    }
     shadow.host.setAttribute('data-source-sha256', sourceSha256);
     applyScale();
   }
   init();
 })();
-</script>
-</body>
-</html>
 "##;

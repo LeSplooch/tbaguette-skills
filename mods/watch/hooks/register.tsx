@@ -116,7 +116,6 @@ const running = new Set<number>()
 const timeouts = new Map<number, number>()
 const fired = new Set<number>()
 const dropped = new Set<number>()
-const progressAt = new Map<number, number>()
 let lastTurnActivityAt: number | null = null
 let isInTurn = false
 let pending: string[] = []
@@ -195,12 +194,18 @@ async function tick($: any, id: number) {
       output = String(err)
     }
     const prevExit = w.lastExit
+    const checkNow = await $.clock.now()
+    const progressed = !timedOut && (prevExit === undefined || prevExit === null || prevExit !== exitCode)
     await update($, watches, (list: Watch[]) =>
-      list.map(x => (x.id === id ? { ...x, checks: (x.checks ?? 0) + 1, lastExit: timedOut ? null : exitCode } : x)),
+      list.map(x => (x.id === id
+        ? {
+            ...x,
+            checks: (x.checks ?? 0) + 1,
+            lastExit: timedOut ? null : exitCode,
+            lastProgressAt: progressed ? checkNow : (x.lastProgressAt ?? x.startedAt ?? checkNow),
+          }
+        : x)),
     )
-    if (!timedOut && (prevExit === undefined || prevExit === null || prevExit !== exitCode)) {
-      progressAt.set(id, await $.clock.now())
-    }
     if (exitCode === 126 || exitCode === 127) {
       if (await take($, id)) wake($, `Watch #${id} stopped: \`${w.check}\` could not run (exit ${exitCode}).\n${tail(output, 4)}`, id)
       return
@@ -363,6 +368,9 @@ export const register: Register = on => {
   })
 
   on('tool.call', async ($, e, next) => {
+    if (e.agentId === undefined && isInTurn) {
+      lastTurnActivityAt = await $.clock.now()
+    }
     const answer = await next(e)
     // Only the main conversation's call takes the news: a subagent's result is not the model it is for.
     if (e.agentId !== undefined || pending.length === 0 || 'deny' in answer) return answer
@@ -412,18 +420,18 @@ export const register: Register = on => {
       const samples: StallSample[] = []
       for (const w of list) {
         if (w.kind !== 'command') continue
-        const lastProg = progressAt.get(w.id) ?? (w.expiresAt - DEFAULT_LIFETIME)
+        const lastProg = w.lastProgressAt ?? w.startedAt ?? (w.expiresAt - DEFAULT_LIFETIME)
         samples.push({
           label: `watch #${w.id} (${w.check})`,
           lastActivityAt: lastProg,
           detail: `${w.checks ?? 0} checks, last exit ${w.lastExit ?? 'none'}`,
         })
       }
-      if (lastTurnActivityAt !== null) {
+      if (isInTurn && lastTurnActivityAt !== null) {
         samples.push({
           label: 'session transcript',
           lastActivityAt: lastTurnActivityAt,
-          detail: isInTurn ? 'turn still open' : 'idle between turns',
+          detail: 'turn still open',
         })
       }
       const findings = findStalls(samples, now, thresholdMs)
@@ -467,7 +475,18 @@ export const register: Register = on => {
       if (typeof parsed === 'string') return { text: `${parsed}\n\n${USAGE}` }
       if ((await read($, watches)).length >= MAX_WATCHES) return { text: `${MAX_WATCHES} watches are already running. Stop one first.` }
       const { everyMs, lifetime, note, check } = parsed
-      const w = await add($, { kind: 'command', check, cwd, everyMs, note, checks: 0, lastExit: null, expiresAt: now + lifetime })
+      const w = await add($, {
+        kind: 'command',
+        check,
+        cwd,
+        everyMs,
+        note,
+        checks: 0,
+        lastExit: null,
+        startedAt: now,
+        lastProgressAt: now,
+        expiresAt: now + lifetime,
+      })
       $.clock.after(0, () => quietly(tick($, w.id)))
       return { text: `Watching: ${describe(w, now)}` }
     }

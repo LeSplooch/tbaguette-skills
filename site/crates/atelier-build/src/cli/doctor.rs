@@ -50,11 +50,14 @@ pub struct DoctorReport {
     pub warnings: Vec<String>,
 }
 
-/// Normalizes a WSL path (`/mnt/c/Users/example`) or Windows drive path
-/// (`C:\Users\example`) cleanly when running across WSL/Windows boundaries.
+/// Normalizes a Windows drive path (`C:\Users\example`) to WSL `/mnt/c/Users/example`.
 pub fn normalize_wsl_path(raw: &str) -> String {
     let bytes = raw.as_bytes();
-    if bytes.len() >= 3 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' && (bytes[2] == b'\\' || bytes[2] == b'/') {
+    if bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/')
+    {
         let drive = (bytes[0] as char).to_ascii_lowercase();
         let rest = raw[3..].replace('\\', "/");
         return format!("/mnt/{drive}/{rest}");
@@ -62,7 +65,28 @@ pub fn normalize_wsl_path(raw: &str) -> String {
     raw.to_string()
 }
 
-/// Returns true if an env var or JSON key likely holds a credential and must be redacted.
+fn running_under_wsl() -> bool {
+    if !cfg!(target_os = "linux") {
+        return false;
+    }
+    if std::env::var_os("WSL_DISTRO_NAME").is_some() || std::env::var_os("WSL_INTEROP").is_some() {
+        return true;
+    }
+    std::fs::read_to_string("/proc/version")
+        .map(|s| s.to_ascii_lowercase().contains("microsoft"))
+        .unwrap_or(false)
+}
+
+/// Resolves an env-configured path without corrupting native Windows drive paths.
+fn resolve_host_path(raw: &str) -> PathBuf {
+    if running_under_wsl() {
+        PathBuf::from(normalize_wsl_path(raw))
+    } else {
+        PathBuf::from(raw)
+    }
+}
+
+/// Returns true if an env var, CLI flag, or JSON key likely holds a credential.
 pub fn is_secret_key(key: &str) -> bool {
     let lower = key.to_ascii_lowercase();
     [
@@ -76,6 +100,13 @@ pub fn is_secret_key(key: &str) -> bool {
         "cookie",
         "credential",
         "private",
+        "webhook",
+        "dsn",
+        "jwt",
+        "pat",
+        "database_url",
+        "connection_string",
+        "api_url",
     ]
     .iter()
     .any(|needle| lower.contains(needle))
@@ -90,22 +121,215 @@ pub fn redact_value(key: &str, value: &str) -> String {
     }
 }
 
+fn looks_like_secret_literal(val: &str) -> bool {
+    if val.starts_with("${") || val.starts_with('$') {
+        return false;
+    }
+    const PREFIXES: &[&str] = &[
+        "sk-",
+        "sk_",
+        "pk_live_",
+        "ghp_",
+        "gho_",
+        "ghu_",
+        "ghs_",
+        "github_pat_",
+        "glpat-",
+        "xoxb-",
+        "xoxp-",
+        "xoxa-",
+        "AIza",
+        "eyJ",
+        "AKIA",
+        "Bearer ",
+        "Basic ",
+    ];
+    PREFIXES.iter().any(|p| val.starts_with(p))
+}
+
+fn redact_url_credentials(raw: &str) -> (String, bool) {
+    let Some((scheme, rest)) = raw.split_once("://") else {
+        return (raw.to_string(), false);
+    };
+    let mut changed = false;
+    let mut cleaned_rest = rest.to_string();
+    // Redact userinfo (`scheme://user:pass@host/...`).
+    let authority_end = cleaned_rest.find('/').unwrap_or(cleaned_rest.len());
+    if let Some(at) = cleaned_rest[..authority_end].rfind('@') {
+        let userinfo_len = cleaned_rest[..at].chars().count();
+        cleaned_rest = format!(
+            "[REDACTED:{userinfo_len}ch]@{}",
+            &cleaned_rest[at + 1..]
+        );
+        changed = true;
+    }
+    // Redact query parameter values whose key looks secret (`?token=...&api_key=...`).
+    if let Some(qpos) = cleaned_rest.find('?') {
+        let base = &cleaned_rest[..qpos];
+        let query = &cleaned_rest[qpos + 1..];
+        let mut new_pairs = Vec::new();
+        for pair in query.split('&') {
+            if let Some((k, v)) = pair.split_once('=')
+                && (is_secret_key(k) || looks_like_secret_literal(v))
+            {
+                new_pairs.push(format!("{k}=[REDACTED:{}ch]", v.chars().count()));
+                changed = true;
+            } else {
+                new_pairs.push(pair.to_string());
+            }
+        }
+        cleaned_rest = format!("{base}?{}", new_pairs.join("&"));
+    }
+    (format!("{scheme}://{cleaned_rest}"), changed)
+}
+
+/// Scrubs credentials from MCP CLI `args` so secrets never leak into reports or JSON.
+pub fn redact_args(args: &[String]) -> (Vec<String>, Vec<String>) {
+    let mut safe = Vec::with_capacity(args.len());
+    let mut findings = Vec::new();
+    let mut i = 0usize;
+    while i < args.len() {
+        let a = &args[i];
+        // Handle `--flag=value`.
+        if let Some((flag, val)) = a.split_once('=')
+            && flag.starts_with('-')
+        {
+            if is_secret_key(flag) || looks_like_secret_literal(val) {
+                let tag = format!("[REDACTED:{}ch]", val.chars().count());
+                safe.push(format!("{flag}={tag}"));
+                findings.push(format!("arg:{flag}={tag}"));
+                i += 1;
+                continue;
+            }
+            let (clean_url, changed) = redact_url_credentials(val);
+            if changed {
+                safe.push(format!("{flag}={clean_url}"));
+                findings.push(format!("arg:{flag}=[REDACTED:url]"));
+                i += 1;
+                continue;
+            }
+        }
+        // Handle `-H "Authorization: Bearer ..."` or `--api-key <value>`.
+        let is_header_flag = a == "-H" || a == "--header";
+        if (is_header_flag || (a.starts_with('-') && is_secret_key(a))) && i + 1 < args.len() {
+            let next = &args[i + 1];
+            if is_header_flag {
+                if let Some((hk, hv)) = next.split_once(':')
+                    && (is_secret_key(hk) || looks_like_secret_literal(hv.trim()))
+                {
+                    let tag = format!("[REDACTED:{}ch]", hv.trim().chars().count());
+                    safe.push(a.clone());
+                    safe.push(format!("{hk}: {tag}"));
+                    findings.push(format!("arg-header:{hk}={tag}"));
+                    i += 2;
+                    continue;
+                }
+            } else if !next.starts_with("${") {
+                let tag = format!("[REDACTED:{}ch]", next.chars().count());
+                safe.push(a.clone());
+                safe.push(tag.clone());
+                findings.push(format!("arg:{a}={tag}"));
+                i += 2;
+                continue;
+            }
+        }
+        // Standalone URL with userinfo/secret query or raw secret token arg.
+        let (clean_url, url_changed) = redact_url_credentials(a);
+        if url_changed {
+            safe.push(clean_url);
+            findings.push("arg:url=[REDACTED:url]".to_string());
+        } else if looks_like_secret_literal(a) {
+            let tag = format!("[REDACTED:{}ch]", a.chars().count());
+            safe.push(tag.clone());
+            findings.push(format!("arg:literal={tag}"));
+        } else {
+            safe.push(a.clone());
+        }
+        i += 1;
+    }
+    (safe, findings)
+}
+
+fn is_exact_pin(ver: &str) -> bool {
+    let v = ver.strip_prefix('v').unwrap_or(ver);
+    // Exact 40-char git commit SHA
+    if v.len() == 40 && v.chars().all(|c| c.is_ascii_hexdigit()) {
+        return true;
+    }
+    // Exact X.Y.Z semver (optional prerelease/build suffix), rejecting floating `1` or `1.2` or `^1.2.3`.
+    let core = v.split(['-', '+']).next().unwrap_or("");
+    let parts: Vec<&str> = core.split('.').collect();
+    parts.len() == 3 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+}
+
 fn is_unpinned_launcher(command: &str, args: &[String]) -> bool {
-    let cmd_base = Path::new(command)
+    let raw_base = Path::new(command)
         .file_name()
         .and_then(|s| s.to_str())
-        .unwrap_or(command);
-    let is_launcher = matches!(cmd_base, "npx" | "bunx" | "uvx" | "pipx");
+        .unwrap_or(command)
+        .to_ascii_lowercase();
+    let cmd_base = raw_base
+        .strip_suffix(".cmd")
+        .or_else(|| raw_base.strip_suffix(".exe"))
+        .or_else(|| raw_base.strip_suffix(".bat"))
+        .unwrap_or(&raw_base);
+
+    let (is_launcher, scan_args): (bool, &[String]) = match cmd_base {
+        "npx" | "bunx" | "uvx" | "pipx" => (true, args),
+        "pnpm" | "yarn" if args.first().map(String::as_str) == Some("dlx") => (true, &args[1..]),
+        "uv" if args.first().map(String::as_str) == Some("run") => (true, &args[1..]),
+        _ => (false, args),
+    };
+
     if is_launcher {
-        // Pinned if an arg carries an explicit semver or git SHA (`pkg@1.2.3`), unpinned if `@latest` or bare package.
-        let pkg = args.iter().find(|a| !a.starts_with('-'));
+        const LAUNCHER_VALUE_FLAGS: &[&str] = &[
+            "-p",
+            "--package",
+            "--from",
+            "--python",
+            "--registry",
+            "--with",
+            "--index-url",
+            "--extra-index-url",
+            "--spec",
+        ];
+        let mut pkg: Option<&str> = None;
+        let mut i = 0;
+        while i < scan_args.len() {
+            let a = scan_args[i].as_str();
+            if a == "-p" || a == "--package" || a == "--from" {
+                if let Some(val) = scan_args.get(i + 1) {
+                    pkg = Some(val.as_str());
+                    break;
+                }
+            }
+            if LAUNCHER_VALUE_FLAGS.contains(&a) {
+                i += 2;
+                continue;
+            }
+            if a.starts_with('-') {
+                i += 1;
+                continue;
+            }
+            pkg = Some(a);
+            break;
+        }
         return match pkg {
             Some(p) => {
-                p.ends_with("@latest")
-                    || p.ends_with("@next")
-                    || !p.rsplit_once('@').is_some_and(|(left, ver)| {
-                        !left.is_empty() && ver.chars().next().is_some_and(|c| c.is_ascii_digit())
-                    })
+                if p.ends_with("@latest") || p.ends_with("@next") {
+                    return true;
+                }
+                if let Some((left, ver)) = p.rsplit_once('@')
+                    && !left.is_empty()
+                {
+                    return !is_exact_pin(ver);
+                }
+                if let Some((left, ver)) = p.split_once("==")
+                    && !left.is_empty()
+                {
+                    return !is_exact_pin(ver);
+                }
+                true
             }
             None => true,
         };
@@ -136,7 +360,7 @@ fn scan_mcp_json(
     };
     for (name, cfg) in map {
         let cmd = cfg.get("command").and_then(Value::as_str).map(String::from);
-        let args: Vec<String> = cfg
+        let raw_args: Vec<String> = cfg
             .get("args")
             .and_then(Value::as_array)
             .map(|a| {
@@ -148,29 +372,52 @@ fn scan_mcp_json(
             .unwrap_or_default();
         let unpinned = cmd
             .as_deref()
-            .is_some_and(|c| is_unpinned_launcher(c, &args));
-        let mut redacted = Vec::new();
+            .is_some_and(|c| is_unpinned_launcher(c, &raw_args));
+        let (safe_args, mut redacted) = redact_args(&raw_args);
+
         if let Some(env_obj) = cfg.get("env").and_then(Value::as_object) {
             for (k, v) in env_obj {
                 if let Some(s) = v.as_str()
-                    && is_secret_key(k)
                     && !s.is_empty()
                     && !s.starts_with("${")
+                    && (is_secret_key(k) || looks_like_secret_literal(s))
                 {
-                    redacted.push(format!("{k}={}", redact_value(k, s)));
+                    redacted.push(format!("{k}=[REDACTED:{}ch]", s.chars().count()));
                 }
             }
         }
+        if let Some(hdrs) = cfg.get("headers").and_then(Value::as_object) {
+            for (k, v) in hdrs {
+                if let Some(s) = v.as_str()
+                    && !s.is_empty()
+                    && !s.starts_with("${")
+                    && (is_secret_key(k) || looks_like_secret_literal(s))
+                {
+                    redacted.push(format!("header:{k}=[REDACTED:{}ch]", s.chars().count()));
+                }
+            }
+        }
+        let remote_url = cfg.get("url").and_then(Value::as_str).map(|u| {
+            let (clean, changed) = redact_url_credentials(u);
+            if changed {
+                redacted.push("url=[REDACTED:url]".to_string());
+            }
+            clean
+        });
+
+        let command_summary = match cmd {
+            Some(c) => Some(if safe_args.is_empty() {
+                c
+            } else {
+                format!("{c} {}", safe_args.join(" "))
+            }),
+            None => remote_url,
+        };
+
         servers.push(McpServerAudit {
             server: name.clone(),
             source: label.to_string(),
-            command: cmd.map(|c| {
-                if args.is_empty() {
-                    c
-                } else {
-                    format!("{c} {}", args.join(" "))
-                }
-            }),
+            command: command_summary,
             unpinned_launcher: unpinned,
             redacted_env_keys: redacted,
         });
@@ -181,12 +428,12 @@ pub fn diagnose(home: &Path, repo_root: &Path, include_mcp: bool) -> DoctorRepor
     let claude_dir = std::env::var("CLAUDE_CONFIG_DIR")
         .ok()
         .filter(|s| !s.trim().is_empty())
-        .map(|s| PathBuf::from(normalize_wsl_path(&s)))
+        .map(|s| resolve_host_path(&s))
         .unwrap_or_else(|| home.join(".claude"));
     let codex_dir = std::env::var("CODEX_HOME")
         .ok()
         .filter(|s| !s.trim().is_empty())
-        .map(|s| PathBuf::from(normalize_wsl_path(&s)))
+        .map(|s| resolve_host_path(&s))
         .unwrap_or_else(|| home.join(".codex"));
 
     let probes: Vec<(&str, PathBuf)> = vec![
@@ -252,7 +499,6 @@ pub fn diagnose(home: &Path, repo_root: &Path, include_mcp: bool) -> DoctorRepor
         }
     }
 
-    // Dual-install detection for TBaguette across common skill/plugin paths.
     let install_candidates = [
         claude_dir.join("skills/TBaguette"),
         claude_dir.join("plugins/tbaguette-atelier"),
@@ -270,7 +516,7 @@ pub fn diagnose(home: &Path, repo_root: &Path, include_mcp: bool) -> DoctorRepor
             "multiple TBaguette installs detected ({}): risk of stale shadow copies",
             present_installs.join(", ")
         );
-        warnings.push(msg.clone());
+        warnings.push(msg);
         dual_installs = present_installs;
     }
 
@@ -278,18 +524,20 @@ pub fn diagnose(home: &Path, repo_root: &Path, include_mcp: bool) -> DoctorRepor
     let mut mcp_drifts = Vec::new();
 
     if include_mcp {
-        let mcp_files = [
+        let mut mcp_files = vec![
             ("claude-user", home.join(".claude.json")),
             ("claude-project", repo_root.join(".mcp.json")),
             ("cursor-user", home.join(".cursor/mcp.json")),
             ("gemini-user", home.join(".gemini/settings.json")),
             ("windsurf-user", home.join(".codeium/windsurf/mcp_config.json")),
         ];
+        if claude_dir != home.join(".claude") {
+            mcp_files.push(("claude-config-dir", claude_dir.join(".claude.json")));
+        }
         for (label, path) in &mcp_files {
             scan_mcp_json(path, label, &mut mcp_servers, &mut blind_spots);
         }
 
-        // Cross-harness drift check for MCP servers appearing in more than one config
         let mut by_name: BTreeMap<String, Vec<&McpServerAudit>> = BTreeMap::new();
         for s in &mcp_servers {
             by_name.entry(s.server.clone()).or_default().push(s);
@@ -303,7 +551,7 @@ pub fn diagnose(home: &Path, repo_root: &Path, include_mcp: bool) -> DoctorRepor
             }
             if !s.redacted_env_keys.is_empty() {
                 warnings.push(format!(
-                    "MCP server {:?} in {} stores literal secret env values: {}",
+                    "MCP server {:?} in {} stores literal secret values: {}",
                     s.server,
                     s.source,
                     s.redacted_env_keys.join(", ")
@@ -318,10 +566,7 @@ pub fn diagnose(home: &Path, repo_root: &Path, include_mcp: bool) -> DoctorRepor
                 entries.iter().map(|e| e.command.as_deref()).collect();
             if cmds.len() > 1 {
                 let sources: Vec<String> = entries.iter().map(|e| e.source.clone()).collect();
-                let detail = format!(
-                    "command differs across {}",
-                    sources.join(", ")
-                );
+                let detail = format!("command differs across {}", sources.join(", "));
                 warnings.push(format!("MCP drift on {:?}: {detail}", name));
                 mcp_drifts.push(McpDrift {
                     server: name,
@@ -353,7 +598,7 @@ pub fn run_doctor(args: Vec<String>) -> ExitCode {
         let root = resolve_root(&args)?;
         let home = opt_value(&args, "home")?
             .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+            .or_else(crate::canvas::user_home_dir)
             .unwrap_or_else(|| PathBuf::from("."));
         let include_mcp = has_flag(&args, "mcp");
         let as_json = has_flag(&args, "json");

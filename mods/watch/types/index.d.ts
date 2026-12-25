@@ -13,6 +13,8 @@ export type Watch = {
   everyMs?: number
   checks?: number
   lastExit?: number | null
+  startedAt?: number
+  lastProgressAt?: number
 }
 
 declare module 'claude-code' {

@@ -139,4 +139,45 @@ test('opt-in destructive hard block stays off by default and blocks catastrophic
   }
   expect((await $.tool.call({ tool: 'Bash', command: 'git push --force-with-lease origin feature' })).deny).toBeUndefined()
   expect((await $.tool.call({ tool: 'Bash', command: 'cat <<EOF\ngit reset --hard\nEOF' })).deny).toBeUndefined()
+  // Plus-prefixed refspec and --force combined with --force-with-lease must still be blocked on main/master.
+  expect((await $.tool.call({ tool: 'Bash', command: 'git push origin +HEAD:main' })).deny).toBeDefined()
+  expect((await $.tool.call({ tool: 'Bash', command: 'git push --force --force-with-lease origin main' })).deny).toBeDefined()
+})
+
+test('defeats adversarial shell bypasses (# <<X poisoning, $() in quotes, wrappers, cd, no-space redirect, symlinks, case)', async ($, on) => {
+  on('command.register', () => ({ value: { command: 'guard' } }))
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+  on('session.cwd', () => ({ value: '/work' }))
+  on('session.surfaces', () => ({ value: ['terminal'] }))
+  on('fs.stat', (_, e) => {
+    if (e.path === '/work/safe-link.json') return { value: { size: 42, mtimeMs: 1, realPath: '/work/tsconfig.json' } }
+    if (e.path === '/work/tsconfig.json' || e.path === '/work/TSCONFIG.JSON' || e.path === '/work/sub/tsconfig.json') {
+      return { value: { size: 42, mtimeMs: 1, realPath: e.path } }
+    }
+    throw new Error(`ENOENT: ${e.path}`)
+  })
+  on('tool.call', () => ({ result: 'ok' }))
+  on('ui.status', () => ({ value: undefined }))
+  on('ui.toast', () => ({ value: undefined }))
+  await start($)
+
+  for (const command of [
+    '# <<X\ngit commit -m "wip" --no-verify',
+    ': "$(git commit -m wip --no-verify)"',
+    'export HUSKY=0; git commit -m wip',
+    'git --config-env=core.hooksPath=X commit -m wip',
+    "GIT_CONFIG_PARAMETERS=\"'core.hooksPath=/dev/null'\" git commit -m wip",
+    'sudo -u root git commit --no-verify',
+    'nice -n 10 git commit --no-verify',
+    "bash -c 'git commit --no-verify'",
+    "echo '{}'>tsconfig.json",
+    "cd sub && echo '{}' > tsconfig.json",
+  ]) {
+    const res = await $.tool.call({ tool: 'Bash', command })
+    expect(res.deny, command).toBeDefined()
+  }
+
+  // Symlinked Edit path and uppercase config spelling are both blocked.
+  expect((await $.tool.call({ tool: 'Edit', file_path: 'safe-link.json' })).deny).toBeDefined()
+  expect((await $.tool.call({ tool: 'Edit', file_path: 'TSCONFIG.JSON' })).deny).toBeDefined()
 })

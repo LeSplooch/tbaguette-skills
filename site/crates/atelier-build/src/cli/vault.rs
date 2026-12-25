@@ -3,16 +3,18 @@
 //! Local, human-auditable Markdown knowledge & handoff vault with:
 //! - JSON-scalar frontmatter (immune to YAML multiline/colon injection),
 //! - Hard-locked `trust: "unreviewed"` enum for agent writes,
-//! - Symlink-safe create-only `0o600` writes (`O_CREAT | O_EXCL` on POSIX),
+//! - Symlink-safe directory validation + create-only `0o600` writes (`O_CREAT | O_EXCL`),
 //! - Isolated parse errors (one bad file never crashes search or doctor),
 //! - BM25-weighted offline search with superseded down-ranking,
-//! - Zero-dependency JSON-RPC 2.0 stdio MCP server with server-bound harness identity.
+//! - Zero-dependency JSON-RPC 2.0 stdio MCP server with bounded framing and
+//!   server-bound harness identity.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::OpenOptions;
-use std::io::{BufRead, Write};
+use std::io::{BufRead, ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::Utc;
@@ -20,10 +22,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use super::{has_flag, opt_value};
+use super::{has_flag, opt_value, positional_args};
 
 const ALLOWED_TRUST: [&str; 3] = ["unreviewed", "verified", "superseded"];
 const ALLOWED_KINDS: [&str; 2] = ["note", "handoff"];
+const MAX_ID_LEN: usize = 64;
+const MAX_MCP_LINE_BYTES: usize = 1024 * 1024;
+static VAULT_TMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VaultEntry {
@@ -62,27 +67,35 @@ fn default_vault_dir() -> PathBuf {
     {
         return PathBuf::from(d);
     }
-    let home = std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("."));
+    let home = crate::canvas::user_home_dir().unwrap_or_else(|| PathBuf::from("."));
     home.join(".local/state/atelier/vault")
 }
 
-fn ensure_no_symlink_dir(dir: &Path) -> Result<()> {
-    if dir.exists() {
-        let meta = std::fs::symlink_metadata(dir)
-            .with_context(|| format!("stat {}", dir.display()))?;
-        if meta.file_type().is_symlink() {
-            bail!("refusing symlinked vault directory: {}", dir.display());
+/// Checks `path` using `symlink_metadata` directly so even dangling symlinks are refused.
+fn ensure_path_not_symlink(path: &Path) -> Result<()> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                bail!("refusing symlinked vault path: {}", path.display());
+            }
+            Ok(())
         }
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e).with_context(|| format!("stat {}", path.display())),
     }
+}
+
+fn ensure_vault_dirs_safe(dir: &Path) -> Result<()> {
+    ensure_path_not_symlink(dir)?;
+    ensure_path_not_symlink(&dir.join("entries"))?;
     Ok(())
 }
 
 pub fn init_vault(dir: &Path) -> Result<()> {
-    ensure_no_symlink_dir(dir)?;
+    ensure_vault_dirs_safe(dir)?;
     std::fs::create_dir_all(dir.join("entries"))
         .with_context(|| format!("creating {}", dir.display()))?;
+    ensure_vault_dirs_safe(dir)?;
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -92,7 +105,7 @@ pub fn init_vault(dir: &Path) -> Result<()> {
     Ok(())
 }
 
-fn sanitize_id(raw: &str) -> String {
+fn slugify_title(raw: &str, max_len: usize) -> String {
     let mut out: String = raw
         .chars()
         .map(|c| {
@@ -107,11 +120,31 @@ fn sanitize_id(raw: &str) -> String {
         out = out.replace("--", "-");
     }
     let trimmed = out.trim_matches('-').to_string();
-    if trimmed.is_empty() {
+    let base = if trimmed.is_empty() {
         "entry".to_string()
     } else {
-        trimmed.chars().take(48).collect()
+        trimmed
+    };
+    base.chars()
+        .take(max_len)
+        .collect::<String>()
+        .trim_end_matches('-')
+        .to_string()
+}
+
+/// Strictly validates a caller-supplied vault ID without truncating or mutating it.
+pub fn validate_id(raw: &str) -> Result<String> {
+    let s = raw.trim();
+    if s.is_empty() || s.len() > MAX_ID_LEN {
+        bail!("invalid vault entry id {raw:?}: must be 1..={MAX_ID_LEN} characters");
     }
+    if !s
+        .chars()
+        .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_')
+    {
+        bail!("invalid vault entry id {raw:?}: only [a-z0-9_-] allowed");
+    }
+    Ok(s.to_string())
 }
 
 /// Renders an entry with strictly JSON-encoded frontmatter scalars so newlines,
@@ -230,6 +263,8 @@ fn write_create_only_private(path: &Path, content: &str) -> Result<()> {
 }
 
 /// Saves a note or handoff, locking `trust` strictly to `"unreviewed"`.
+/// Generated IDs cap the title slug at 39 chars so `{slug}-{8hex}` is always `<= 48` chars
+/// and passes `validate_id` verbatim on every subsequent read or supersede.
 pub fn save_entry(
     dir: &Path,
     kind: &str,
@@ -242,14 +277,20 @@ pub fn save_entry(
     init_vault(dir)?;
     let now = Utc::now().to_rfc3339();
     let id = match explicit_id {
-        Some(custom) => sanitize_id(custom),
+        Some(custom) => validate_id(&slugify_title(custom, MAX_ID_LEN))?,
         None => {
             let mut h = Sha256::new();
             h.update(now.as_bytes());
             h.update(title.as_bytes());
             h.update(body.as_bytes());
             let short = format!("{:x}", h.finalize());
-            format!("{}-{}", sanitize_id(title), &short[..8])
+            let prefix = slugify_title(title, 39);
+            let candidate = if prefix.is_empty() {
+                format!("entry-{}", &short[..8])
+            } else {
+                format!("{prefix}-{}", &short[..8])
+            };
+            validate_id(&candidate)?
         }
     };
     let entry = VaultEntry {
@@ -265,6 +306,7 @@ pub fn save_entry(
         body: body.to_string(),
     };
     let rendered = render_entry(&entry)?;
+    ensure_vault_dirs_safe(dir)?;
     let target = dir.join("entries").join(format!("{id}.md"));
     write_create_only_private(&target, &rendered)?;
     Ok(entry)
@@ -274,6 +316,10 @@ fn load_all_isolated(dir: &Path) -> (Vec<VaultEntry>, Vec<String>, Vec<String>) 
     let mut entries = Vec::new();
     let mut parse_errors = Vec::new();
     let mut symlinks = Vec::new();
+    if let Err(e) = ensure_vault_dirs_safe(dir) {
+        symlinks.push(format!("{e:#}"));
+        return (entries, parse_errors, symlinks);
+    }
     let entries_dir = dir.join("entries");
     let Ok(rd) = std::fs::read_dir(&entries_dir) else {
         return (entries, parse_errors, symlinks);
@@ -306,7 +352,8 @@ fn load_all_isolated(dir: &Path) -> (Vec<VaultEntry>, Vec<String>, Vec<String>) 
 }
 
 pub fn read_entry(dir: &Path, id: &str) -> Result<VaultEntry> {
-    let clean = sanitize_id(id);
+    ensure_vault_dirs_safe(dir)?;
+    let clean = validate_id(id)?;
     let path = dir.join("entries").join(format!("{clean}.md"));
     let meta = std::fs::symlink_metadata(&path)
         .with_context(|| format!("vault entry {clean:?} not found"))?;
@@ -318,14 +365,20 @@ pub fn read_entry(dir: &Path, id: &str) -> Result<VaultEntry> {
 }
 
 pub fn supersede_entry(dir: &Path, old_id: &str, new_id: &str) -> Result<VaultEntry> {
-    let mut old = read_entry(dir, old_id)?;
-    let _new = read_entry(dir, new_id)?;
+    ensure_vault_dirs_safe(dir)?;
+    let clean_old = validate_id(old_id)?;
+    let clean_new = validate_id(new_id)?;
+    if clean_old == clean_new {
+        bail!("refusing self-supersession: old_id and new_id are identical ({clean_old:?})");
+    }
+    let mut old = read_entry(dir, &clean_old)?;
+    let _new = read_entry(dir, &clean_new)?;
     old.trust = "superseded".to_string();
-    old.superseded_by = Some(sanitize_id(new_id));
+    old.superseded_by = Some(clean_new);
     let rendered = render_entry(&old)?;
-    let clean_old = sanitize_id(old_id);
     let entries_dir = dir.join("entries");
-    let tmp = entries_dir.join(format!(".{clean_old}.tmp-{}", std::process::id()));
+    let seq = VAULT_TMP_SEQ.fetch_add(1, Ordering::Relaxed);
+    let tmp = entries_dir.join(format!(".{clean_old}.tmp-{}-{seq}", std::process::id()));
     write_create_only_private(&tmp, &rendered)?;
     let target = entries_dir.join(format!("{clean_old}.md"));
     if std::fs::symlink_metadata(&target)?.file_type().is_symlink() {
@@ -362,7 +415,6 @@ pub fn search_vault(
         .filter(|e| include_superseded || e.trust != "superseded")
         .map(|e| {
             let mut terms = Vec::new();
-            // Title and tags weighted 3x via repetition in BM25 term bag
             for _ in 0..3 {
                 terms.extend(tokenize_terms(&e.title));
                 for tag in &e.tags {
@@ -449,9 +501,27 @@ pub fn doctor_vault(dir: &Path) -> VaultDoctorReport {
 /// Handles one JSON-RPC 2.0 request for the zero-dependency stdio MCP server.
 /// Harness identity is server-bound (never trusted from client tool arguments).
 pub fn handle_mcp_request(dir: &Path, server_harness: &str, req: &Value) -> Value {
+    if !req.is_object() {
+        return json!({
+            "jsonrpc": "2.0",
+            "id": Value::Null,
+            "error": { "code": -32600, "message": "Invalid Request: expected JSON object" }
+        });
+    }
     let id = req.get("id").cloned().unwrap_or(Value::Null);
-    let method = req.get("method").and_then(Value::as_str).unwrap_or("");
+    let Some(method) = req.get("method").and_then(Value::as_str) else {
+        return json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "error": { "code": -32600, "message": "Invalid Request: missing string method" }
+        });
+    };
     match method {
+        "ping" => json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "result": {}
+        }),
         "initialize" => json!({
             "jsonrpc": "2.0",
             "id": id,
@@ -552,7 +622,6 @@ pub fn handle_mcp_request(dir: &Path, server_harness: &str, req: &Value) -> Valu
                                 .collect()
                         })
                         .unwrap_or_default();
-                    // Server binds harness identity and locks trust="unreviewed" regardless of client args.
                     save_entry(dir, kind, title, body, tags, server_harness, None)
                         .map(|e| json!(e))
                 })(),
@@ -585,6 +654,43 @@ pub fn handle_mcp_request(dir: &Path, server_harness: &str, req: &Value) -> Valu
     }
 }
 
+/// Reads a single newline-delimited line capped at `MAX_MCP_LINE_BYTES` to prevent OOM.
+fn read_bounded_line<R: BufRead>(reader: &mut R) -> Result<Option<Result<String, &'static str>>> {
+    let mut buf = Vec::new();
+    let n = reader
+        .by_ref()
+        .take((MAX_MCP_LINE_BYTES + 1) as u64)
+        .read_until(b'\n', &mut buf)?;
+    if n == 0 {
+        return Ok(None);
+    }
+    if buf.len() > MAX_MCP_LINE_BYTES {
+        // Drain until next newline so the next message starts cleanly.
+        let mut discard = Vec::new();
+        while !buf.ends_with(b"\n") {
+            discard.clear();
+            let more = reader.by_ref().take(8192).read_until(b'\n', &mut discard)?;
+            if more == 0 || discard.ends_with(b"\n") {
+                break;
+            }
+        }
+        return Ok(Some(Err("request line exceeds 1 MiB limit")));
+    }
+    let text = String::from_utf8(buf).map_err(|_| anyhow!("invalid UTF-8 on MCP stdin"))?;
+    Ok(Some(Ok(text)))
+}
+
+const VAULT_VALUE_FLAGS: &[&str] = &[
+    "--dir",
+    "--harness",
+    "--title",
+    "--body",
+    "--tags",
+    "--id",
+    "--query",
+    "--limit",
+];
+
 pub fn run_vault(args: Vec<String>) -> ExitCode {
     let result = (|| -> Result<ExitCode> {
         let Some(sub) = args.first().map(String::as_str) else {
@@ -600,6 +706,7 @@ pub fn run_vault(args: Vec<String>) -> ExitCode {
         let server_harness = opt_value(rest, "harness")?
             .or_else(|| std::env::var("ATELIER_HARNESS").ok())
             .unwrap_or_else(|| "cli".to_string());
+        let pos = positional_args(rest, VAULT_VALUE_FLAGS);
 
         match sub {
             "init" => {
@@ -637,9 +744,8 @@ pub fn run_vault(args: Vec<String>) -> ExitCode {
                 }
             }
             "read" => {
-                let id = rest
-                    .iter()
-                    .find(|a| !a.starts_with('-'))
+                let id = pos
+                    .first()
                     .ok_or_else(|| anyhow!("usage: atelier vault read <id> [--dir DIR]"))?;
                 let entry = read_entry(&dir, id)?;
                 if as_json {
@@ -650,7 +756,7 @@ pub fn run_vault(args: Vec<String>) -> ExitCode {
             }
             "search" => {
                 let query = opt_value(rest, "query")?
-                    .or_else(|| rest.iter().find(|a| !a.starts_with('-')).cloned())
+                    .or_else(|| pos.first().cloned())
                     .ok_or_else(|| anyhow!("usage: atelier vault search <query> [--dir DIR]"))?;
                 let include_superseded = has_flag(rest, "include-superseded");
                 let limit = opt_value(rest, "limit")?
@@ -681,11 +787,10 @@ pub fn run_vault(args: Vec<String>) -> ExitCode {
                 }
             }
             "supersede" => {
-                let pos: Vec<&String> = rest.iter().filter(|a| !a.starts_with('-')).collect();
                 if pos.len() < 2 {
                     bail!("usage: atelier vault supersede <old-id> <new-id> [--dir DIR]");
                 }
-                let updated = supersede_entry(&dir, pos[0], pos[1])?;
+                let updated = supersede_entry(&dir, &pos[0], &pos[1])?;
                 println!(
                     "superseded {} -> {}",
                     updated.id,
@@ -715,9 +820,22 @@ pub fn run_vault(args: Vec<String>) -> ExitCode {
             "mcp" => {
                 init_vault(&dir)?;
                 let stdin = std::io::stdin();
+                let mut reader = stdin.lock();
                 let mut stdout = std::io::stdout().lock();
-                for line in stdin.lock().lines() {
-                    let line = line?;
+                while let Some(line_res) = read_bounded_line(&mut reader)? {
+                    let line = match line_res {
+                        Ok(l) => l,
+                        Err(msg) => {
+                            let err = json!({
+                                "jsonrpc": "2.0",
+                                "id": Value::Null,
+                                "error": { "code": -32600, "message": msg }
+                            });
+                            writeln!(stdout, "{err}")?;
+                            stdout.flush()?;
+                            continue;
+                        }
+                    };
                     let trimmed = line.trim();
                     if trimmed.is_empty() {
                         continue;
@@ -735,8 +853,13 @@ pub fn run_vault(args: Vec<String>) -> ExitCode {
                             continue;
                         }
                     };
-                    // Notifications carry no id and expect no reply.
-                    if req.get("id").is_none() {
+                    // Notifications (`notifications/*` or missing `id`) expect no reply.
+                    let is_notification = req
+                        .get("method")
+                        .and_then(Value::as_str)
+                        .is_some_and(|m| m.starts_with("notifications/"))
+                        || (req.is_object() && req.get("id").is_none());
+                    if is_notification {
                         continue;
                     }
                     let resp = handle_mcp_request(&dir, &server_harness, &req);

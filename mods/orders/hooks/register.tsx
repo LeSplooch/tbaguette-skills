@@ -25,6 +25,7 @@ export const MAX_LENGTH = 500
 const DAY = 86_400_000
 const STORE_LIFETIME = 30 * DAY
 export const STORE_PREFIX = 'session:'
+export const RULES_STORE_PREFIX = 'rules:'
 const OFFER = 'Keep as a standing order? "'
 const MIN_ROOM = 12
 const USAGE = [
@@ -73,19 +74,25 @@ export function matchGlob(pattern: string, haystack: string): boolean {
   return pi === p.length
 }
 
-/** Extracts searchable text for a tool call without serializing huge nested payloads blindly. */
-export function toolSurfaceText(e: Record<string, unknown>): string {
+/** Extracts individual searchable text fields for a tool call. */
+export function toolSurfaceFields(e: Record<string, unknown>): string[] {
   const fields: string[] = []
   for (const key of ['command', 'file_path', 'notebook_path', 'path', 'pattern', 'url', 'query']) {
     const val = e[key]
     if (typeof val === 'string' && val !== '') fields.push(val)
   }
-  return fields.join(' ')
+  return fields
 }
 
-export function ruleMatches(rule: GuardRule, tool: string, surface: string): boolean {
+/** Extracts searchable text for a tool call without serializing huge nested payloads blindly. */
+export function toolSurfaceText(e: Record<string, unknown>): string {
+  return toolSurfaceFields(e).join(' ')
+}
+
+export function ruleMatches(rule: GuardRule, tool: string, surface: string, fields: readonly string[] = []): boolean {
   if (rule.tool !== '*' && rule.tool.toLowerCase() !== tool.toLowerCase()) return false
-  return matchGlob(rule.pattern, surface)
+  if (matchGlob(rule.pattern, surface)) return true
+  return fields.some(f => matchGlob(rule.pattern, f))
 }
 
 function parseRuleSpec(rest: string): { tool: string; pattern: string; reason: string } | string {
@@ -173,6 +180,32 @@ function asStored(value: unknown): Stored | null {
   return v.orders.every(o => typeof o?.id === 'number' && typeof o?.text === 'string') ? (v as Stored) : null
 }
 
+type StoredRules = { shape: string; savedAt: number; rules: GuardRule[]; nextRuleId: number }
+
+function asStoredRules(value: unknown): StoredRules | null {
+  const v = value as Partial<StoredRules> | null | undefined
+  if (typeof v !== 'object' || v === null || v.shape !== 'rules-1') return null
+  if (typeof v.savedAt !== 'number' || typeof v.nextRuleId !== 'number' || !Array.isArray(v.rules)) return null
+  return v.rules.every(r =>
+    typeof r?.id === 'number' &&
+    (r.action === 'block' || r.action === 'warn') &&
+    typeof r.tool === 'string' &&
+    typeof r.pattern === 'string' &&
+    typeof r.reason === 'string',
+  ) ? (v as StoredRules) : null
+}
+
+async function mirrorRules($: any) {
+  try {
+    const key = RULES_STORE_PREFIX + (await $.session.id())
+    const list = await read($, rules)
+    if (list.length === 0) await $.store.delete(key)
+    else await $.store.set(key, { shape: 'rules-1', savedAt: await $.clock.now(), rules: list, nextRuleId: await read($, nextRuleId) })
+  } catch {
+    // Session state holds the active rules even if store mirroring fails.
+  }
+}
+
 /** Keeps the list past the session's end, under its id, so a resumed session gets it back. */
 async function mirror($: any) {
   try {
@@ -189,21 +222,30 @@ async function mirror($: any) {
 async function prune($: any) {
   const now = await $.clock.now()
   for (const key of await $.store.keys()) {
-    if (!key.startsWith(STORE_PREFIX)) continue
+    if (!key.startsWith(STORE_PREFIX) && !key.startsWith(RULES_STORE_PREFIX)) continue
     const savedAt = ((await $.store.get(key)) as { savedAt?: unknown } | null | undefined)?.savedAt
     if (typeof savedAt !== 'number' || now - savedAt > STORE_LIFETIME) await $.store.delete(key)
   }
 }
 
-/** A resumed session starts with empty state: its list comes back from the store. */
+/** A resumed session starts with empty state: its orders and mechanical rules come back from the store. */
 async function restore($: any) {
-  if ((await read($, orders)).length > 0) return
-  const kept = asStored(await $.store.get(STORE_PREFIX + (await $.session.id())))
-  if (kept === null || kept.orders.length === 0) return
-  await update($, orders, (list: Order[]) => (list.length > 0 ? list : kept.orders.slice(0, MAX_ORDERS)))
-  await update($, nextId, (n: number) => Math.max(n, kept.nextId))
-  // The resumed transcript may have lost the list to a compaction: restate it.
-  await update($, isOwed, () => true)
+  const sid = await $.session.id()
+  if ((await read($, orders)).length === 0) {
+    const kept = asStored(await $.store.get(STORE_PREFIX + sid))
+    if (kept !== null && kept.orders.length > 0) {
+      await update($, orders, (list: Order[]) => (list.length > 0 ? list : kept.orders.slice(0, MAX_ORDERS)))
+      await update($, nextId, (n: number) => Math.max(n, kept.nextId))
+      await update($, isOwed, () => true)
+    }
+  }
+  if ((await read($, rules)).length === 0) {
+    const keptRules = asStoredRules(await $.store.get(RULES_STORE_PREFIX + sid))
+    if (keptRules !== null && keptRules.rules.length > 0) {
+      await update($, rules, (list: GuardRule[]) => (list.length > 0 ? list : keptRules.rules.slice(0, MAX_RULES)))
+      await update($, nextRuleId, (n: number) => Math.max(n, keptRules.nextRuleId))
+    }
+  }
 }
 
 /** What the model should be told now: the list, the one-time lift, or nothing. */
@@ -322,19 +364,28 @@ async function notThis($: any, shown: string) {
 // The module's own variable starts over on a reload; it only carries the list across a /clear,
 // in case the host starts the session's state over with the conversation.
 let carried: Order[] | null = null
+let carriedRules: GuardRule[] | null = null
 
 async function bringBack($: any) {
-  if (carried === null) return
+  const hadOrders = carried !== null
+  const hadRules = carriedRules !== null
+  if (!hadOrders && !hadRules) return
   const list = carried
+  const ruleList = carriedRules
   carried = null
-  if (list.length > 0 && (await read($, orders)).length === 0) {
+  carriedRules = null
+  if (list !== null && list.length > 0 && (await read($, orders)).length === 0) {
     await update($, orders, (now: Order[]) => (now.length > 0 ? now : list))
     await update($, nextId, (n: number) => Math.max(n, ...list.map(o => o.id + 1)))
     await update($, isOwed, () => true)
     await status($)
   }
-  // A /clear goes on under a new session id: the store follows it.
-  await mirror($)
+  if (ruleList !== null && ruleList.length > 0 && (await read($, rules)).length === 0) {
+    await update($, rules, (now: GuardRule[]) => (now.length > 0 ? now : ruleList))
+    await update($, nextRuleId, (n: number) => Math.max(n, ...ruleList.map(r => r.id + 1)))
+  }
+  if (hadOrders) await mirror($)
+  if (hadRules) await mirrorRules($)
 }
 
 export const register: Register = on => {
@@ -342,7 +393,7 @@ export const register: Register = on => {
     await $.command.register({
       name: 'order',
       description: 'Keep a standing order for this session, told to the model again after every compaction',
-      argumentHint: '<text> | drop <n> | clear | say',
+      argumentHint: '<text> | drop <n> | clear | say | block | warn | rules | drop-rule <n> | load <path>',
       immediate: true,
     })
     try {
@@ -385,6 +436,7 @@ export const register: Register = on => {
       })
       const rule: GuardRule = { id: addedId, action: headWord, ...parsed }
       await update($, rules, (list: GuardRule[]) => [...list, rule])
+      await mirrorRules($)
       return { text: `Added ${headWord} rule #${rule.id}: ${rule.tool} matching "${rule.pattern}".` }
     }
     const dropRule = /^drop-rule\s+#?(\d+)$/i.exec(args)
@@ -396,20 +448,48 @@ export const register: Register = on => {
         return list.filter(r => r.id !== targetId)
       })
       if (removed === null) return { text: `There is no rule #${targetId}.\n\n${listRules(await read($, rules))}` }
+      await mirrorRules($)
       return { text: `Dropped rule #${targetId}.` }
     }
     if (headWord === 'load') {
       if (tailArgs === '') return { text: 'Specify a local untracked JSON rule file path, e.g. /order load .local-rules.json' }
       const cwd = await $.session.cwd().then((c: unknown) => (typeof c === 'string' && c !== '' ? c : '/'), () => '/')
-      const tracked = await $.process.run(['git', 'ls-files', '--error-unmatch', '--', tailArgs], { cwd, timeoutMs: 5_000 })
-        .then((r: { exitCode: number }) => r.exitCode === 0, () => false)
-      if (tracked) {
+      const abs = tailArgs.startsWith('/') ? tailArgs : `${cwd.replace(/\/$/, '')}/${tailArgs}`
+      // Resolve symlinks to canonical realPath first so a symlink to a tracked file cannot bypass the guard.
+      let realPath = abs
+      try {
+        const info = await $.fs.stat(abs, { resolve: true })
+        if (typeof info?.realPath === 'string' && info.realPath !== '') realPath = info.realPath
+      } catch {
+        // Fall through to fs.read error below if missing; still check git on abs first.
+      }
+      const cut = realPath.lastIndexOf('/')
+      const parentDir = cut <= 0 ? '/' : realPath.slice(0, cut)
+      // Fail closed: verify git tracking in the file's real parent directory.
+      let gitCheckState: 'tracked' | 'untracked' | 'not-git' | 'error' = 'error'
+      try {
+        const ls = await $.process.run(['git', '-C', parentDir, 'ls-files', '--error-unmatch', '--', realPath], { cwd: parentDir, timeoutMs: 5_000 })
+        if (ls.exitCode === 0) {
+          gitCheckState = 'tracked'
+        } else if (ls.exitCode === 1) {
+          gitCheckState = 'untracked'
+        } else {
+          // Exit 128 could mean "not a git repository" — confirm explicitly via rev-parse.
+          const inside = await $.process.run(['git', '-C', parentDir, 'rev-parse', '--is-inside-work-tree'], { cwd: parentDir, timeoutMs: 5_000 })
+          gitCheckState = inside.exitCode !== 0 ? 'not-git' : 'error'
+        }
+      } catch {
+        gitCheckState = 'error'
+      }
+      if (gitCheckState === 'tracked') {
         return { text: `Refused to load "${tailArgs}": git-tracked files cannot define standing rules. Use an untracked local file instead.` }
+      }
+      if (gitCheckState === 'error') {
+        return { text: `Refused to load "${tailArgs}": could not verify git tracking status safely (fail-closed).` }
       }
       let raw = ''
       try {
-        const abs = tailArgs.startsWith('/') ? tailArgs : `${cwd.replace(/\/$/, '')}/${tailArgs}`
-        raw = await $.fs.read(abs)
+        raw = await $.fs.read(realPath)
       } catch (err) {
         return { text: `Could not read "${tailArgs}": ${String(err)}` }
       }
@@ -441,6 +521,7 @@ export const register: Register = on => {
         await update($, rules, (list: GuardRule[]) => [...list, rule])
         loaded++
       }
+      await mirrorRules($)
       return { text: `Loaded ${loaded} mechanical rule(s) from untracked file "${tailArgs}".` }
     }
     if (verb === 'clear') {
@@ -481,7 +562,9 @@ export const register: Register = on => {
   on('session.end', async ($, e, next) => {
     if (e.reason === 'clear') {
       const list = await read($, orders)
+      const ruleList = await read($, rules)
       carried = list
+      carriedRules = ruleList
       await update($, isDelivered, () => false)
       if (list.length > 0) await update($, isOwed, () => true)
     }
@@ -491,13 +574,15 @@ export const register: Register = on => {
   // Inside a turn, check mechanical block/warn rules first; an owed list rides on the next
   // non-denied tool result of the main conversation.
   on('tool.call', async ($, e, next) => {
+    await bringBack($)
     const activeRules = await read($, rules)
     const warnings: string[] = []
     if (activeRules.length > 0) {
       const toolName = String(e.tool)
-      const surface = toolSurfaceText(e as unknown as Record<string, unknown>)
+      const fields = toolSurfaceFields(e as unknown as Record<string, unknown>)
+      const surface = fields.join(' ')
       for (const rule of activeRules) {
-        if (!ruleMatches(rule, toolName, surface)) continue
+        if (!ruleMatches(rule, toolName, surface, fields)) continue
         if (rule.action === 'block') {
           return {
             deny: `${MARK} Blocked by standing rule #${rule.id} (${rule.tool}): ${rule.reason !== '' ? rule.reason : `matched "${rule.pattern}"`}.`,
@@ -523,6 +608,17 @@ export const register: Register = on => {
     }
     if (extra.length === 0) return answer
     return { ...answer, context: [...(answer.context ?? []), ...extra] }
+  }).catch(async ($, e, next) => {
+    if (next.called) return next(e)
+    try {
+      const active = await read($, rules)
+      if (active.some((r: GuardRule) => r.action === 'block')) {
+        return { deny: `${MARK} Mechanical rule check errored while block rules are active; refusing call (fail-closed).` }
+      }
+    } catch {
+      return { deny: `${MARK} Mechanical rule check errored; refusing call (fail-closed).` }
+    }
+    return next(e)
   })
 
   // The prompt always goes through as typed. The person's own prompt may raise the band, and

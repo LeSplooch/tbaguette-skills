@@ -32,7 +32,7 @@ export function shouldTrackPath(path: string): boolean {
   return clean !== '' && !SKIP_DIR_RE.test(clean)
 }
 
-export type DetectedCheck = { label: string; argv: string[] }
+export type DetectedCheck = { label: string; cwd: string; argv: string[] }
 
 async function fileExists($: EngineInterface, path: string): Promise<boolean> {
   try {
@@ -43,41 +43,108 @@ async function fileExists($: EngineInterface, path: string): Promise<boolean> {
   }
 }
 
-/** Auto-detects the project's fast compile/lint/typecheck command without invoking package downloaders. */
-export async function detectCheck($: EngineInterface, cwd: string, files: readonly string[]): Promise<DetectedCheck | null> {
-  const root = cwd.replace(/\/$/, '')
-  const exts = new Set(files.map(f => (f.includes('.') ? f.slice(f.lastIndexOf('.')).toLowerCase() : '')))
+function normalizeJoin(cwd: string, relOrAbs: string): string {
+  const raw = relOrAbs.replace(/\\/g, '/')
+  const full = raw.startsWith('/') ? raw : `${cwd.replace(/\/$/, '')}/${raw}`
+  const parts: string[] = []
+  for (const p of full.split('/')) {
+    if (p === '' || p === '.') continue
+    if (p === '..') parts.pop()
+    else parts.push(p)
+  }
+  return `/${parts.join('/')}`
+}
 
-  if ((exts.has('.rs') || exts.size === 0) && (await fileExists($, `${root}/Cargo.toml`))) {
-    return { label: 'cargo check', argv: ['cargo', 'check', '--quiet'] }
-  }
-  if ((exts.has('.ts') || exts.has('.tsx') || exts.has('.mts') || exts.has('.cts') || exts.size === 0) && (await fileExists($, `${root}/tsconfig.json`))) {
-    const localTsc = `${root}/node_modules/.bin/tsc`
-    if (await fileExists($, localTsc)) {
-      return { label: 'tsc --noEmit', argv: [localTsc, '--noEmit'] }
+function dirname(p: string): string {
+  const cut = p.lastIndexOf('/')
+  return cut <= 0 ? '/' : p.slice(0, cut)
+}
+
+/** Walks up from `filePath`'s parent directory to `root` looking for the nearest manifest file. */
+async function findNearestManifest($: EngineInterface, root: string, filePath: string, names: readonly string[]): Promise<string | null> {
+  const normRoot = root.replace(/\/$/, '') || '/'
+  let dir = dirname(normalizeJoin(normRoot, filePath))
+  for (let steps = 0; steps < 12; steps++) {
+    for (const name of names) {
+      if (await fileExists($, `${dir === '/' ? '' : dir}/${name}`)) return dir
     }
-    return { label: 'tsc --noEmit', argv: ['tsc', '--noEmit'] }
-  }
-  if ((exts.has('.js') || exts.has('.jsx') || exts.has('.ts') || exts.has('.tsx') || exts.size === 0) && ((await fileExists($, `${root}/biome.json`)) || (await fileExists($, `${root}/biome.jsonc`)))) {
-    const localBiome = `${root}/node_modules/.bin/biome`
-    if (await fileExists($, localBiome)) {
-      return { label: 'biome check', argv: [localBiome, 'check', '.'] }
-    }
-    return { label: 'biome check', argv: ['biome', 'check', '.'] }
-  }
-  if ((exts.has('.py') || exts.size === 0) && ((await fileExists($, `${root}/ruff.toml`)) || (await fileExists($, `${root}/.ruff.toml`)) || (await fileExists($, `${root}/pyproject.toml`)))) {
-    return { label: 'ruff check', argv: ['ruff', 'check', '.'] }
-  }
-  if ((exts.has('.go') || exts.size === 0) && (await fileExists($, `${root}/go.mod`))) {
-    return { label: 'go vet', argv: ['go', 'vet', './...'] }
+    if (dir === normRoot || dir === '/') break
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
   }
   return null
+}
+
+/**
+ * Polyglot + monorepo-aware detector: finds every applicable fast compile/lint/typecheck
+ * command for the edited files (walking upward from each edited file to `cwd`).
+ */
+export async function detectChecks($: EngineInterface, cwd: string, files: readonly string[]): Promise<DetectedCheck[]> {
+  const root = cwd.replace(/\/$/, '') || '/'
+  const checks: DetectedCheck[] = []
+  const seen = new Set<string>()
+  const add = (label: string, dir: string, argv: string[]) => {
+    const key = `${dir}|${label}`
+    if (!seen.has(key)) {
+      seen.add(key)
+      checks.push({ label, cwd: dir, argv })
+    }
+  }
+
+  const probeList = files.length > 0 ? files : ['']
+  for (const f of probeList) {
+    const ext = f.includes('.') ? f.slice(f.lastIndexOf('.')).toLowerCase() : ''
+    const checkAll = ext === ''
+    const probeFile = f === '' ? `${root}/placeholder` : f
+
+    if (ext === '.rs' || checkAll) {
+      const dir = await findNearestManifest($, root, probeFile, ['Cargo.toml'])
+      if (dir !== null) add('cargo check', dir, ['cargo', 'check', '--quiet'])
+    }
+    if (ext === '.ts' || ext === '.tsx' || ext === '.mts' || ext === '.cts' || checkAll) {
+      const dir = await findNearestManifest($, root, probeFile, ['tsconfig.json'])
+      if (dir !== null) {
+        const localTsc = `${dir}/node_modules/.bin/tsc`
+        const bin = (await fileExists($, localTsc)) ? localTsc : 'tsc'
+        add('tsc --noEmit', dir, [bin, '--noEmit'])
+      }
+    }
+    if (ext === '.js' || ext === '.jsx' || ext === '.ts' || ext === '.tsx' || checkAll) {
+      const dir = await findNearestManifest($, root, probeFile, ['biome.json', 'biome.jsonc'])
+      if (dir !== null) {
+        const localBiome = `${dir}/node_modules/.bin/biome`
+        const bin = (await fileExists($, localBiome)) ? localBiome : 'biome'
+        add('biome check', dir, [bin, 'check', '.'])
+      }
+    }
+    if (ext === '.py' || checkAll) {
+      const dir = await findNearestManifest($, root, probeFile, ['ruff.toml', '.ruff.toml', 'pyproject.toml'])
+      if (dir !== null) add('ruff check', dir, ['ruff', 'check', '.'])
+    }
+    if (ext === '.go' || checkAll) {
+      const dir = await findNearestManifest($, root, probeFile, ['go.mod'])
+      if (dir !== null) add('go vet', dir, ['go', 'vet', './...'])
+    }
+  }
+  return checks
+}
+
+/** Back-compat helper returning the first detected check. */
+export async function detectCheck($: EngineInterface, cwd: string, files: readonly string[]): Promise<DetectedCheck | null> {
+  return (await detectChecks($, cwd, files))[0] ?? null
 }
 
 function summarizeOutput(stdout: string, stderr: string): string {
   const combined = `${stdout}\n${stderr}`.trim()
   if (combined === '') return '(no output)'
   return combined.split('\n').slice(-20).join('\n').slice(-1800)
+}
+
+function isMissingBinaryError(err: unknown, exitCode?: number): boolean {
+  if (exitCode === 127) return true
+  const msg = String(err)
+  return /\bENOENT\b|not found|No such file/i.test(msg)
 }
 
 async function isPerson($: EngineInterface, origin: Pick<PromptOrigin, 'kind'>): Promise<boolean> {
@@ -94,34 +161,54 @@ function showStatus($: EngineInterface, s: CheckState) {
     $.ui.status(s.dirtyFiles.length > 0 ? `check (${s.dirtyFiles.length} edited)` : undefined)
     return
   }
-  $.ui.status(s.lastResult.exitCode === 0 ? `check ok` : `check fail (${s.lastResult.exitCode})`)
+  $.ui.status(s.lastResult.exitCode === 0 ? 'check ok' : `check fail (${s.lastResult.exitCode})`)
 }
 
-async function runCheck($: EngineInterface, cwd: string, s: CheckState): Promise<{ command: string; exitCode: number; summary: string } | null> {
-  let label = ''
-  let argv: string[] = []
-  if (s.customCommand !== null) {
-    label = s.customCommand
-    argv = ['sh', '-c', s.customCommand]
-  } else {
-    const detected = await detectCheck($, cwd, s.dirtyFiles)
-    if (detected === null) return null
-    label = detected.label
-    argv = detected.argv
+type RunOutcome = { command: string; exitCode: number; summary: string; missingTools: string[] }
+
+async function runChecks($: EngineInterface, cwd: string, s: CheckState): Promise<RunOutcome | null> {
+  const specs: DetectedCheck[] = s.customCommand !== null
+    ? [{ label: s.customCommand, cwd, argv: ['sh', '-c', s.customCommand] }]
+    : await detectChecks($, cwd, s.dirtyFiles)
+  if (specs.length === 0) return null
+
+  const failures: string[] = []
+  const missingTools: string[] = []
+  const ranLabels: string[] = []
+  let firstFailCode = 0
+
+  for (const spec of specs) {
+    try {
+      const ran = await $.process.run(spec.argv, { cwd: spec.cwd, timeoutMs: CHECK_TIMEOUT_MS })
+      if (ran.exitCode === 127 && s.customCommand === null) {
+        missingTools.push(spec.label)
+        continue
+      }
+      ranLabels.push(spec.label)
+      if (ran.exitCode !== 0) {
+        if (firstFailCode === 0) firstFailCode = ran.exitCode
+        failures.push(`=== ${spec.label} (exit ${ran.exitCode}) ===\n${summarizeOutput(ran.stdout, ran.stderr)}`)
+      }
+    } catch (err) {
+      if (s.customCommand === null && isMissingBinaryError(err)) {
+        missingTools.push(spec.label)
+        continue
+      }
+      if (firstFailCode === 0) firstFailCode = 127
+      ranLabels.push(spec.label)
+      failures.push(`=== ${spec.label} ===\ncheck failed to run: ${String(err).slice(0, 300)}`)
+    }
   }
-  try {
-    const ran = await $.process.run(argv, { cwd, timeoutMs: CHECK_TIMEOUT_MS })
-    return {
-      command: label,
-      exitCode: ran.exitCode,
-      summary: summarizeOutput(ran.stdout, ran.stderr),
-    }
-  } catch (err) {
-    return {
-      command: label,
-      exitCode: 127,
-      summary: `check failed to run: ${String(err).slice(0, 300)}`,
-    }
+
+  if (ranLabels.length === 0 && missingTools.length > 0) {
+    return { command: missingTools.join(' + '), exitCode: 0, summary: 'skipped missing tool(s)', missingTools }
+  }
+
+  return {
+    command: ranLabels.join(' + '),
+    exitCode: firstFailCode,
+    summary: failures.length > 0 ? failures.join('\n\n') : 'ok',
+    missingTools,
   }
 }
 
@@ -158,7 +245,6 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    // A brand-new user turn resets the single-retry cycle so each user request gets one fresh retry.
     if (e.command === undefined && (await isPerson($, e.origin))) {
       await update($, state, s => ({ ...s, retriedThisCycle: false }))
     }
@@ -171,25 +257,30 @@ export const register: Register = on => {
     cwd = await $.session.cwd().then(c => (typeof c === 'string' && c !== '' ? c : cwd), () => cwd)
 
     const isRetryAlreadyActive = e.stop_hook_active === true || s.retriedThisCycle
-    const outcome = await runCheck($, cwd, s)
+    const outcome = await runChecks($, cwd, s)
     if (outcome === null) {
       const cleared = await update($, state, prev => ({ ...prev, dirtyFiles: [] }))
       showStatus($, cleared)
       return next(e)
     }
 
+    if (outcome.missingTools.length > 0) {
+      $.ui.toast(`check: skipped uninstalled tool(s): ${outcome.missingTools.join(', ')}`)
+    }
+
     const now = await $.clock.now()
+    // Clear dirtyFiles on pass OR when the single-retry cap stops so the next unrelated turn starts clean.
+    const shouldClearDirty = outcome.exitCode === 0 || isRetryAlreadyActive
     const updated = await update($, state, prev => ({
       ...prev,
-      dirtyFiles: outcome.exitCode === 0 ? [] : prev.dirtyFiles,
-      retriedThisCycle: outcome.exitCode === 0 ? false : true,
-      lastResult: { ...outcome, at: now },
+      dirtyFiles: shouldClearDirty ? [] : prev.dirtyFiles,
+      retriedThisCycle: outcome.exitCode === 0 ? false : !isRetryAlreadyActive,
+      lastResult: { command: outcome.command, exitCode: outcome.exitCode, summary: outcome.summary, at: now },
     }))
     showStatus($, updated)
 
     if (outcome.exitCode === 0) return next(e)
 
-    // Single-retry guard: never trap the session in an infinite Stop loop.
     if (isRetryAlreadyActive) {
       $.ui.toast(`check: ${outcome.command} still failing (exit ${outcome.exitCode}); stopping after single retry`)
       return next(e)
@@ -211,9 +302,10 @@ export const register: Register = on => {
     const args = e.args.trim()
     const current = await read($, state)
     if (args === '') {
-      const detected = current.customCommand === null ? await detectCheck($, cwd, current.dirtyFiles) : null
+      const detected = current.customCommand === null ? await detectChecks($, cwd, current.dirtyFiles) : []
+      const label = current.customCommand ?? (detected.length > 0 ? detected.map(d => d.label).join(' + ') : '(none detected)')
       const lines = [
-        `check: ${current.isOn ? 'on' : 'off'} | command: ${current.customCommand ?? detected?.label ?? '(none detected)'}`,
+        `check: ${current.isOn ? 'on' : 'off'} | command: ${label}`,
         `pending edited files: ${current.dirtyFiles.length}`,
         current.lastResult === null
           ? 'last run: none'
@@ -230,13 +322,13 @@ export const register: Register = on => {
     const rest = args.slice(verb.length).trim()
 
     if (verb === 'now') {
-      const outcome = await runCheck($, cwd, current)
+      const outcome = await runChecks($, cwd, current)
       if (outcome === null) return { text: 'check: no known project toolchain detected here. Use /check set <command> to name one.' }
       const now = await $.clock.now()
       const nextState = await update($, state, s => ({
         ...s,
         dirtyFiles: outcome.exitCode === 0 ? [] : s.dirtyFiles,
-        lastResult: { ...outcome, at: now },
+        lastResult: { command: outcome.command, exitCode: outcome.exitCode, summary: outcome.summary, at: now },
       }))
       showStatus($, nextState)
       return { text: `check: \`${outcome.command}\` exited ${outcome.exitCode}\n${outcome.summary}` }

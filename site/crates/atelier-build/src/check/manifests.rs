@@ -563,15 +563,51 @@ pub fn harnesses_matrix(repo: &Repo) -> Result<Vec<String>> {
         {
             problems.push(format!("{rel}: {id} manifestPath {m:?} does not exist"));
         }
-        if let Some(h) = item["hookPath"].as_str()
+        let supports_hooks = item["supportsHooks"].as_bool().unwrap_or(false);
+        let hook_path = item["hookPath"].as_str();
+        if let Some(h) = hook_path
             && !repo.is_file(h)
         {
             problems.push(format!("{rel}: {id} hookPath {h:?} does not exist"));
+        }
+        if supports_hooks && hook_path.is_none() {
+            problems.push(format!(
+                "{rel}: {id} sets supportsHooks=true but hookPath is null"
+            ));
+        }
+        if !supports_hooks && hook_path.is_some() {
+            problems.push(format!(
+                "{rel}: {id} sets supportsHooks=false but declares hookPath {hook_path:?}"
+            ));
         }
         if let Some(a) = item["agentsDir"].as_str()
             && !repo.path(a).is_dir()
         {
             problems.push(format!("{rel}: {id} agentsDir {a:?} does not exist"));
+        }
+        // Cross-check authoritative harness manifest/hook bindings against repo layout.
+        let expected_binding: Option<(Option<&str>, Option<&str>)> = match id {
+            "claude-code" => Some((Some(".claude-plugin/plugin.json"), Some("hooks/hooks.json"))),
+            "antigravity" => Some((Some("plugin.json"), Some("hooks.json"))),
+            "copilot" => Some((Some("plugin.json"), Some("com.github.copilot/hooks/hooks.json"))),
+            "gemini-cli" => Some((Some("gemini-extension.json"), None)),
+            "hermes" => Some((Some("plugin.yaml"), Some("__init__.py"))),
+            "opencode" => Some((Some("package.json"), Some(".opencode/plugins/tbaguette.js"))),
+            "pi" => Some((Some("package.json"), Some(".pi/extensions/tbaguette.ts"))),
+            _ => None,
+        };
+        if let Some((exp_m, exp_h)) = expected_binding {
+            if item["manifestPath"].as_str() != exp_m {
+                problems.push(format!(
+                    "{rel}: {id} manifestPath is {:?}, expected {exp_m:?}",
+                    item["manifestPath"].as_str()
+                ));
+            }
+            if hook_path != exp_h {
+                problems.push(format!(
+                    "{rel}: {id} hookPath is {hook_path:?}, expected {exp_h:?}"
+                ));
+            }
         }
     }
     Ok(problems)

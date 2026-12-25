@@ -50,4 +50,4 @@ these four labels — never claim a higher rung than the tool you actually ran:
 4. **Defects Found:** concrete reproduction steps, observed vs expected
    behavior, and severity.
 
-{{REVIEWER_SHARED}}
+{{REVIEWER_CORE}}

@@ -71,25 +71,6 @@ against the diff. A stated rationale for a design choice is a claim too:
 justification is the implementer grading its own work, and on its own it
 never downgrades a finding's severity.
 
-## Tests
-
-Do not re-run the suite to confirm what's reported. Run a focused test
-only when reading the code raises a specific doubt that no existing run
-answers, and then a single focused test — never a package-wide suite, a
-race-detector run, or a repeated/high-count loop. If heavy validation
-seems warranted, recommend it in your report instead of running it
-yourself. If you cannot run commands in this environment, name the test
-you would run.
-
-Warnings or other noise in reported test output are findings in
-themselves — test output should be pristine.
-
-Evidence you cannot see is not evidence that doesn't exist. If a report or
-its test evidence looks truncated, or you can't locate results it claims,
-re-read the file at its stated path before concluding it's genuinely
-missing. Re-running something to regenerate what you failed to read is not
-verification, and illegible evidence is not invalidated evidence.
-
 ## Calibration
 
 Categorize every finding by actual severity. Not everything is Critical.

@@ -1,7 +1,7 @@
 ---
 name: silent-failure-hunter
-description: TBaguette silent-failure hunter. Read-only audit focused exclusively on swallowed errors, empty catches, misleading default fallbacks, missing timeouts or rollbacks, and unpropagated failures. Use on diffs touching error handling, I/O, networking, retries, persistence, or background jobs. Does not edit files or dispatch subagents.
-tools: ["execute", "read", "search"]
+description: TBaguette silent-failure hunter. Read-only audit focused exclusively on swallowed errors, empty catches, misleading default fallbacks, missing timeouts or rollbacks, and unpropagated failures. Use on diffs touching error handling, I/O, networking, retries, persistence, or background jobs. Does not edit files, run shell commands, or dispatch subagents.
+tools: ["read", "search"]
 ---
 
 {{GENERATED_HEADER}}
@@ -40,4 +40,4 @@ finding by severity (`Critical`, `Important`, `Minor`) with `file:line`, the
 exact failure trigger, what silently happens instead of failing loudly, the
 downstream damage, and the recommended fix.
 
-{{REVIEWER_SHARED}}
+{{REVIEWER_CORE}}

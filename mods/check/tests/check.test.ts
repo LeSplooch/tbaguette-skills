@@ -89,3 +89,26 @@ test('human-only /check set overrides command and non-human origins are refused'
   await $.classic.Stop({})
   expect(env.runs[0]).toEqual(['sh', '-c', 'go test ./...'])
 })
+
+test('runs all touched languages in polyglot monorepo turns, skips missing tools, and clears stale dirtyFiles after retry cap', async ($, on) => {
+  const env = engine(on, {
+    files: ['/work/site/Cargo.toml', '/work/web/tsconfig.json'],
+    exitCodes: [0, 1, 1],
+    stderr: 'web/app.ts(2,1): error TS1005',
+  })
+  await start($)
+  await $.tool.call({ tool: 'Edit', file_path: 'site/src/lib.rs' })
+  await $.tool.call({ tool: 'Edit', file_path: 'web/app.ts' })
+
+  const stop1 = await $.classic.Stop({})
+  expect(stop1.block).toContain('TS1005')
+  expect(env.runs.length).toBe(2)
+
+  // Second failure stops and clears dirtyFiles so next unrelated read-only turn does not re-trigger.
+  const stop2 = await $.classic.Stop({ stop_hook_active: true })
+  expect(stop2.block).toBeUndefined()
+  await $.prompt.submit({ text: 'explain this function', origin: PERSON })
+  const stop3 = await $.classic.Stop({})
+  expect(stop3.block).toBeUndefined()
+  expect(env.runs.length).toBe(4) // 2 on stop1 + 2 on stop2, 0 on stop3
+})

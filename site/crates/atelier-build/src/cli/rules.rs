@@ -2,8 +2,10 @@
 //!
 //! Detects the project's stack, recommends real compiler/linter/formatter
 //! gates first (instead of prose), and emits opt-in <=1 KB micro-invariant
-//! rule files without touching existing root agent configs.
+//! rule files without touching existing root agent configs or following symlinks.
 
+use std::fs::OpenOptions;
+use std::io::{ErrorKind, Write};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -73,10 +75,22 @@ fn micro_rule_templates() -> [(&'static str, &'static str); 3] {
     ]
 }
 
+fn ensure_not_symlink(path: &Path) -> Result<()> {
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_type().is_symlink() => {
+            bail!("refusing symlinked path {}", path.display())
+        }
+        Ok(_) => Ok(()),
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+
 pub fn init_rules(root: &Path, out_dir: &Path, dry_run: bool) -> Result<StackDetection> {
     let (stacks, recs) = detect_stacks(root);
     let templates = micro_rule_templates();
     let mut generated = Vec::new();
+    ensure_not_symlink(out_dir)?;
     if !dry_run {
         std::fs::create_dir_all(out_dir)?;
     }
@@ -85,11 +99,24 @@ pub fn init_rules(root: &Path, out_dir: &Path, dry_run: bool) -> Result<StackDet
             bail!("micro-rule {name} exceeds {MAX_MICRO_RULE_BYTES} bytes");
         }
         let target = out_dir.join(name);
-        if target.exists() {
-            continue;
+        // Check symlink_metadata directly so even dangling symlinks are detected and refused.
+        match std::fs::symlink_metadata(&target) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                bail!("refusing symlink rule target {}", target.display());
+            }
+            Ok(_) => continue,
+            Err(e) if e.kind() == ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
         }
         if !dry_run {
-            std::fs::write(&target, body)?;
+            match OpenOptions::new().write(true).create_new(true).open(&target) {
+                Ok(mut f) => {
+                    f.write_all(body.as_bytes())?;
+                    f.sync_all()?;
+                }
+                Err(e) if e.kind() == ErrorKind::AlreadyExists => continue,
+                Err(e) => return Err(e.into()),
+            }
         }
         generated.push(target.display().to_string());
     }

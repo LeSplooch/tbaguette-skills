@@ -145,6 +145,54 @@ def main() -> int:
         assert len(ctx.skills) >= 100, f"expected >=100 skills, got {len(ctx.skills)}"
         assert "pre_llm_call" in ctx.hooks
 
+        # 5. Portable PreToolUse guard-pretool (adversarial bypasses + safe calls).
+        work = tmpdir / "proj"
+        work.mkdir(parents=True, exist_ok=True)
+        (work / "tsconfig.json").write_text("{}\n", encoding="utf-8")
+
+        def run_guard(payload_text: str, extra_env: dict[str, str] | None = None) -> str:
+            g_env = dict(env)
+            if extra_env:
+                g_env.update(extra_env)
+            p = subprocess.run(
+                ["bash", str(ROOT / "hooks" / "guard-pretool")],
+                input=payload_text,
+                text=True,
+                capture_output=True,
+                env=g_env,
+                timeout=15,
+                check=False,
+            )
+            assert p.returncode == 0, f"guard-pretool failed ({p.returncode}): {p.stderr}"
+            return p.stdout.strip()
+
+        # Comment heredoc poisoning (# <<X), git commit -n, Bash redirect to tsconfig.json -> ALL DENIED
+        for cmd in (
+            "# <<X\ngit commit -m wip --no-verify",
+            "git commit -n -m wip",
+            "export HUSKY=0; git commit -m wip",
+            "echo '{}' > tsconfig.json",
+            "echo '{}'>tsconfig.json",
+        ):
+            out = run_guard(json.dumps({"tool_name": "Bash", "cwd": str(work), "tool_input": {"command": cmd}}))
+            assert "deny" in out, f"expected deny for {cmd!r}, got {out!r}"
+
+        # Malformed JSON fails closed (deny)
+        bad_out = run_guard("{broken json")
+        assert "deny" in bad_out, f"malformed JSON must fail closed, got {bad_out!r}"
+
+        # Destructive guard: `rm -rf a/` allowed, `rm -r -f /` denied
+        safe_rm = run_guard(
+            json.dumps({"tool_name": "Bash", "cwd": str(work), "tool_input": {"command": "rm -rf a/"}}),
+            {"TBAGUETTE_GUARD_DESTRUCTIVE": "1"},
+        )
+        assert safe_rm == "", f"rm -rf a/ should be allowed, got {safe_rm!r}"
+        bad_rm = run_guard(
+            json.dumps({"tool_name": "Bash", "cwd": str(work), "tool_input": {"command": "rm -r -f /"}}),
+            {"TBAGUETTE_GUARD_DESTRUCTIVE": "1"},
+        )
+        assert "deny" in bad_rm, f"rm -r -f / must be denied, got {bad_rm!r}"
+
     print("offline smoke test passed.")
     return 0
 

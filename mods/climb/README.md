@@ -56,9 +56,12 @@ with `LeSplooch/tbaguette-skills`, then Add plugin.
   path, and on the log, are refused, matched by spelling and by where the path
   lands: for a file that does not exist yet, the nearest existing folder above
   it is resolved, so a new file under a symlinked folder is caught too. Paths
-  are relative to the climb's folder (the session folder, or `--in`). A shell command is not inspected, so this limits the
-  easy route rather than sealing the check; keep what the check reads somewhere
-  the run cannot write if that matters.
+  are relative to the climb's folder (the session folder, or `--in`).
+  A shell command is not inspected before it runs, though readable protected
+  files are verified by SHA-256 digest after each turn (stopping the climb if
+  tampered with out of band; existing digests are never overwritten by later
+  `/climb protect` calls). Directories are guarded via Edit/Write path blocking
+  only, so keep directory fixtures somewhere the run cannot write if that matters.
 - A band above the prompt shows the trail (filled dot for a pass), the last
   exit code, score, check time and turn time.
 

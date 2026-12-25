@@ -106,10 +106,13 @@ export const register: Register = on => {
     if (items.length === 0) return next(e)
 
     try {
-      await $.process.run(
+      const confirmed = await $.process.run(
         [bin, 'canvas', 'pending', '--state-file', active.stateFile, '--confirm', claimId],
         { cwd, timeoutMs: CMD_TIMEOUT_MS },
       )
+      if (confirmed.exitCode !== 0) {
+        throw new Error(`confirm failed with exit ${confirmed.exitCode}`)
+      }
       await update($, deliveredThisStop, () => true)
       return { block: formatFeedback(items) }
     } catch {
@@ -156,21 +159,28 @@ export const register: Register = on => {
 
     if (verb === 'plan' || verb === 'ui') {
       if (target === '') return { text: `canvas: provide a file path, e.g. /canvas ${verb} path/to/file` }
-      const stateFile = `${cwd.replace(/\/$/, '')}/.atelier-canvas-${verb}.json`
+      // Stop any existing session before starting a new one so no orphan server lingers.
+      if (current !== null) {
+        await $.process.run([bin, 'canvas', 'end', '--state-file', current.stateFile], { cwd, timeoutMs: CMD_TIMEOUT_MS }).catch(() => undefined)
+      }
       try {
+        // Launch detached; let atelier write its private 0o600 XDG state file outside cwd.
         const launched = await $.process.run(
-          [bin, 'canvas', verb, target, '--state-file', stateFile],
+          [bin, 'canvas', verb, target, '--detach'],
           { cwd, timeoutMs: CMD_TIMEOUT_MS },
         )
         if (launched.exitCode !== 0) {
           return { text: `canvas: failed to start (${launched.stderr.trim() || `exit ${launched.exitCode}`}).` }
         }
         const info = JSON.parse(launched.stdout) as { url?: string; stateFile?: string }
+        if (!info.stateFile) {
+          return { text: 'canvas: launcher did not return a private stateFile path.' }
+        }
         const opened: CanvasSession = {
           mode: verb,
           file: target,
-          stateFile: info.stateFile ?? stateFile,
-          url: info.url ?? 'http://127.0.0.1',
+          stateFile: info.stateFile,
+          url: info.url ?? 'http://127.0.0.1/',
           startedAt: await $.clock.now(),
         }
         await update($, session, () => opened)

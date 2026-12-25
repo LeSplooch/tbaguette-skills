@@ -62,18 +62,34 @@ export function sha256Text(text: string): string {
   return [h0, h1, h2, h3, h4, h5, h6, h7].map(n => n.toString(16).padStart(8, '0')).join('')
 }
 
-async function snapshotProtected($: any, cwd: string, paths: readonly string[]): Promise<Record<string, string>> {
-  const out: Record<string, string> = {}
+async function snapshotProtected(
+  $: any,
+  cwd: string,
+  paths: readonly string[],
+  existing: Record<string, string> = {},
+): Promise<{ hashes: Record<string, string>; hashed: string[]; unhashed: string[] }> {
+  const hashes: Record<string, string> = {}
+  const hashed: string[] = []
+  const unhashed: string[] = []
   for (const raw of paths) {
     const abs = absolute(cwd, raw)
+    const real = await landing($, abs)
+    if (abs in existing || real in existing) continue
     try {
-      const content = await $.fs.read(abs)
-      if (typeof content === 'string') out[abs] = sha256Text(content)
+      const content = await $.fs.read(real)
+      if (typeof content === 'string') {
+        hashes[real] = sha256Text(content)
+        hashed.push(raw)
+      } else {
+        unhashed.push(raw)
+      }
     } catch {
-      // Unreadable or directory path: Edit/Write tool guard still enforces path prefix blocking.
+      // Directory or not-yet-created path: Edit/Write guard enforces path prefix blocking;
+      // report transparently that SHA-256 verification applies to readable files.
+      unhashed.push(raw)
     }
   }
-  return out
+  return { hashes, hashed, unhashed }
 }
 
 async function detectTamperedProtected($: any, expected: Record<string, string>): Promise<string | null> {
@@ -249,9 +265,14 @@ export const register: Register = on => {
       if (current === null) return { text: 'Start a climb first, then protect paths.' }
       const merged = [...new Set([...current.protect, ...paths])]
       await update($, climb, c => (c === null ? c : { ...c, protect: merged }))
-      const hashes = await snapshotProtected($, current.cwd, merged)
-      await update($, protectedHashes, prev => ({ ...prev, ...hashes }))
-      return { text: `Protected: ${paths.join(', ')}. Edit-tool changes to them are refused and SHA-256 digests are verified after each turn while the climb runs.` }
+      const existing = await read($, protectedHashes)
+      // Hash only newly protected files and never overwrite already-recorded digests (prevents blessing tampered files).
+      const snap = await snapshotProtected($, current.cwd, paths, existing)
+      await update($, protectedHashes, prev => ({ ...snap.hashes, ...prev }))
+      const note = snap.unhashed.length > 0
+        ? ` Note: ${snap.unhashed.join(', ')} could not be SHA-256 hashed (directory or unreadable) and are guarded via Edit/Write path blocking only.`
+        : ' SHA-256 digests are verified after each turn while the climb runs.'
+      return { text: `Protected: ${paths.join(', ')}. Edit-tool changes to them are refused.${note}` }
     }
     const stall = args.match(/^stall\s+(\d+)$/)
     if (stall) {
@@ -291,8 +312,8 @@ export const register: Register = on => {
       stopReason: null,
     }
     await update($, climb, () => fresh)
-    const initialHashes = await snapshotProtected($, fresh.cwd, fresh.protect)
-    await update($, protectedHashes, () => initialHashes)
+    const initialSnap = await snapshotProtected($, fresh.cwd, fresh.protect)
+    await update($, protectedHashes, () => initialSnap.hashes)
     await update($, isHidden, () => false)
     $.ui.status(`climb 0/${fresh.budget}`)
     // A command hook may not submit (it would wait on the turn it holds): queue it once this hook has returned.

@@ -583,9 +583,9 @@ test('a session that starts in a spare folder and moves to the project watches t
   expect((await bash($, 'git add -A')).deny).toContain('notes.md')
 })
 
-test('/claim conflicts predicts non-destructive merge-tree conflicts and detects base-side hunk overlap', async ($, on) => {
+test('/claim conflicts predicts non-destructive merge-tree conflicts and detects index-space hunk overlap', async ($, on) => {
   const w = world(on, {
-    mergeTree: { exitCode: 1, stdout: 'deadbeef\nsrc/app.ts\nsrc/router.ts\n\nCONFLICT (content): Merge conflict\n' },
+    mergeTree: { exitCode: 1, stdout: 'deadbeef\nsrc/app.ts\nsrc/router.ts\n\nRemoving info-line\nCONFLICT (content): Merge conflict\n' },
     stagedDiff: '@@ -10,5 +10,6 @@\n-old\n+new\n',
     unstagedDiff: '@@ -12,4 +12,4 @@\n-old2\n+new2\n',
   })
@@ -596,5 +596,9 @@ test('/claim conflicts predicts non-destructive merge-tree conflicts and detects
   const out = await claim($, 'conflicts origin/main')
   expect(out.text).toContain('2 predicted conflict(s)')
   expect(out.text).toContain('src/app.ts')
-  expect(out.text).toContain('overlap in src/app.ts: base lines 12-14')
+  expect(out.text).not.toContain('Removing info-line')
+  expect(out.text).toContain('overlap in src/app.ts (staged vs unstaged index lines): 12-15')
+  // Reject flag-like base refs
+  const bad = await claim($, 'conflicts --stdin')
+  expect(bad.text).toContain('invalid base ref')
 })

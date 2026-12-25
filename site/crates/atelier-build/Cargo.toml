@@ -12,6 +12,7 @@ chrono = { version = "0.4.45", default-features = false, features = ["std", "clo
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.10.9"
+getrandom = "0.4"
 regex = "1.12"
 
 [dev-dependencies]

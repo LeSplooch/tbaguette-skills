@@ -396,6 +396,8 @@ test('SHA-256 protected-path tamper detection halts the climb if a protected fil
   await climb($, 'protect eval.py')
   // Simulate out-of-band tampering via Bash/Python before the turn completes
   evalContent = 'assert(True) # tampered'
+  // A subsequent /climb protect call for another file must NOT overwrite eval.py's original digest!
+  await climb($, 'protect other.json')
   await turn($, 1)
   expect(seen.checks.length).toBe(0)
   const summary = (await climb($, '')).text

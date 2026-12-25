@@ -38,10 +38,26 @@ export function parseBaseHunkRanges(unifiedDiff: string): LineRange[] {
   return ranges
 }
 
-/** Returns overlapping base-side ranges between two unified diffs touching the same file. */
-export function overlappingRanges(diffA: string, diffB: string): LineRange[] {
-  const a = parseBaseHunkRanges(diffA)
-  const b = parseBaseHunkRanges(diffB)
+/** Extracts new-side line ranges touched by unified diff hunks (`@@ -... +start,count @@`). */
+export function parseNewHunkRanges(unifiedDiff: string): LineRange[] {
+  const ranges: LineRange[] = []
+  const re = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm
+  for (let m = re.exec(unifiedDiff); m !== null; m = re.exec(unifiedDiff)) {
+    const start = Number(m[1])
+    const count = m[2] === undefined ? 1 : Number(m[2])
+    const end = count === 0 ? start : start + count - 1
+    ranges.push({ start, end })
+  }
+  return ranges
+}
+
+/**
+ * Returns overlapping line ranges in the shared INDEX coordinate space:
+ * `stagedDiff` (`git diff --cached -U0`) new-side (`+`) vs `unstagedDiff` (`git diff -U0`) old-side (`-`).
+ */
+export function overlappingRanges(stagedDiff: string, unstagedDiff: string): LineRange[] {
+  const a = parseNewHunkRanges(stagedDiff)
+  const b = parseBaseHunkRanges(unstagedDiff)
   const overlaps: LineRange[] = []
   for (const ra of a) {
     for (const rb of b) {
@@ -53,14 +69,26 @@ export function overlappingRanges(diffA: string, diffB: string): LineRange[] {
   return overlaps
 }
 
-/** Parses `git merge-tree --write-tree --name-only` output into conflicted paths without mutating git state. */
+/** Parses `git merge-tree --write-tree --name-only` (LF or `-z`) output without losing blank-line delimiters. */
 export function parseMergeTreeConflicts(exitCode: number, stdout: string): string[] {
   if (exitCode === 0) return []
-  const lines = stdout.split('\n').map(l => l.trim()).filter(Boolean)
-  // First line is the synthetic tree OID; conflicted file paths follow until blank/info lines.
+  if (stdout.includes('\0')) {
+    const fields = stdout.split('\0')
+    const out: string[] = []
+    for (let i = 1; i < fields.length; i++) {
+      const f = fields[i]!
+      if (f === '') break
+      if (f.startsWith('CONFLICT ') || f.startsWith('Auto-merging ')) break
+      out.push(f)
+    }
+    return [...new Set(out)]
+  }
+  const rawLines = stdout.replace(/\r\n/g, '\n').split('\n')
   const out: string[] = []
-  for (let i = 1; i < lines.length; i++) {
-    const line = lines[i]!
+  // Line 0 is the synthetic tree OID; conflicted file paths follow until the first blank separator line.
+  for (let i = 1; i < rawLines.length; i++) {
+    const line = rawLines[i]!.trim()
+    if (line === '') break
     if (line.startsWith('CONFLICT ') || line.startsWith('Auto-merging ')) break
     out.push(line)
   }
@@ -752,7 +780,18 @@ export const register: Register = on => {
     }
     if (verb === 'take') return { text: await take($, rest) }
     if (verb === 'conflicts') {
-      const baseRef = rest === '' ? 'origin/master' : rest.split(/\s+/)[0]!
+      let baseRef = rest === '' ? '' : rest.split(/\s+/)[0]!
+      if (baseRef.startsWith('-')) {
+        return { text: `claim: invalid base ref "${baseRef}" (refs must not start with '-').` }
+      }
+      if (baseRef === '') {
+        try {
+          const sym = await $.process.run(['git', '-C', root, 'symbolic-ref', '--short', 'refs/remotes/origin/HEAD'], { timeoutMs: GIT_TIMEOUT })
+          baseRef = sym.exitCode === 0 && sym.stdout.trim() !== '' ? sym.stdout.trim() : 'origin/main'
+        } catch {
+          baseRef = 'origin/main'
+        }
+      }
       const foreignMap = await read($, foreign)
       const own = await read($, mine)
       const shared = Object.keys(foreignMap).filter(p => own.includes(p)).sort()
@@ -779,7 +818,7 @@ export const register: Register = on => {
             const unstaged = await $.process.run(['git', '-C', root, 'diff', '-U0', '--', p], { timeoutMs: GIT_TIMEOUT })
             const overlaps = overlappingRanges(staged.stdout, unstaged.stdout)
             if (overlaps.length > 0) {
-              lines.push(`  overlap in ${shown(p)}: base lines ${overlaps.map(r => `${r.start}-${r.end}`).join(', ')}`)
+              lines.push(`  overlap in ${shown(p)} (staged vs unstaged index lines): ${overlaps.map(r => `${r.start}-${r.end}`).join(', ')}`)
             }
           } catch {
             // diff unavailable for untracked or binary files

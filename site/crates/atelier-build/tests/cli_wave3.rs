@@ -44,16 +44,27 @@ fn doctor_audits_harnesses_mcp_drift_redacts_secrets_and_lists_blind_spots() {
     fs::create_dir_all(fake_home.join(".codex")).unwrap();
     fs::create_dir_all(&fake_repo).unwrap();
 
-    // Put a fake literal secret and an unpinned npx launcher in Claude + drifted command in Cursor.
+    // Put a fake literal secret in env, CLI args, URL userinfo, and remote headers.
     let secret = "super-sensitive-api-key-99999";
+    let arg_secret = "sk-live-secret-arg-88888";
+    let url_secret = "pgpass77777";
+    let hdr_secret = "ghp_headersecret66666";
     fs::write(
         fake_home.join(".claude.json"),
         serde_json::to_string_pretty(&json!({
             "mcpServers": {
                 "shared-tool": {
                     "command": "npx",
-                    "args": ["-y", "some-mcp@latest"],
+                    "args": ["-y", "some-mcp@1", "--api-key", arg_secret, format!("postgres://admin:{url_secret}@db.local/app")],
                     "env": { "API_TOKEN": secret }
+                },
+                "remote-tool": {
+                    "url": format!("https://api.example/mcp?token={hdr_secret}"),
+                    "headers": { "Authorization": format!("Bearer {hdr_secret}") }
+                },
+                "pnpm-tool": {
+                    "command": "pnpm",
+                    "args": ["dlx", "unpinned-pkg"]
                 }
             }
         }))
@@ -81,9 +92,20 @@ fn doctor_audits_harnesses_mcp_drift_redacts_secrets_and_lists_blind_spots() {
     assert_eq!(report.mcp_drifts.len(), 1);
     assert!(report.mcp_servers.iter().any(|s| s.unpinned_launcher));
     assert!(!report.blind_spots.is_empty());
-    // Secret value must NEVER appear anywhere in the report!
-    assert!(!json_text.contains(secret), "secret leaked in doctor report");
+    // Secret values in env, args, URLs, and headers must NEVER appear anywhere in the report!
+    assert!(!json_text.contains(secret), "env secret leaked in doctor report");
+    assert!(!json_text.contains(arg_secret), "arg secret leaked in doctor report");
+    assert!(!json_text.contains(url_secret), "url secret leaked in doctor report");
+    assert!(!json_text.contains(hdr_secret), "header secret leaked in doctor report");
     assert!(json_text.contains("[REDACTED:"));
+    assert!(
+        report
+            .mcp_servers
+            .iter()
+            .filter(|s| s.server == "pnpm-tool")
+            .all(|s| s.unpinned_launcher),
+        "pnpm dlx without exact semver must be flagged unpinned"
+    );
 
     // WSL path normalization check
     let win_sample = concat!("C:\\Us", "ers\\example\\.claude");
@@ -121,7 +143,19 @@ fn pack_exports_codex_lean_under_8000_bytes_per_skill() {
         );
         let written = fs::read_to_string(out.join("skills").join(&entry.slug).join("SKILL.md")).unwrap();
         assert_eq!(written.len(), entry.bytes);
+        // Never leave orphan trailing headings or broken frontmatter.
+        assert!(atelier_core::frontmatter::parse(&written).is_ok());
+        if entry.trimmed {
+            let before_footer = written.split("\n\n---\n_Lean pack extract").next().unwrap().trim_end();
+            let last_line = before_footer.lines().last().unwrap_or("").trim();
+            assert!(
+                !last_line.starts_with('#'),
+                "{} trimmed pack ended on orphan heading: {last_line:?}",
+                entry.slug
+            );
+        }
     }
+    assert!(pack::fit_skill_bytes("tiny", "---\nname: tiny\n---\nbody\n", 10).is_err());
     assert!(out.join("pack-manifest.json").is_file());
 }
 
@@ -238,6 +272,29 @@ fn vault_enforces_json_frontmatter_unreviewed_lock_symlink_safety_bm25_and_mcp()
     .unwrap();
     let sup = vault::supersede_entry(&vdir, &saved.id, &newer.id).unwrap();
     assert_eq!(sup.trust, "superseded");
+    // Self-supersession must be refused.
+    assert!(vault::supersede_entry(&vdir, &newer.id, &newer.id).is_err());
+
+    // Long auto-generated title (>39 chars) must round-trip cleanly through read_entry!
+    let long_saved = vault::save_entry(
+        &vdir,
+        "note",
+        "Investigate intermittent database timeout on primary production shard cluster",
+        "Root cause was connection pool starvation.",
+        vec!["db".to_string()],
+        "cli",
+        None,
+    )
+    .unwrap();
+    let long_reread = vault::read_entry(&vdir, &long_saved.id).unwrap();
+    assert_eq!(long_reread.id, long_saved.id);
+
+    // MCP ping and non-object JSON-RPC error handling.
+    let ping = vault::handle_mcp_request(&vdir, "cli", &json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}));
+    assert!(ping.get("result").is_some());
+    let bad_req = vault::handle_mcp_request(&vdir, "cli", &json!([1, 2, 3]));
+    assert_eq!(bad_req["error"]["code"], -32600);
+
     let (active_hits, _) = vault::search_vault(&vdir, "loopback", 5, false);
     assert_eq!(active_hits.len(), 1);
     assert_eq!(active_hits[0].id, "loopback-v2");
@@ -325,10 +382,12 @@ fn worktree_inspects_and_classifies_remove_salvage_and_keep_safely() {
     assert_eq!(find(&wt_dirty).action, "salvage");
     assert_eq!(find(&wt_conflict).action, "keep");
     assert!(find(&wt_conflict).conflicts.contains(&"a.txt".to_string()));
+    assert!(worktree::inspect_worktrees(&repo, "nonexistent-base-ref").is_err());
+    assert!(worktree::parse_merge_tree_z(129, b"").is_err());
 }
 
 #[test]
-fn rules_init_detects_stack_and_writes_under_1kb_micro_rules() {
+fn rules_init_detects_stack_writes_under_1kb_and_refuses_dangling_symlink() {
     let tmp = TempDir::new().unwrap();
     fs::write(tmp.path().join("Cargo.toml"), "[package]\nname=\"x\"\n").unwrap();
     let out = tmp.path().join(".atelier/rules");
@@ -336,6 +395,18 @@ fn rules_init_detects_stack_and_writes_under_1kb_micro_rules() {
     let dry = rules::init_rules(tmp.path(), &out, true).unwrap();
     assert!(dry.stacks.contains(&"rust".to_string()));
     assert!(!out.exists());
+
+    // Dangling symlink at boundaries.md must be refused without creating outside target.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        let sym_out = tmp.path().join("sym-rules");
+        fs::create_dir_all(&sym_out).unwrap();
+        let outside = tmp.path().join("outside-target.md");
+        symlink(&outside, sym_out.join("boundaries.md")).unwrap();
+        assert!(rules::init_rules(tmp.path(), &sym_out, false).is_err());
+        assert!(!outside.exists(), "dangling symlink must never be written through");
+    }
 
     let real = rules::init_rules(tmp.path(), &out, false).unwrap();
     assert_eq!(real.generated_files.len(), 3);

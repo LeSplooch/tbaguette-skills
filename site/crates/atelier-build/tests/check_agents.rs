@@ -244,4 +244,24 @@ fn agents_copilot_profiles_blocks_execute_on_analysis_only_roles() {
             );
         },
     );
+    breaks(
+        "agents-copilot-profiles",
+        "security-reviewer must not be able to execute",
+        |c| {
+            c.replace(
+                "scripts/copilot_agents/security-reviewer.md",
+                "tools: [\"read\", \"search\"]",
+                "tools: [\"execute\", \"read\", \"search\"]",
+            );
+        },
+    );
+    let live = std::fs::read_to_string(common::real_root().join("agents/live-evaluator.md")).unwrap();
+    assert!(
+        !live.contains("Do not re-run the suite"),
+        "live-evaluator must not inherit diff-reviewer no-run test restriction"
+    );
+    assert!(
+        !live.contains("report zero findings and `Approved`"),
+        "live-evaluator must not inherit conflicting Approved verdict"
+    );
 }

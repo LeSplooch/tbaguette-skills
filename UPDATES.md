@@ -50,8 +50,8 @@ holds any text file over 256 KiB for a reviewer.
   read-only and no-execute enforcement, zero model pinning, and a 4-point
   Pre-Report Gate with common false-positive exclusions and explicit clean-pass
   expectations.
-- **Direct slash workflows & fail-closed review:** marks 17 daily skills
-  `user-invocable: true` with argument hints; adds fail-closed 3-stage parallel
+- **Direct slash workflows & fail-closed review:** marks 19 additional daily skills
+  `user-invocable: true` (22 total) with argument hints; adds fail-closed 3-stage parallel
   review to `reviewing-code-deeply`, 5 cross-provider adversarial critique
   invariants to `red-teaming-your-own-work`, and upgrades
   `building-llm-features`, `caching-strategy`, `tending-tbaguette`,

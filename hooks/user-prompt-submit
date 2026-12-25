@@ -234,7 +234,7 @@ if [ "$OUTPUT_FORMAT" = "antigravity" ]; then
     fi
 
     payload=""
-    IFS= read -r -d '' -t 2 payload || true
+    IFS= read -r -d '' -t 2 -n 65536 payload || true
 
     invocation_num=0
     if [[ "$payload" =~ \"invocationNum\"[[:space:]]*:[[:space:]]*([0-9]+) ]]; then
@@ -289,7 +289,7 @@ if [ "$OUTPUT_FORMAT" != "vscode" ] && [ ! -t 0 ]; then
     # read with a timeout, not cat: the old Claude path never touched stdin, and a caller that
     # leaves it open must cost this turn its routing rather than hang it.
     payload=""
-    IFS= read -r -d '' -t 2 payload || true
+    IFS= read -r -d '' -t 2 -n 65536 payload || true
 
     # A new prompt delivers this nudge, so post-tool-use starts its count again. Built-ins only:
     # under pipefail a pipe that stops reading a large prompt early would end this script.
