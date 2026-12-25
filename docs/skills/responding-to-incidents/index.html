@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when something is broken in production right now — outage, degradation, bad deploy, data corruption in flight, or alert; when a debugging session becomes an incident because users are affected; or when choosing rollback vs fix forward. Covers mitigating before diagnosing, solitary responders, preserving evidence, reversible mitigations, and cadence.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=responding-to-incidents">Cited by 3</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/diagnosing-before-fixing/">diagnosing-before-fixing</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=responding-to-incidents">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/deciding-reversibility/">deciding-reversibility</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/regression-test-from-bug/">regression-test-from-bug</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/observing-production-safely/">observing-production-safely</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/diagnosing-before-fixing/">diagnosing-before-fixing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-postmortems/">writing-postmortems</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=responding-to-incidents">Cited by 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/triaging-issues-and-reports/">triaging-issues-and-reports</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/diagnosing-before-fixing/">diagnosing-before-fixing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-production-readiness/">auditing-production-readiness</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=responding-to-incidents">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/deciding-reversibility/">deciding-reversibility</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/regression-test-from-bug/">regression-test-from-bug</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/observing-production-safely/">observing-production-safely</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/diagnosing-before-fixing/">diagnosing-before-fixing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-postmortems/">writing-postmortems</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>Ordinary debugging has one correct first move: reproduce the failure so it is available on demand, then find where it actually originates, then fix it. An incident inverts that, and the inversion is the whole skill. While you are reproducing, users are still broken. <strong>Stop the harm first; understand it second.</strong> A response that gets the cause exactly right in forty minutes is worse than one that restores service in four and gets the cause right in an hour.</p>
 <p>This is uncomfortable precisely because the good instincts point the wrong way. Everything that makes someone a careful engineer — do not act without understanding, do not change what you cannot explain, do not guess — is correct in a debugging session and costly in the first ten minutes of an outage.</p>
 <p>That inversion is the famous half of this skill and it is not the half that actually goes missing. Most responders reach for the rollback. What they do not do, under a clock, alone, is <strong>write anything down</strong> — and every artifact an incident owes is produced during the twenty minutes when producing it feels like the least urgent thing available. The timeline nobody kept is the postmortem nobody can write. The cadence nobody set is the escalation that arrives while the fix is already working.</p>
@@ -119,7 +119,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:responding-to-incidents</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#debugging-and-performance">Debugging and performance</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=responding-to-incidents">3 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=responding-to-incidents">5 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/diagnosing-before-fixing/">
@@ -152,6 +152,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/performance-profiling/">
       <span class="see-also__name">performance-profiling</span>
       <span class="see-also__summary">Use when code is slow, optimizations need proof, latency/throughput/p95/p99 must be measured, or reading flame graphs, profiles…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/reconciling-divergent-metrics/">
+      <span class="see-also__name">reconciling-divergent-metrics</span>
+      <span class="see-also__summary">Use when two dashboards, reports, queries, billing totals, analytics tools…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/finding-resource-leaks/">
       <span class="see-also__name">finding-resource-leaks</span>

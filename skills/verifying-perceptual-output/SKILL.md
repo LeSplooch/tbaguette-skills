@@ -18,7 +18,7 @@ Perceptual defects are invisible to text-only checks. When your model or harness
 - After generating images, icons, sprites, textures, video loops, or concept mockups with a media model.
 - When a user reports that something looks cheap, rough, blurry, aliased, clipped, overlapping, stuck, or off-model — or sounds harsh, distorted, doubled, cut off, or silent at first interaction.
 - When optimizing or porting a visual/audio implementation that must remain perceptually identical to a reference.
-- Not for: UI layout, hierarchy, typography, and motion *design* craft (`formidable`). Not for: proving non-perceptual build, test, or deploy claims (`confirming-before-claiming-done`). Not for: setting up automated numeric optimization loops (`designing-verifiable-goals`).
+- Not for: UI layout, hierarchy, typography, and motion *design* craft (`formidable`). Not for: proving non-perceptual build, test, or deploy claims (`confirming-before-claiming-done`). Not for: end-to-end interactive UI state-transition and form/navigation flow testing (`auditing-ui-interaction-flows`). Not for: setting up automated numeric optimization loops (`designing-verifiable-goals`).
 
 ## Choose the capture that matches the sense
 

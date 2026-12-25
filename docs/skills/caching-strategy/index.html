@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">caching-strategy</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-25T22:59:46.816107+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Designing systems</span>
@@ -114,7 +114,7 @@
 <p>The rule that falls out is counter-intuitive enough to be worth stating flatly: <strong>a volatile element is not charged for its own size. It is charged for everything stable that sits behind it.</strong> A timestamp, a working directory, a branch name, a request id — a few dozen bytes, each of them different on every call — placed at the front of a large stable body means the match ends immediately and the entire body is recomputed or re-sent every time. Move those same bytes to the end and the body is reused. The payload did not change size; what it costs did, and by far more than its own bytes could account for.</p>
 <p>The diagnostic follows from it and is not the obvious one. When reuse underperforms, the instinct is to ask how <em>much</em> of the material changes between calls, and the answer is usually &quot;almost none&quot;, which makes the poor hit rate look inexplicable. The question that resolves it is <strong>how early does the first difference occur</strong> — because everything after that point is lost regardless of how stable it is.</p>
 <p>Which is also why the two intuitive remedies buy nothing while looking like progress. Extending how long entries are retained treats a placement problem as a lifetime problem: the entry was not evicted, it was never matched past its third line. And splitting the material so that a stable head and a stable tail sandwich the volatile part still leaves the tail behind the first difference, so it buys nothing while costing a restructure.</p>
-<p>So when a preamble, prompt, header block, or any shared leading material is assembled from several sources, <strong>sort those sources by how often each one changes, most stable first</strong>, and put anything per-invocation at the very end. Where a boundary can be declared explicitly, declare it after the stable material rather than wherever the code happens to be assembling things.</p>
+<p>So when a preamble, prompt, header block, or any shared leading material is assembled from several sources, <strong>sort those sources by how often each one changes, most stable first</strong>, and put anything per-invocation at the very end. Where a boundary can be declared explicitly, declare it after the stable material rather than wherever the code happens to be assembling things — and check the cache's write-premium vs TTL math so a cache write that expires before the next call does not cost more than leaving that suffix uncached.</p>
 <h2 id="who-else-computes-this-key-and-how-did-the-request-get-here">Who else computes this key, and how did the request get here</h2>
 <p>Key design above settles what the key must contain. Two questions it does not touch are decided entirely outside the cache, and both fail without ever looking like a cache problem.</p>
 <p><strong>The first is who else computes the key.</strong> A key derived from a property of one object in one process — an identity hash, a memory address, a pointer, an iteration order, a per-run salt — is perfectly stable everywhere you are likely to test it, and different on every other machine. That is harmless while the cache is a private speedup. It becomes a correctness bug the moment two processes are under a contract to <em>agree</em>: replicas rendering the same view, a deterministic simulation, a shared or content-addressed store, two clients that must produce identical bytes. Derive the key from the content that determines the answer, never from the object that happens to be holding it.</p>
@@ -146,6 +146,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-apis/">
       <span class="see-also__name">designing-apis</span>
       <span class="see-also__summary">Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/designing-boundary-contracts/">
+      <span class="see-also__name">designing-boundary-contracts</span>
+      <span class="see-also__summary">Use when specifying or changing the contract across a runtime boundary — frontend to backend, service to service, plugin to host…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/modeling-errors/">
       <span class="see-also__name">modeling-errors</span>
@@ -198,6 +202,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/building-llm-features/">
       <span class="see-also__name">building-llm-features</span>
       <span class="see-also__summary">Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/engineering-ml-pipelines/">
+      <span class="see-also__name">engineering-ml-pipelines</span>
+      <span class="see-also__summary">Use when building, training, evaluating, or serving non-LLM or hybrid machine learning pipelines — tabular, ranking, forecasting, vision…</span>
     </a></li>
   </ul>
 </div>

@@ -17,7 +17,7 @@ A secret's only property is that its distribution is controlled, so every surfac
 - Someone offers to hand you a credential so that you can place it somewhere for them.
 - Something you are about to run needs a request authenticated, and the choice looks like handing it the credential or not running it.
 - Any sentence containing "temporarily hardcode", "just for local dev", or "it's only a test key".
-- Not for: deciding what a credential should be *allowed to do* (`least-privilege-design`); whether a dependency can read your environment (`auditing-dependencies`).
+- Not for: deciding what a credential should be *allowed to do* (`least-privilege-design`); whether a dependency can read your environment (`auditing-dependencies`); full-history scrubbing and license/stranger-machine checks before making a repository public (`sanitizing-for-open-source`).
 
 ## Where secrets must never be, and why each is worse than it looks
 

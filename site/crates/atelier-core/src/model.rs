@@ -51,7 +51,11 @@ static CATEGORIES: [Category; 12] = [
     Category {
         slug: "ui-and-design",
         title: "UI and design",
-        skill_slugs: &["formidable"],
+        skill_slugs: &[
+            "formidable",
+            "engineering-accessibility",
+            "auditing-ui-interaction-flows",
+        ],
     },
     Category {
         slug: "judgment-and-meta",
@@ -67,6 +71,7 @@ static CATEGORIES: [Category; 12] = [
             "managing-scope-drift",
             "revalidating-decisions",
             "reading-specifications",
+            "triaging-issues-and-reports",
             "scoping-before-building",
         ],
     },
@@ -89,6 +94,7 @@ static CATEGORIES: [Category; 12] = [
             "working-a-plan-task-by-task",
             "delegating-tasks-with-review-gates",
             "fanning-out-independent-work",
+            "deliberating-with-isolated-critics",
             "routing-around-capability-gaps",
             "bounding-autonomous-work",
             "designing-verifiable-goals",
@@ -100,6 +106,7 @@ static CATEGORIES: [Category; 12] = [
         title: "Reading code",
         skill_slugs: &[
             "orienting-in-unfamiliar-code",
+            "inheriting-legacy-conventions",
             "tracing-data-flow",
             "code-archaeology",
             "recovering-agent-context",
@@ -138,7 +145,9 @@ static CATEGORIES: [Category; 12] = [
             "choosing-test-scope",
             "grounding-test-doubles",
             "writing-the-failing-test-first",
+            "guarding-cross-module-regressions",
             "evaluating-llm-output",
+            "testing-skill-compliance",
         ],
     },
     Category {
@@ -151,6 +160,7 @@ static CATEGORIES: [Category; 12] = [
             "debugging-concurrency",
             "observing-production-safely",
             "performance-profiling",
+            "reconciling-divergent-metrics",
             "finding-resource-leaks",
             "diagnosing-before-fixing",
             "responding-to-incidents",
@@ -161,6 +171,7 @@ static CATEGORIES: [Category; 12] = [
         title: "Designing systems",
         skill_slugs: &[
             "designing-apis",
+            "designing-boundary-contracts",
             "modeling-errors",
             "designing-for-idempotency",
             "choosing-concurrency-model",
@@ -175,6 +186,7 @@ static CATEGORIES: [Category; 12] = [
             "tracking-data-provenance",
             "keeping-copies-in-sync",
             "building-llm-features",
+            "engineering-ml-pipelines",
         ],
     },
     Category {
@@ -188,6 +200,10 @@ static CATEGORIES: [Category; 12] = [
             "redacting-sensitive-output",
             "auditing-dependencies",
             "least-privilege-design",
+            "hardening-agent-runtimes",
+            "auditing-agent-configurations",
+            "auditing-web-perimeters",
+            "sanitizing-for-open-source",
         ],
     },
     Category {
@@ -205,6 +221,7 @@ static CATEGORIES: [Category; 12] = [
         skill_slugs: &[
             "finishing-what-you-started",
             "confirming-before-claiming-done",
+            "auditing-production-readiness",
             "verifying-perceptual-output",
             "red-teaming-your-own-work",
             "karen-and-the-manager",

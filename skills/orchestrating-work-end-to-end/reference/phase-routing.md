@@ -69,6 +69,7 @@ not once the run is already in trouble.
 | `recovering-agent-context` | Anything here was touched by a prior session or another agent — their dead ends are already paid for |
 | `checkpointing-long-runs` | What you leave behind will be somebody's cold arrival — read it before framing, and start writing it from the first phase |
 | `orienting-in-unfamiliar-code` | Nobody present wrote this code and the request assumes you know where things are |
+| `inheriting-legacy-conventions` | The repo is mature or legacy and you need to distinguish living house idioms from historical fossils before writing code |
 | `code-archaeology` | The current shape only makes sense as the result of decisions nobody wrote down |
 | `reading-specifications` | A ticket, RFC, or standard is the input, and it has to become testable requirements before it can be framed |
 | `routing-around-capability-gaps` | The work needs something this model or harness cannot do; find that out before promising the run, not during it |
@@ -81,6 +82,7 @@ not once the run is already in trouble.
 | `scoping-before-building` | Always — it classifies the request and says the size out loud |
 | `finishing-what-you-started` | Always — the acceptance ledger is this phase's deliverable, written before the work, each line watched failing |
 | `reading-specifications` | The request's own words contain MUST/SHOULD, or edge cases it never addresses |
+| `triaging-issues-and-reports` | The work starts from an incoming bug report, issue, or support ticket that must be verified against current code before fixing |
 | `managing-scope-drift` | The request is already growing between restatements |
 | `estimating-effort` | Someone needs a range before committing, and a point estimate would be false precision |
 | `deciding-reversibility` | The work has a one-way door in it — the framing changes if a mistake cannot be walked back |
@@ -94,6 +96,7 @@ not once the run is already in trouble.
 | `clairvoyance` | First, before an approach is proposed. It is the only skill here that questions the request rather than serving it, and a reframe costs a paragraph now, the plan at phase 4, and the implementation at phase 6. Its `imagine` pass sits here too, after the sweep: at most five candidates, each with the check that would test it, for `steelmanning-alternatives` to work on |
 | `scoping-before-building` | Always — this phase is its sectioned-design gate, ending in an explicit yes |
 | `steelmanning-alternatives` | A single approach is about to be presented as the approach |
+| `deliberating-with-isolated-critics` | A high-stakes or irreversible choice needs isolated independent critics across orthogonal lenses or distinct model families before deciding |
 | `deciding-reversibility` | Choosing how much design rigor this decision actually deserves |
 | `revalidating-decisions` | An existing decision constrains this one, and its premises may have expired |
 | `writing-durable-docs` | The design is being written down rather than said — this phase's gate depends on that document being readable months later, not just today |
@@ -105,6 +108,7 @@ not once the run is already in trouble.
 | Skill | Reach for it when |
 |---|---|
 | `designing-apis` | The change adds or alters an interface other code will depend on |
+| `designing-boundary-contracts` | Two independently deployed sides communicate across a schema, wire protocol, or plugin boundary |
 | `drawing-boundaries` | Deciding what belongs in which module, or whether to split at all |
 | `modeling-errors` | Failure modes need classifying before a mechanism gets picked for them |
 | `modeling-state-machines` | Booleans are multiplying and illegal combinations are becoming representable |
@@ -117,6 +121,7 @@ not once the run is already in trouble.
 | `instrumenting-for-observability` | Choosing what to emit — done at design time or not at all |
 | `tracking-data-provenance` | Values arrive observed, imported, inferred, or defaulted, and downstream will not be able to tell |
 | `building-llm-features` | The design calls a language model at runtime — the model pin, the outcomes beyond success and error, what its output may reach, and the budget are all decided here |
+| `engineering-ml-pipelines` | The design builds, trains, evaluates, or serves a non-LLM or hybrid machine learning pipeline |
 
 **Security, decided here or not at all**
 
@@ -124,6 +129,9 @@ not once the run is already in trouble.
 |---|---|
 | `threat-modeling` | The design has an attacker in it, and the model has to fit in a design review |
 | `least-privilege-design` | Deciding what this component is allowed to reach |
+| `hardening-agent-runtimes` | Building or hosting an autonomous agent, tool runner, or local companion server that needs process, egress, and loopback hardening |
+| `auditing-agent-configurations` | Reviewing hook scripts, MCP declarations, permission allowlists, and instruction configs across agent harnesses |
+| `auditing-web-perimeters` | Hardening web HTTP headers, CSP, CORS, cookies, CSRF, uploads, and reverse-proxy trust boundaries |
 | `handling-untrusted-input` | Anything parses input someone else controls — a design-phase concern, not a review-phase one |
 
 **Where it goes and what it is called**
@@ -136,6 +144,7 @@ not once the run is already in trouble.
 | `keeping-copies-in-sync` | The design records a fact in a second place, and something other than memory has to keep the two agreeing |
 | `naming-things` | The design introduces vocabulary the rest of the work will inherit |
 | `formidable` | Anything with a user interface, on any stack |
+| `engineering-accessibility` | Any user interface needing keyboard operability, focus management, ARIA invariants, contrast, or screen-reader support |
 | `writing-adrs` | The decision is one a future reader will need to re-judge against its premises |
 
 ## Phase 3 — Isolate
@@ -172,6 +181,8 @@ not once the run is already in trouble.
 | `testing-the-untestable` | Time, randomness, network, filesystem, identifiers, or concurrency are in the way |
 | `property-based-testing` | The behavior has invariants worth generating cases against |
 | `evaluating-llm-output` | The task changes a prompt, a model, a retrieval step, or a tool definition, and the failing eval case gets written before the change |
+| `testing-skill-compliance` | The task authors or modifies an agent skill, routing table, or standing instruction and must verify trigger precision and baseline compliance |
+| `guarding-cross-module-regressions` | The task edits a shared module, schema, or utility consumed by sibling packages or services |
 | `characterization-testing` | Existing behavior has to be pinned before it can safely change |
 | `auditing-new-input-categories` | The change teaches the system a new *category* of input, not another instance of an old one |
 | `validating-numeric-input` | Numbers cross a boundary — NaN, infinity, overflow, and locale all defeat naive comparison |
@@ -211,6 +222,7 @@ not once the run is already in trouble.
 | `debugging-concurrency` | The failure moves when you look at it |
 | `finding-resource-leaks` | Something grows over time rather than failing outright |
 | `performance-profiling` | Something is slow and the hot path is being guessed at |
+| `reconciling-divergent-metrics` | Two dashboards, queries, or reports disagree on what should be the same metric |
 | `flaky-test-triage` | A test fails intermittently and retrying is being mistaken for a fix |
 | `tracing-data-flow` | A wrong value arrives somewhere and its origin is unclear |
 | `mapping-dependencies` | The fix's blast radius is larger than the file it lives in |
@@ -235,6 +247,9 @@ not once the run is already in trouble.
 | Skill | Reach for it when |
 |---|---|
 | `confirming-before-claiming-done` | Always — name the command that would prove it, run it fresh, read what it printed |
+| `auditing-production-readiness` | Before a major launch, migration, or service release — eight-pillar go/no-go readiness check |
+| `auditing-ui-interaction-flows` | Before shipping a UI workflow — verifying live empty, loading, error, double-submit, reload, and console hygiene states |
+| `sanitizing-for-open-source` | Before flipping a repository public or publishing a public release archive — full-history secret/path scrub and stranger-machine check |
 | `finishing-what-you-started` | Always — every ledger line re-measured now, surrenders marked, nothing quietly narrowed |
 | `regression-test-from-bug` | The work fixed a defect; the test that failed before it must pass after it |
 | `choosing-test-scope` | The proof runs at a level that cannot actually observe the claim |

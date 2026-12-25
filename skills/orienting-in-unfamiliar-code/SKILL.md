@@ -15,7 +15,7 @@ Orientation is a bounded reconnaissance with a deliverable: the name of the file
 - A task lands and you cannot name the file it touches.
 - Documentation and code disagree and you need to know which is running.
 - You are estimating a change in a system you have not measured.
-- Not for: a specific value's path through the system (tracing-data-flow), the reason a line exists (code-archaeology), or the coupling graph (mapping-dependencies).
+- Not for: a specific value's path through the system (tracing-data-flow), the reason a line exists (code-archaeology), matching living house idioms vs historical fossils (`inheriting-legacy-conventions`), or the coupling graph (mapping-dependencies).
 - Run alongside `recovering-agent-context`: this skill reads what the code itself can show you; that one reads what prior AI sessions and instruction files learned here that the code can't — different sources, same first-contact moment.
 
 ## The read order
@@ -128,6 +128,9 @@ This does not conflict with treating a recorded decision as re-openable. `revali
 Spend 20–40 minutes, or 10% of the estimated task, whichever is smaller. Orientation ends when you can state: the file to change, the interface it sits behind, the tests that cover it, and one risk. Not when you feel comfortable — comfort arrives long after competence and costs hours.
 
 Write the map down in the working notes or the PR description. An unrecorded orientation is repaid in full every session.
+
+- **Anchor every walkthrough claim to `file:line`.** When documenting or explaining how a subsystem works, attach exact `file:line` anchors for entry points, state transitions, and contracts so the next reader can jump straight to code instead of re-searching.
+- **Check the installed version's real interface, not recalled docs.** Before calling an unfamiliar library or framework API found in the repo, read the lockfile's exact pinned version and inspect its local type definitions, source headers, or version-matched docs — never assume a library behaves like a newer or older release from memory (`calibrating-confidence`).
 
 ## Common mistakes
 

@@ -183,6 +183,18 @@ without ever being called, which means it leaves no trace in the log of which
 tools ran. The narrowing rule is the one `least-privilege-design` applies to
 capabilities, and instruction sources earn it for the same reason.
 
+Before trusting any agent extension, plugin, or MCP server, run the **two-prong
+MCP and extension trust test**:
+
+1. **Prompt-injection surface (prose prong):** inspect every tool name, schema
+   description, prompt template, and resource string the extension injects into
+   the model context — treat dynamic remote descriptions as mutable executable
+   instructions that can steer unrelated tools.
+2. **Runtime reach (capability prong):** check every command launched, version
+   pinning (reject unpinned remote package launchers), filesystem paths read or
+   written, environment variables inherited, and outbound network destinations
+   (`hardening-agent-runtimes`, `auditing-agent-configurations`).
+
 ## Vendoring and pinning
 
 | Approach | Buys | Costs | Use when |

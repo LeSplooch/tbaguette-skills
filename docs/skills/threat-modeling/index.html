@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">threat-modeling</h1>
-    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-25T22:53:53.477498+00:00">Updated</span>
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-25T22:59:46.816107+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Security (defensive)</span>
@@ -77,10 +77,10 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when adding a trust boundary, sensitive data class, external integration, or auth/authz change; writing a security review; asking what could go wrong; or finding limits, quotas, or uniqueness enforced on only one write path (missing import, sync, restore, or admin) or only at creation. Also when a sandbox audit came back clean or a loopback listener is called safe. Covers STRIDE, trust boundaries, data flow, attacker tiers, and risk ranking.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=threat-modeling">Cited by 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=threat-modeling">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracing-data-flow/">tracing-data-flow</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-dependencies/">auditing-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=threat-modeling">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/hardening-agent-runtimes/">hardening-agent-runtimes</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-web-perimeters/">auditing-web-perimeters</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-production-readiness/">auditing-production-readiness</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=threat-modeling">Cites 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracing-data-flow/">tracing-data-flow</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-dependencies/">auditing-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-web-perimeters/">auditing-web-perimeters</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>A threat model is a 30–60 minute conversation that produces decisions, not a document. Its output is a list of design changes, mitigations with tests, and explicitly accepted risks with owners. If the design did not change and nothing got a test, the session was theater.</p>
 <h2 id="when-to-use">When to use</h2>
-<ul><li>A new trust boundary appears: a new listener, IPC surface, plugin or extension point, tenant, file format you now parse, or a queue you now consume.</li><li>A new class of data enters: credentials, personal data, payment, health, keys, or telemetry that can carry user content.</li><li>A new external integration or an authorization change: third-party API, webhook receiver, identity provider, a new role, a new token type, a session mechanism, or any delegation.</li><li>Before writing the security section of a design doc, so the section reports decisions instead of inventing them.</li><li>Not for: root-causing a specific reported bug; evaluating a package's supply chain (<a class="skill-link" href="/tbaguette-skills/skills/auditing-dependencies/"><code>auditing-dependencies</code></a>); writing the actual permission scopes (<a class="skill-link" href="/tbaguette-skills/skills/least-privilege-design/"><code>least-privilege-design</code></a>); the input-handling rules themselves (<a class="skill-link" href="/tbaguette-skills/skills/handling-untrusted-input/"><code>handling-untrusted-input</code></a>).</li></ul>
+<ul><li>A new trust boundary appears: a new listener, IPC surface, plugin or extension point, tenant, file format you now parse, or a queue you now consume.</li><li>A new class of data enters: credentials, personal data, payment, health, keys, or telemetry that can carry user content.</li><li>A new external integration or an authorization change: third-party API, webhook receiver, identity provider, a new role, a new token type, a session mechanism, or any delegation.</li><li>Before writing the security section of a design doc, so the section reports decisions instead of inventing them.</li><li>Not for: root-causing a specific reported bug; evaluating a package's supply chain (<a class="skill-link" href="/tbaguette-skills/skills/auditing-dependencies/"><code>auditing-dependencies</code></a>); writing the actual permission scopes (<a class="skill-link" href="/tbaguette-skills/skills/least-privilege-design/"><code>least-privilege-design</code></a>); the input-handling rules themselves (<a class="skill-link" href="/tbaguette-skills/skills/handling-untrusted-input/"><code>handling-untrusted-input</code></a>); auditing concrete web HTTP headers, CSP, CORS, cookies, and reverse-proxy boundaries (<a class="skill-link" href="/tbaguette-skills/skills/auditing-web-perimeters/"><code>auditing-web-perimeters</code></a>).</li></ul>
 <h2 id="the-four-questions">The four questions</h2>
 <ol><li><strong>What are we building.</strong> One diagram, drawn from the running system, not the architecture doc — the doc is aspirational and the real system has an extra debug endpoint, a legacy path, and one listener nobody remembers. Data flows, not boxes: label what crosses each arrow.</li><li><strong>What can go wrong.</strong> Enumerated per boundary, never per component. Component lists are unbounded; boundary lists come out at 5–15 and terminate.</li><li><strong>What are we going to do about it.</strong> Every threat gets one of four verbs: eliminate, mitigate, transfer, accept — with a named owner.</li><li><strong>Did we do a good enough job.</strong> Every &quot;what can go wrong&quot; has a decision; every mitigation names the test or assertion that will fail if someone removes it.</li></ol>
 <h2 id="the-boundary-list-is-where-the-value-is">The boundary list is where the value is</h2>
@@ -124,7 +124,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:threat-modeling</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#security">Security (defensive)</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=threat-modeling">6 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=threat-modeling">9 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link prevnext__link--next" href="/tbaguette-skills/skills/handling-untrusted-input/">
@@ -157,6 +157,22 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/least-privilege-design/">
       <span class="see-also__name">least-privilege-design</span>
       <span class="see-also__summary">Use when designing or reviewing roles, service accounts, API keys, token scopes, IAM/RBAC, ACLs, sandboxes, egress policies…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/hardening-agent-runtimes/">
+      <span class="see-also__name">hardening-agent-runtimes</span>
+      <span class="see-also__summary">Use when building, hosting, or deploying an autonomous AI agent, coding harness, tool runner, or local gateway that holds shell…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-agent-configurations/">
+      <span class="see-also__name">auditing-agent-configurations</span>
+      <span class="see-also__summary">Use when reviewing a repository or local machine&#x27;s AI coding harness setup — instruction files, hook manifests, skill packs…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-web-perimeters/">
+      <span class="see-also__name">auditing-web-perimeters</span>
+      <span class="see-also__summary">Use when auditing or hardening a web application&#x27;s external security perimeter — HTTP security headers, Content Security Policy, CORS…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/sanitizing-for-open-source/">
+      <span class="see-also__name">sanitizing-for-open-source</span>
+      <span class="see-also__summary">Use before making a private repository public, publishing a package, open-sourcing internal tooling…</span>
     </a></li>
   </ul>
 </div>

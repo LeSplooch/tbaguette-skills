@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when code is slow, optimizations need proof, latency/throughput/p95/p99 must be measured, or reading flame graphs, profiles, or benchmarks; when micro-benchmarks look impossible; when autotuning or significance tests lack minimum effect sizes; or when routers, pools, or gateways serve varying backends across A/B runs. Covers golden equivalence before lossless optimizations, slow-target measurement, baselines, percentiles, and effect sizes.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=performance-profiling">Cited by 8</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/steelmanning-alternatives/">steelmanning-alternatives</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-verifiable-goals/">designing-verifiable-goals</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/choosing-concurrency-model/">choosing-concurrency-model</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/confirming-before-claiming-done/">confirming-before-claiming-done</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=performance-profiling">Cites 2</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">rate-limiting-and-backpressure</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=performance-profiling">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/steelmanning-alternatives/">steelmanning-alternatives</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-verifiable-goals/">designing-verifiable-goals</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reconciling-divergent-metrics/">reconciling-divergent-metrics</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/choosing-concurrency-model/">choosing-concurrency-model</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/confirming-before-claiming-done/">confirming-before-claiming-done</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=performance-profiling">Cites 2</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">rate-limiting-and-backpressure</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>The bottleneck is almost never where it feels like it is; experienced engineers guessing at their own code are wrong more often than they are right. Measure the running system, optimize what the measurement names, then measure the whole workload again against a target chosen before any of it started.</p>
 <h2 id="when-to-use">When to use</h2>
 <ul><li>Something is reported slow and no measurement exists yet</li><li>An optimization is proposed, in progress, or already merged without a number attached</li><li>Latency, tail behavior, or capacity must be characterized for an SLO or a budget</li><li>Reading a flame graph, sampling profile, or benchmark output</li><li>A benchmark result looks too good to be true</li></ul>
@@ -126,16 +126,16 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:performance-profiling</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#debugging-and-performance">Debugging and performance</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=performance-profiling">8 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=performance-profiling">9 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/observing-production-safely/">
   <span class="prevnext__label">Previous</span>
   <span class="prevnext__name">← observing-production-safely</span>
 </a>
-<a class="prevnext__link prevnext__link--next" href="/tbaguette-skills/skills/finding-resource-leaks/">
+<a class="prevnext__link prevnext__link--next" href="/tbaguette-skills/skills/reconciling-divergent-metrics/">
   <span class="prevnext__label">Next</span>
-  <span class="prevnext__name">finding-resource-leaks →</span>
+  <span class="prevnext__name">reconciling-divergent-metrics →</span>
 </a></nav>
 <div class="container see-also">
   <h2 class="see-also__title">More in Debugging and performance</h2>
@@ -159,6 +159,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/observing-production-safely/">
       <span class="see-also__name">observing-production-safely</span>
       <span class="see-also__summary">Use when diagnosing a live system that users depend on, when the only evidence sits behind production data, when enabling a debug flag…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/reconciling-divergent-metrics/">
+      <span class="see-also__name">reconciling-divergent-metrics</span>
+      <span class="see-also__summary">Use when two dashboards, reports, queries, billing totals, analytics tools…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/finding-resource-leaks/">
       <span class="see-also__name">finding-resource-leaks</span>

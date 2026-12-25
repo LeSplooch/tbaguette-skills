@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when load exceeds capacity, designing throttling, quotas, or 429s; when queues grow, starve patient work, or fail under retry storms, pool exhaustion, or fan-out timeouts; when admission checks risk blocking rollback or drain; or when shared capacity lets one type crowd out others. Covers deadline-first starvation, queue-included deadlines, bounding resources over batches, load shedding, and reserved floors per content type.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=rate-limiting-and-backpressure">Cited by 8</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/performance-profiling/">performance-profiling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/choosing-concurrency-model/">choosing-concurrency-model</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=rate-limiting-and-backpressure">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/fanning-out-independent-work/">fanning-out-independent-work</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/modeling-errors/">modeling-errors</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/instrumenting-for-observability/">instrumenting-for-observability</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=rate-limiting-and-backpressure">Cited by 10</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/clairvoyance/">clairvoyance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/performance-profiling/">performance-profiling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/finding-resource-leaks/">finding-resource-leaks</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/choosing-concurrency-model/">choosing-concurrency-model</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-web-perimeters/">auditing-web-perimeters</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-production-readiness/">auditing-production-readiness</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=rate-limiting-and-backpressure">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/fanning-out-independent-work/">fanning-out-independent-work</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/modeling-errors/">modeling-errors</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/instrumenting-for-observability/">instrumenting-for-observability</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>When demand exceeds capacity, the only question is which work fails and how quickly it finds out. A system with no explicit answer still answers: it queues everything, latency grows without bound, and every caller times out on work that will be completed and then discarded. Choosing the victim deliberately is the entire discipline.</p>
 <h2 id="when-to-use">When to use</h2>
 <ul><li>One caller, tenant, or job is degrading the service for everyone</li><li>Designing quotas, throttles, or the response a caller gets when over the limit</li><li>A queue whose depth grows through the day, or that drains long after the traffic ended</li><li>Timeouts, pool exhaustion, or a cascading failure spreading between services</li><li>Retry behavior amplifying a partial failure — error rate rising after a dependency starts recovering</li><li>Not for: capacity planning and scaling decisions; this covers what happens in the window where capacity is already insufficient</li><li>Not for: load that is the same expensive answer computed repeatedly — that is <a class="skill-link" href="/tbaguette-skills/skills/caching-strategy/"><code>caching-strategy</code></a>'s problem, and the cheapest request is the one the origin never sees. Reach here once the work is already irreducible, or once a cache's own stampede is the load</li></ul>
@@ -125,7 +125,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:rate-limiting-and-backpressure</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#designing-systems">Designing systems</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=rate-limiting-and-backpressure">8 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=rate-limiting-and-backpressure">10 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/instrumenting-for-observability/">
@@ -142,6 +142,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-apis/">
       <span class="see-also__name">designing-apis</span>
       <span class="see-also__summary">Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/designing-boundary-contracts/">
+      <span class="see-also__name">designing-boundary-contracts</span>
+      <span class="see-also__summary">Use when specifying or changing the contract across a runtime boundary — frontend to backend, service to service, plugin to host…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/modeling-errors/">
       <span class="see-also__name">modeling-errors</span>
@@ -194,6 +198,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/building-llm-features/">
       <span class="see-also__name">building-llm-features</span>
       <span class="see-also__summary">Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/engineering-ml-pipelines/">
+      <span class="see-also__name">engineering-ml-pipelines</span>
+      <span class="see-also__summary">Use when building, training, evaluating, or serving non-LLM or hybrid machine learning pipelines — tabular, ranking, forecasting, vision…</span>
     </a></li>
   </ul>
 </div>

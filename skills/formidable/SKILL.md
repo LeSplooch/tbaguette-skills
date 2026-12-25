@@ -87,7 +87,7 @@ Read these in order and take the first that fits.
 - **The ask leaves the standard to you:** run `elevate`. Stack file, incumbent truth, the bar, then build past the ask.
 - **Two commands fit:** ask once, then commit. `elevate` does not get to absorb a request that wanted `shape`, `tokens`, or `calm` — `calm` especially, whose output is elevate's inverse.
 - **Ambiguous stack:** ask which surface. Never guess between web and native.
-- **Not for:** auditing perceptual non-UI artifacts — rendered audio waveforms, video timelines, 3D scenes, or generated assets. Use `verifying-perceptual-output`.
+- **Not for:** auditing perceptual non-UI artifacts — rendered audio waveforms, video timelines, 3D scenes, or generated assets. Use `verifying-perceptual-output`. For deep keyboard, focus-trap, ARIA, and screen-reader engineering invariants, pair with `engineering-accessibility`.
 
 ## Non-negotiables across every stack
 

@@ -19,7 +19,7 @@ So the job is not to tell the agent everything true about the project. It is to 
 - An agent keeps breaking a rule that is plainly written down.
 - A correction just happened and it is tempting to make it permanent.
 - A skill never fires, or fires on tasks it was not written for.
-- Not for: reading the instruction files and session history someone else left (`recovering-agent-context`). Not for: where in a long document a rule has to sit to survive truncation and compaction — `writing-durable-docs` owns ordering. Not for: vetting a third-party skill or rules file before installing it (`auditing-dependencies`). Not for: this library's own contribution path (`tending-tbaguette`).
+- Not for: reading the instruction files and session history someone else left (`recovering-agent-context`). Not for: where in a long document a rule has to sit to survive truncation and compaction — `writing-durable-docs` owns ordering. Not for: vetting a third-party skill or rules file before installing it (`auditing-dependencies`) or auditing existing repo and local harness configs for supply-chain, permission, and Unicode defects (`auditing-agent-configurations`). Not for: this library's own contribution path (`tending-tbaguette`).
 
 ## What earns a line
 

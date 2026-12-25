@@ -1,6 +1,6 @@
 # TBaguette's Atelier
 
-105 skills, shipped as the `tbaguette-atelier` plugin. Invoke any of them via your
+120 skills, shipped as the `tbaguette-atelier` plugin. Invoke any of them via your
 harness's skill tool (`tbaguette-atelier:<skill-name>`) or by reading
 `skills/<name>/SKILL.md` directly — they also load automatically when their
 `description:` matches the situation. This file is for humans browsing what exists.
@@ -16,6 +16,8 @@ neighbour.
 | Skill | For |
 |---|---|
 | `formidable` | Takes a UI, an idea for one, or nothing at all past what was asked, with the best shipped work in the same domain as the bar. Design and craft on **any** UI stack — web, native mobile, desktop, terminal/TUI, CLI output, game HUD, embedded and e-ink, XR, email, print/PDF, voice and chat, dense data. Multi-file: 12 stack playbooks, 12 command references, and the craft floor |
+| `engineering-accessibility` | Native semantics, keyboard operability, focus restoration, contrast, live regions, reduced motion, and what automated a11y scanners miss |
+| `auditing-ui-interaction-flows` | End-to-end UI flow audit across empty, loading, error, double-submit, reload/back-button, boundary data, and console/network hygiene |
 | `impeccable` † | Frontend/web design, the original this adapts |
 | `design-system` † | Establishing a coherent visual language in a codebase |
 
@@ -33,6 +35,7 @@ neighbour.
 | `managing-scope-drift` | Necessary vs adjacent vs discovered work; silent widening and narrowing |
 | `revalidating-decisions` | Separating a decision's principle from its premise; which premises expire with no commit; overturning an old call on evidence |
 | `reading-specifications` | Turning ambiguous prose into testable requirements |
+| `triaging-issues-and-reports` | Verifying bug reports and tickets against current code, checking duplicates, isolating minimal repros, and classifying outcomes cleanly |
 | `scoping-before-building` | Turning an idea into an approved design before any code; one clarifying question at a time |
 
 ## Planning and delegation
@@ -43,6 +46,7 @@ neighbour.
 | `working-a-plan-task-by-task` | Executing an already-written plan inline, in the current session |
 | `delegating-tasks-with-review-gates` | Fresh subagent per task, gated by a two-stage review, with a bounded fix loop |
 | `fanning-out-independent-work` | Telling genuine independence from work that only looks independent; avoiding collisions |
+| `deliberating-with-isolated-critics` | Independent parallel critics with orthogonal lenses or distinct model families, preventing anchoring bias and synthesizing on evidence |
 | `routing-around-capability-gaps` | When this model or harness can't do it: surveying what else is on the machine, deterministic tools before a second model, consent before data crosses a provider |
 | `bounding-autonomous-work` | Work that finishes before anyone reads it: substituting each gate rather than skipping it, four pre-committed stop conditions, the actions no confidence licenses without a human |
 | `designing-verifiable-goals` | A goal handed to a run that iterates on its own: the check it climbs as the real goal, a held-out slice, a second objective stacked as a constraint, what a judged proxy gets optimized into, and keeping the climb fed |
@@ -53,6 +57,7 @@ neighbour.
 | Skill | For |
 |---|---|
 | `orienting-in-unfamiliar-code` | The first pass through a codebase nobody present wrote |
+| `inheriting-legacy-conventions` | Separating living house conventions from historical fossils before adding code to an established repo |
 | `tracing-data-flow` | Following one value from source to sink |
 | `code-archaeology` | Recovering intent from history: blame, bisect, pickaxe, reverts |
 | `recovering-agent-context` | What prior AI sessions across every tool already learned here — transcripts, instruction files, dead ends already paid for |
@@ -89,7 +94,9 @@ neighbour.
 | `choosing-test-scope` | Unit, integration, contract, end-to-end — and what only each catches |
 | `grounding-test-doubles` | Fixture provenance; capture over compose; one live test per integration; unrecognized shapes must raise |
 | `writing-the-failing-test-first` | The red-green-refactor cycle itself — failing test first, minimal code, refactor on green |
+| `guarding-cross-module-regressions` | Mapping compile-time and runtime consumers across modules, auditing wildcard branches, and proving shared changes do not break sibling packages |
 | `evaluating-llm-output` | Output a model produced: reading real outputs before choosing a metric, one pass/fail check per failure, measuring a model judge against human labels, a pass rate reported with its uncertainty |
+| `testing-skill-compliance` | Testing agent skills and routing rules against direct, holdout paraphrase, and negative control corpora plus baseline behavioral trials |
 
 ## Debugging and performance
 
@@ -101,6 +108,7 @@ neighbour.
 | `debugging-concurrency` | Races, deadlocks, heisenbugs, happens-before reasoning |
 | `observing-production-safely` | Diagnosing live systems without becoming the incident |
 | `performance-profiling` | Baselines, percentiles, flame graphs, benchmark traps |
+| `reconciling-divergent-metrics` | Diagnosing why two dashboards, queries, or reports disagree across time window, grain, exclusions, denominator, join fan-out, lag, and sampling |
 | `finding-resource-leaks` | Growth over time; retention vs allocation; error-path leaks |
 | `diagnosing-before-fixing` | The general hypothesis-driven loop; tracing a symptom back to where it actually originates |
 | `responding-to-incidents` | Something is broken now: mitigating before diagnosing, preserving the evidence the mitigation would destroy, holding all three roles alone, handing back once users are safe |
@@ -110,6 +118,7 @@ neighbour.
 | Skill | For |
 |---|---|
 | `designing-apis` | The interface as the part you cannot change later |
+| `designing-boundary-contracts` | Single-source schemas, absent vs null semantics, stable error envelopes, and shared-fixture contract verification across runtime boundaries |
 | `modeling-errors` | Classifying failure before choosing a mechanism |
 | `designing-for-idempotency` | At-least-once everywhere; idempotency keys and dedup windows |
 | `choosing-concurrency-model` | Picking by workload shape, not by fashion |
@@ -124,6 +133,7 @@ neighbour.
 | `tracking-data-provenance` | Observed vs imported vs inferred vs defaulted; confidence laundering; one write path per provenance |
 | `keeping-copies-in-sync` | A fact recorded in more than one place; generate over copy, and check over trust |
 | `building-llm-features` | Code that calls a model at runtime: a pinned model with a retirement date, prompts as versioned code, refusal and truncation as outcomes, output as untrusted input, budgets, and a fallback that must pass the same evals |
+| `engineering-ml-pipelines` | Point-in-time feature integrity, eliminating temporal and group data leakage, train/serve parity, simple baselines, and shadow/canary rollouts |
 
 ## Security (defensive)
 
@@ -136,6 +146,10 @@ neighbour.
 | `redacting-sensitive-output` | A replacement that quotes the match; allowlist fields over denylist patterns; assert the input is gone |
 | `auditing-dependencies` | Code you ship and did not review; triage by reachability |
 | `least-privilege-design` | Default deny; blast radius as the design metric |
+| `hardening-agent-runtimes` | Process isolation, stripped env inheritance, authenticated loopback listeners, IP-level egress checks, and fail-closed runtime guardrails |
+| `auditing-agent-configurations` | Auditing hook scripts, MCP declarations, permission allowlists, concealed Unicode, and instruction bloat across agent harnesses |
+| `auditing-web-perimeters` | Verifying TLS, CSP, CORS, cookies, CSRF, reverse-proxy headers, upload isolation, and edge rate limits on live responses |
+| `sanitizing-for-open-source` | Full-history secret and path scrubbing, license compliance, and stranger-machine verification before flipping a repo public |
 
 ## Finishing and proving
 
@@ -143,6 +157,7 @@ neighbour.
 |---|---|
 | `finishing-what-you-started` | The near side of the finish line: an acceptance ledger written before the work, checks watched failing first, numbers re-measured at report time |
 | `confirming-before-claiming-done` | Evidence before claiming done — running the check that proves it, not trusting a stale run or a subagent's report |
+| `auditing-production-readiness` | Eight-pillar pre-launch go/no-go audit across artifact integrity, security perimeter, rollback drills, resilience, alerting, config parity, capacity, and runbooks |
 | `verifying-perceptual-output` | Inspecting rendered UI, 3D scenes, animation, audio/TTS, and generated media directly — side-by-side target matching, constraint checklists, real device/audio environment checks |
 | `red-teaming-your-own-work` | A bounded adversarial pass before handing work off |
 | `karen-and-the-manager` | Persona-forced finishing pass: never-satisfied critique, then a triage pass on it. Invoke right after `knowing-when-to-stop` |

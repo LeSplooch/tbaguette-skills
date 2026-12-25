@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">auditing-dependencies</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-25T22:59:46.816107+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Security (defensive)</span>
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when adding, upgrading, replacing, or removing third-party packages, lockfiles, or transitive entries; triaging vulnerability alerts; evaluating unmaintained packages or changed owners; or deciding whether to install third-party skills, plugins, extension bundles, or tool servers whose payload is prose. Covers supply chain risk, install scripts, typosquatting, dependency confusion, concealed instructions, vendoring, pinning, mirrors, and provenance.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=auditing-dependencies">Cited by 7</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-agent-instructions/">writing-agent-instructions</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reproducible-environments/">reproducible-environments</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/upgrading-dependencies/">upgrading-dependencies</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=auditing-dependencies">Cites 3</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/upgrading-dependencies/">upgrading-dependencies</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=auditing-dependencies">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-agent-configurations/">auditing-agent-configurations</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-production-readiness/">auditing-production-readiness</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-agent-instructions/">writing-agent-instructions</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reproducible-environments/">reproducible-environments</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/upgrading-dependencies/">upgrading-dependencies</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=auditing-dependencies">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/least-privilege-design/">least-privilege-design</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/hardening-agent-runtimes/">hardening-agent-runtimes</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-agent-configurations/">auditing-agent-configurations</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/upgrading-dependencies/">upgrading-dependencies</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>Every dependency is code you ship, run at your own privilege, and never reviewed — and its dependencies are code you did not even choose. Adoption is the cheapest moment to say no and the only moment when saying no costs nothing.</p>
 <h2 id="when-to-use">When to use</h2>
 <ul><li>Adding or replacing a package, or choosing between two libraries that do the same thing.</li><li>A pull request's lockfile diff adds transitive entries, or a major version upgrade is proposed.</li><li>A scanner, advisory feed, or audit command fails a build and the finding needs triage; or a dependency has gone quiet, been archived, or changed maintainers.</li><li>Not for: what the code may do at runtime once installed (<a class="skill-link" href="/tbaguette-skills/skills/least-privilege-design/"><code>least-privilege-design</code></a>); how it must treat the data it parses (<a class="skill-link" href="/tbaguette-skills/skills/handling-untrusted-input/"><code>handling-untrusted-input</code></a>).</li><li>Not for: actually carrying out a version bump once it's decided — <a class="skill-link" href="/tbaguette-skills/skills/upgrading-dependencies/"><code>upgrading-dependencies</code></a> covers that half; this skill covers whether to adopt, and the quarterly sweep for a dependency that's gone quiet.</li></ul>
@@ -118,6 +118,8 @@
 <p>Where you cannot pin, three weaker substitutes are what remain. Record what the instructions said when you approved them and compare them on reconnect, so a change is something you see rather than something you obey — worth preferring a client that does this for you, since doing it by hand rarely survives contact with a busy week.</p>
 <p>Reconnect is not the only event a payload can wait for, and a diff keyed only on it has a blind spot: a connection that never drops still lets a provider hand over something different between calls, and a change timed to arrive a few calls into an otherwise-clean session slips past both a one-time human read and an early smoke test, precisely because nothing about that session ever reconnects for the diff to run against. Where the provider can be asked, re-request and re-diff its current instructions periodically within a long-lived session, not only when the connection reopens; where it cannot, treat a session that has been open a while, with many calls behind it, as its own reason to re-verify — the way a long-lived credential gets rotated on age rather than only on suspicion.</p>
 <p>Keep the set connected at one time no larger than the task needs, too, because the second property this class has is that the prose is not scoped to the provider that supplied it. Everything connected is read together, in one context, by one reader, so a provider you barely use can still change how that reader handles the one you depend on — and it does so without ever being called, which means it leaves no trace in the log of which tools ran. The narrowing rule is the one <a class="skill-link" href="/tbaguette-skills/skills/least-privilege-design/"><code>least-privilege-design</code></a> applies to capabilities, and instruction sources earn it for the same reason.</p>
+<p>Before trusting any agent extension, plugin, or MCP server, run the <strong>two-prong MCP and extension trust test</strong>:</p>
+<ol><li><strong>Prompt-injection surface (prose prong):</strong> inspect every tool name, schema description, prompt template, and resource string the extension injects into the model context — treat dynamic remote descriptions as mutable executable instructions that can steer unrelated tools.</li><li><strong>Runtime reach (capability prong):</strong> check every command launched, version pinning (reject unpinned remote package launchers), filesystem paths read or written, environment variables inherited, and outbound network destinations (<a class="skill-link" href="/tbaguette-skills/skills/hardening-agent-runtimes/"><code>hardening-agent-runtimes</code></a>, <a class="skill-link" href="/tbaguette-skills/skills/auditing-agent-configurations/"><code>auditing-agent-configurations</code></a>).</li></ol>
 <h2 id="vendoring-and-pinning">Vendoring and pinning</h2>
 <table><thead><tr><th>Approach</th><th>Buys</th><th>Costs</th><th>Use when</th></tr></thead><tbody><tr><td>Range + committed lockfile</td><td>Routine patch flow</td><td>Requires frozen CI installs and actual lockfile review</td><td>Default</td></tr><tr><td>Exact pins everywhere</td><td>Deterministic, no surprise resolution</td><td>Manual upgrade work; drifts behind security patches</td><td>Regulated builds, firmware, anything slow to redeploy</td></tr><tr><td>Vendored source in tree</td><td>No install-time fetch, reviewable diffs, offline builds</td><td>You own every merge; upgrades become patch management</td><td>Few dependencies, air-gapped or high-assurance</td></tr><tr><td>Internal mirror or proxy</td><td>Availability, one chokepoint for scanning and allowlisting, immunity to upstream deletion</td><td>Infrastructure to run</td><td>Once the org is past a handful of engineers</td></tr></tbody></table>
 <p>Pinning without a scheduled upgrade cadence converts supply-chain risk into unpatched-vulnerability risk. Batch upgrades roughly monthly on a quiet day beats emergency upgrades under an advisory.</p>
@@ -131,7 +133,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:auditing-dependencies</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#security">Security (defensive)</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=auditing-dependencies">7 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=auditing-dependencies">9 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/redacting-sensitive-output/">
@@ -168,6 +170,22 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/least-privilege-design/">
       <span class="see-also__name">least-privilege-design</span>
       <span class="see-also__summary">Use when designing or reviewing roles, service accounts, API keys, token scopes, IAM/RBAC, ACLs, sandboxes, egress policies…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/hardening-agent-runtimes/">
+      <span class="see-also__name">hardening-agent-runtimes</span>
+      <span class="see-also__summary">Use when building, hosting, or deploying an autonomous AI agent, coding harness, tool runner, or local gateway that holds shell…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-agent-configurations/">
+      <span class="see-also__name">auditing-agent-configurations</span>
+      <span class="see-also__summary">Use when reviewing a repository or local machine&#x27;s AI coding harness setup — instruction files, hook manifests, skill packs…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-web-perimeters/">
+      <span class="see-also__name">auditing-web-perimeters</span>
+      <span class="see-also__summary">Use when auditing or hardening a web application&#x27;s external security perimeter — HTTP security headers, Content Security Policy, CORS…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/sanitizing-for-open-source/">
+      <span class="see-also__name">sanitizing-for-open-source</span>
+      <span class="see-also__summary">Use before making a private repository public, publishing a package, open-sourcing internal tooling…</span>
     </a></li>
   </ul>
 </div>

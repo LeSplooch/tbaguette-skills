@@ -159,6 +159,20 @@ candidate with fresh eyes before touching anything, so a weak candidate
 costs nothing to discard later. Capturing is cheap; opening a public pull
 request on something half-baked is not.
 
+Before drafting a single paragraph in the contribute phase, run an overlap grep
+across `skills/` for the core mechanism and assign one explicit **four-way
+verdict**:
+
+- **`merge-into-existing`** (default) — an existing skill already owns this
+  judgment family; add a concise paragraph or table row there instead of
+  creating a competing file.
+- **`tool-gate`** — a static check, linter, hook, or test enforces this more
+  reliably than prose (`writing-agent-instructions`).
+- **`new-skill`** — only when no existing skill owns the judgment family and
+  at least one existing skill naturally hands off to it.
+- **`drop`** — project-specific, already covered, or not generalizable; move to
+  `## Settled` with the date and reason so future passes do not re-triage it.
+
 ## Non-negotiable: scrub before writing anything down
 
 This skill runs in conversations about all kinds of things, some of them

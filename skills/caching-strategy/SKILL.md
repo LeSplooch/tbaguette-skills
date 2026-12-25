@@ -122,7 +122,7 @@ The diagnostic follows from it and is not the obvious one. When reuse underperfo
 
 Which is also why the two intuitive remedies buy nothing while looking like progress. Extending how long entries are retained treats a placement problem as a lifetime problem: the entry was not evicted, it was never matched past its third line. And splitting the material so that a stable head and a stable tail sandwich the volatile part still leaves the tail behind the first difference, so it buys nothing while costing a restructure.
 
-So when a preamble, prompt, header block, or any shared leading material is assembled from several sources, **sort those sources by how often each one changes, most stable first**, and put anything per-invocation at the very end. Where a boundary can be declared explicitly, declare it after the stable material rather than wherever the code happens to be assembling things.
+So when a preamble, prompt, header block, or any shared leading material is assembled from several sources, **sort those sources by how often each one changes, most stable first**, and put anything per-invocation at the very end. Where a boundary can be declared explicitly, declare it after the stable material rather than wherever the code happens to be assembling things — and check the cache's write-premium vs TTL math so a cache write that expires before the next call does not cost more than leaving that suffix uncached.
 
 ## Who else computes this key, and how did the request get here
 

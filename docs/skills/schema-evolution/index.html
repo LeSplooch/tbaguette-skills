@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when changing production contracts — DB schemas, serialized formats, stored docs, API payloads, or queue messages; handling rolling deploys, backward/forward compatibility, rollbacks, new enum values, or version bumps; fixing read-modify-write dropping fields; checking accepted version ranges; or adding auth to live client channels. Covers additive changes, dual-write and migration compatibility.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=schema-evolution">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/mapping-dependencies/">mapping-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/incremental-migration/">incremental-migration</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/modeling-state-machines/">modeling-state-machines</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/data-migrations/">data-migrations</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracking-data-provenance/">tracking-data-provenance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=schema-evolution">Cites 4</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/mapping-dependencies/">mapping-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/data-migrations/">data-migrations</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracking-data-provenance/">tracking-data-provenance</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=schema-evolution">Cited by 11</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/mapping-dependencies/">mapping-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/incremental-migration/">incremental-migration</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-boundary-contracts/">designing-boundary-contracts</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/modeling-state-machines/">modeling-state-machines</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/data-migrations/">data-migrations</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracking-data-provenance/">tracking-data-provenance</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-production-readiness/">auditing-production-readiness</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=schema-evolution">Cites 4</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/mapping-dependencies/">mapping-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/data-migrations/">data-migrations</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/tracking-data-provenance/">tracking-data-provenance</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>Once a contract is in production you no longer own both sides of it. Every change must be safe for readers you cannot redeploy and for data written by writers you cannot recall. The question is never &quot;is this change correct&quot; but &quot;is this change correct while both versions are running, and again while rolling back.&quot;</p>
 <h2 id="when-to-use">When to use</h2>
 <ul><li>Adding, removing, renaming, retyping, or re-scoping a field in anything persisted or transmitted</li><li>A rolling deploy produces deserialization errors, unknown-field rejections, or missing-column failures</li><li>Adding a value to an enum, status, or any other closed set — this skill covers readers running other versions; finding every site in this version that must handle it, including the ones the compiler cannot flag, is <a class="skill-link" href="/tbaguette-skills/skills/mapping-dependencies/"><code>mapping-dependencies</code></a></li><li>Old messages sit in a queue or a log and will be read by new code, possibly weeks later</li><li>Planning an API or payload version bump, or being asked whether one is needed</li><li>Not for: moving or rewriting the data that already exists — that is <a class="skill-link" href="/tbaguette-skills/skills/data-migrations/"><code>data-migrations</code></a>, a separate discipline with its own failure modes that follows the order this skill sets</li><li>Not for: designing a new interface that has no deployed callers yet — that is <a class="skill-link" href="/tbaguette-skills/skills/designing-apis/"><code>designing-apis</code></a>; this skill starts once a contract has callers you can no longer redeploy</li></ul>
@@ -122,7 +122,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:schema-evolution</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#designing-systems">Designing systems</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=schema-evolution">9 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=schema-evolution">11 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/caching-strategy/">
@@ -139,6 +139,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-apis/">
       <span class="see-also__name">designing-apis</span>
       <span class="see-also__summary">Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/designing-boundary-contracts/">
+      <span class="see-also__name">designing-boundary-contracts</span>
+      <span class="see-also__summary">Use when specifying or changing the contract across a runtime boundary — frontend to backend, service to service, plugin to host…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/modeling-errors/">
       <span class="see-also__name">modeling-errors</span>
@@ -191,6 +195,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/building-llm-features/">
       <span class="see-also__name">building-llm-features</span>
       <span class="see-also__summary">Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/engineering-ml-pipelines/">
+      <span class="see-also__name">engineering-ml-pipelines</span>
+      <span class="see-also__summary">Use when building, training, evaluating, or serving non-LLM or hybrid machine learning pipelines — tabular, ranking, forecasting, vision…</span>
     </a></li>
   </ul>
 </div>

@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when designing error types, contracts, catch/recover blocks, or choosing exceptions, result types, error codes, panics, or supervisors; handling silent failures, placeholder values slipping past guards, duplicate logs, lost root causes, or parsed error strings. Also when detecting third-party states from printed words, window titles, or generated names, distinguishing upstream causes, or handling failed remote eligibility checks.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=modeling-errors">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/feature-flagging/">feature-flagging</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/diagnosing-before-fixing/">diagnosing-before-fixing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">rate-limiting-and-backpressure</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/validating-numeric-input/">validating-numeric-input</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=modeling-errors">Cites 4</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/feature-flagging/">feature-flagging</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=modeling-errors">Cited by 11</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/feature-flagging/">feature-flagging</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/diagnosing-before-fixing/">diagnosing-before-fixing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-boundary-contracts/">designing-boundary-contracts</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/rate-limiting-and-backpressure/">rate-limiting-and-backpressure</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/validating-numeric-input/">validating-numeric-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/hardening-agent-runtimes/">hardening-agent-runtimes</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=modeling-errors">Cites 4</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/feature-flagging/">feature-flagging</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/caching-strategy/">caching-strategy</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>Classify the failure before choosing a mechanism. Almost all bad error handling is one mechanism applied uniformly to four kinds of failure that need four different treatments.</p>
 <h2 id="when-to-use">When to use</h2>
 <ul><li>Adding error handling to a new operation, or reviewing a <code>catch</code> you did not write.</li><li>Designing the error side of an interface: what callers can be told, and what they can do about it.</li><li>Symptoms: a subsystem &quot;silently does nothing&quot;, one failure produces four log lines, a retry loop that can never succeed, an incident where nothing recorded what actually failed, a retry whose reported error hides the failure that started it.</li><li>Not for: the wire-level shape of the error contract at a public boundary (<a class="skill-link skill-link--bare" href="/tbaguette-skills/skills/designing-apis/">designing-apis</a>), or the safety of the retry itself (<a class="skill-link skill-link--bare" href="/tbaguette-skills/skills/designing-for-idempotency/">designing-for-idempotency</a>).</li></ul>
@@ -114,12 +114,12 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:modeling-errors</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#designing-systems">Designing systems</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=modeling-errors">9 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=modeling-errors">11 other skills</a></dd></div>
     </dl>
   </aside></div></article>
-<nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/designing-apis/">
+<nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/designing-boundary-contracts/">
   <span class="prevnext__label">Previous</span>
-  <span class="prevnext__name">← designing-apis</span>
+  <span class="prevnext__name">← designing-boundary-contracts</span>
 </a>
 <a class="prevnext__link prevnext__link--next" href="/tbaguette-skills/skills/designing-for-idempotency/">
   <span class="prevnext__label">Next</span>
@@ -131,6 +131,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-apis/">
       <span class="see-also__name">designing-apis</span>
       <span class="see-also__summary">Use when defining an interface or contract — public functions, library entry points, HTTP/RPC/IPC endpoints, wire messages…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/designing-boundary-contracts/">
+      <span class="see-also__name">designing-boundary-contracts</span>
+      <span class="see-also__summary">Use when specifying or changing the contract across a runtime boundary — frontend to backend, service to service, plugin to host…</span>
     </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/designing-for-idempotency/">
       <span class="see-also__name">designing-for-idempotency</span>
@@ -183,6 +187,10 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/building-llm-features/">
       <span class="see-also__name">building-llm-features</span>
       <span class="see-also__summary">Use when code calls an LLM at runtime — adding calls, pinning models, extracting prompts, parsing structured output or tool calls…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/engineering-ml-pipelines/">
+      <span class="see-also__name">engineering-ml-pipelines</span>
+      <span class="see-also__summary">Use when building, training, evaluating, or serving non-LLM or hybrid machine learning pipelines — tabular, ranking, forecasting, vision…</span>
     </a></li>
   </ul>
 </div>

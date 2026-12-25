@@ -20,7 +20,7 @@ So the order matters more than the tooling: look at real outputs, name the failu
 - A check on model output went red and then green on a rerun of the same commit.
 - Two prompts or models are being compared on a few dozen examples.
 - A retrieval-backed answer is wrong and the fix is being guessed at.
-- Not for: wiring the call itself — pinning the model, handling refusals and truncation, budgets, telemetry (`building-llm-features`). Not for: a deterministic function with a right answer; ordinary tests do that better (`choosing-test-scope`).
+- Not for: wiring the call itself — pinning the model, handling refusals and truncation, budgets, telemetry (`building-llm-features`). Not for: testing whether agent skills, routing rules, or standing instructions trigger and change agent behavior (`testing-skill-compliance`). Not for: a deterministic function with a right answer; ordinary tests do that better (`choosing-test-scope`).
 
 ## Read before you measure
 
@@ -68,6 +68,16 @@ A **capability** suite holds what the feature cannot yet do reliably. Its pass r
 Deterministic checks can block a merge like any test. A suite that calls a live model is slower, costs money, and varies, so run it as its own gate — on changes to the prompt, model, retrieval, or tools, compared against the last accepted baseline with a threshold rather than per-case red and green (`designing-ci-pipelines`). And write the failing case before changing the prompt to fix it (`writing-the-failing-test-first`); a prompt edit made without one is a guess you cannot tell apart from a fix.
 
 After release, route a sample of production traffic through the same checks. Users' inputs drift, even a pinned model's serving stack can change under its name, and a regression that only shows on this month's inputs is invisible offline (`observing-production-safely`).
+
+## Anti-saturation and three-strictness scoring
+
+An eval suite that sits above 90–95% pass rate stops discriminating between real improvements and regressions. Graduate saturated cases into the regression floor and add harder edge, paraphrase, and adversarial cases so the capability suite keeps measuring headroom.
+
+Structure behavioral checks across three strictness rungs rather than one blended score:
+
+1. **Exact / deterministic rung:** schema validity, tool arguments, citation existence, forbidden-output absence — zero variance, runs on every PR.
+2. **Rubric / behavioral rung:** binary pass/fail domain criteria on realistic inputs, graded with calibrated judges where code cannot decide.
+3. **Adversarial / pressure rung:** inputs designed to provoke refusals, instruction override, shortcutting, or boundary overflow — where models that ace the easy rung routinely fail.
 
 ## When the answer depends on retrieval, find which half failed
 

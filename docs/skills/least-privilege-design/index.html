@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -67,7 +67,7 @@
 <article class="container skill-article"><div class="page-layout"><div class="page-layout__main"><div class="skill-article__head">
   <div class="skill-article__title-row">
     <h1 class="skill-article__title">least-privilege-design</h1>
-    
+    <span class="change-badge change-badge--updated" data-fresh-at="2026-12-25T22:59:46.816107+00:00">Updated</span>
   </div>
   <div class="skill-article__meta">
     <span class="tag skill-article__tag">Security (defensive)</span>
@@ -77,10 +77,10 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when designing or reviewing roles, service accounts, API keys, token scopes, IAM/RBAC, ACLs, sandboxes, egress policies, or command allowlists; when adding access, sharing credentials across services, acting on a caller's behalf, or letting an extension act on model-named targets. Covers governing interceptors, proxies, hooks, and sanitizers at decision privilege, annotating over overwriting, testing confinement, blast radius, and separation of duties.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=least-privilege-design">Cited by 9</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/redacting-sensitive-output/">redacting-sensitive-output</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-dependencies/">auditing-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/crouton/">crouton</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reproducible-environments/">reproducible-environments</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=least-privilege-design">Cites 2</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=least-privilege-design">Cited by 10</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/building-llm-features/">building-llm-features</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/handling-untrusted-input/">handling-untrusted-input</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/redacting-sensitive-output/">redacting-sensitive-output</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-dependencies/">auditing-dependencies</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/hardening-agent-runtimes/">hardening-agent-runtimes</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/crouton/">crouton</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/reproducible-environments/">reproducible-environments</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=least-privilege-design">Cites 3</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/threat-modeling/">threat-modeling</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/secrets-hygiene/">secrets-hygiene</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/hardening-agent-runtimes/">hardening-agent-runtimes</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>Least privilege is the property that decides what a bug costs. Every other control is probabilistic — this one is deterministic: it bounds the damage of the compromise you did not detect. Design for the assumption that some component will be fully controlled by an attacker, and choose which ones can afford that.</p>
 <h2 id="when-to-use">When to use</h2>
-<ul><li>Creating a role, service account, key, token scope, policy, or access control entry, or a component needs access to something it did not previously reach.</li><li>Designing service-to-service authentication, or any path where a service acts on a caller's request.</li><li>Reviewing existing permissions, an over-broad policy, a wildcard, or a credential shared across services or environments; deciding what a build or pipeline may reach; designing irreversible or money-moving operations.</li><li>Not for: where the credential is stored and how it is rotated (<a class="skill-link" href="/tbaguette-skills/skills/secrets-hygiene/"><code>secrets-hygiene</code></a>); whether the boundary should exist at all (<a class="skill-link" href="/tbaguette-skills/skills/threat-modeling/"><code>threat-modeling</code></a>).</li></ul>
+<ul><li>Creating a role, service account, key, token scope, policy, or access control entry, or a component needs access to something it did not previously reach.</li><li>Designing service-to-service authentication, or any path where a service acts on a caller's request.</li><li>Reviewing existing permissions, an over-broad policy, a wildcard, or a credential shared across services or environments; deciding what a build or pipeline may reach; designing irreversible or money-moving operations.</li><li>Not for: where the credential is stored and how it is rotated (<a class="skill-link" href="/tbaguette-skills/skills/secrets-hygiene/"><code>secrets-hygiene</code></a>); whether the boundary should exist at all (<a class="skill-link" href="/tbaguette-skills/skills/threat-modeling/"><code>threat-modeling</code></a>); hardening an autonomous agent runtime, sandbox, or loopback listener (<a class="skill-link" href="/tbaguette-skills/skills/hardening-agent-runtimes/"><code>hardening-agent-runtimes</code></a>).</li></ul>
 <h2 id="default-deny-and-four-axes-at-once">Default deny, and four axes at once</h2>
 <p>Start from zero and add only what a failed operation proves is required. The only reliable derivation is: deny everything, run the workload, read the denials, grant exactly those. Permissions derived from a design document are a superset every time, because the ones that turned out to be unnecessary are never removed.</p>
 <table><thead><tr><th>Axis</th><th>Question</th><th>Weak</th><th>Strong</th></tr></thead><tbody><tr><td>Identity</td><td>Who is asking</td><td>one account for the fleet</td><td>one per workload, per environment</td></tr><tr><td>Resource</td><td>On what</td><td><code>*</code>, whole bucket, whole database</td><td>one prefix, one table, one row predicate, one queue</td></tr><tr><td>Action</td><td>Doing what</td><td>admin, or a &quot;full access&quot; role</td><td>the three verbs actually called; read-only wherever reads suffice</td></tr><tr><td>Time</td><td>For how long</td><td>a permanent key</td><td>a token bounded to the job, minutes to hours</td></tr></tbody></table>
@@ -128,7 +128,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:least-privilege-design</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#security">Security (defensive)</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=least-privilege-design">9 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=least-privilege-design">10 other skills</a></dd></div>
     </dl>
   </aside></div><div class="formidable-extra"><section class="formidable-extra__group" aria-labelledby="reference-heading">
   <h2 id="reference-heading" class="formidable-extra__subtitle">Reference</h2>
@@ -166,6 +166,10 @@
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link" href="/tbaguette-skills/skills/auditing-dependencies/">
   <span class="prevnext__label">Previous</span>
   <span class="prevnext__name">← auditing-dependencies</span>
+</a>
+<a class="prevnext__link prevnext__link--next" href="/tbaguette-skills/skills/hardening-agent-runtimes/">
+  <span class="prevnext__label">Next</span>
+  <span class="prevnext__name">hardening-agent-runtimes →</span>
 </a></nav>
 <div class="container see-also">
   <h2 class="see-also__title">More in Security (defensive)</h2>
@@ -193,6 +197,22 @@
 <li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-dependencies/">
       <span class="see-also__name">auditing-dependencies</span>
       <span class="see-also__summary">Use when adding, upgrading, replacing, or removing third-party packages, lockfiles…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/hardening-agent-runtimes/">
+      <span class="see-also__name">hardening-agent-runtimes</span>
+      <span class="see-also__summary">Use when building, hosting, or deploying an autonomous AI agent, coding harness, tool runner, or local gateway that holds shell…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-agent-configurations/">
+      <span class="see-also__name">auditing-agent-configurations</span>
+      <span class="see-also__summary">Use when reviewing a repository or local machine&#x27;s AI coding harness setup — instruction files, hook manifests, skill packs…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/auditing-web-perimeters/">
+      <span class="see-also__name">auditing-web-perimeters</span>
+      <span class="see-also__summary">Use when auditing or hardening a web application&#x27;s external security perimeter — HTTP security headers, Content Security Policy, CORS…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/sanitizing-for-open-source/">
+      <span class="see-also__name">sanitizing-for-open-source</span>
+      <span class="see-also__summary">Use before making a private repository public, publishing a package, open-sourcing internal tooling…</span>
     </a></li>
   </ul>
 </div>

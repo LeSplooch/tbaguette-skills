@@ -23,6 +23,7 @@ The rule survives paraphrase. "Should be passing," "looks good," "that should do
 - The only thing behind the claim is that the diff looks right and nothing has actually been executed.
 - Not for: judging whether a past decision was actually correct in hindsight (see `revalidating-decisions`).
 - Not for: perceptual verification of audio, video, 3D scenes, or generated assets when no unit test sees the defect (see `verifying-perceptual-output`).
+- Not for: full multi-pillar pre-launch go/no-go readiness reviews covering security perimeter, alerting, capacity, and rollback drills (see `auditing-production-readiness`).
 - `calibrating-confidence` is the adjacent concern: marking your own uncertainty honestly as verified, inferred, or assumed. This skill is the concrete act that earns the verified label in the first place — running the check before the claim.
 
 ## Name the check, then run it

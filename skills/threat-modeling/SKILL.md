@@ -17,7 +17,7 @@ A threat model is a 30–60 minute conversation that produces decisions, not a d
 - A new class of data enters: credentials, personal data, payment, health, keys, or telemetry that can carry user content.
 - A new external integration or an authorization change: third-party API, webhook receiver, identity provider, a new role, a new token type, a session mechanism, or any delegation.
 - Before writing the security section of a design doc, so the section reports decisions instead of inventing them.
-- Not for: root-causing a specific reported bug; evaluating a package's supply chain (`auditing-dependencies`); writing the actual permission scopes (`least-privilege-design`); the input-handling rules themselves (`handling-untrusted-input`).
+- Not for: root-causing a specific reported bug; evaluating a package's supply chain (`auditing-dependencies`); writing the actual permission scopes (`least-privilege-design`); the input-handling rules themselves (`handling-untrusted-input`); auditing concrete web HTTP headers, CSP, CORS, cookies, and reverse-proxy boundaries (`auditing-web-perimeters`).
 
 ## The four questions
 

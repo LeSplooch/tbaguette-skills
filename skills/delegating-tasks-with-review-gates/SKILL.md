@@ -148,6 +148,21 @@ Every adjudication is a recorded ruling. A finding dropped with no line explaini
 
 Close the task once its review is clean, or once every remaining finding is parked or ruled at the cap — never earlier, and never move to the next task while a Critical or Important finding sits neither fixed nor resolved.
 
+## Delegation completion contract
+
+Every subagent dispatch brief must specify four concrete contract fields before
+the worker starts, so "done" is verifiable rather than narrative:
+
+1. **Owned write set:** exact files or directories the worker may create or
+   modify (or explicit `read-only` for reviewers and investigators).
+2. **Exact verification command:** the fresh test, build, or check command
+   whose output proves the task succeeded.
+3. **Output & report schema:** exact report file path or return structure
+   (changed files, verification command + observed result, open concerns).
+4. **Explicit exit status:** one of `DONE`, `DONE_WITH_CONCERNS`,
+   `NEEDS_CONTEXT`, or `BLOCKED` — never ambiguous prose leaving the controller
+   to guess whether the task actually landed.
+
 ## When a finding points backward, not forward
 
 Most findings are about the task just reviewed. Occasionally one isn't — Task 6's review reveals that Task 2's interface choice, already closed and built on by three tasks since, was wrong. This is worse than an ordinary load-bearing finding, because the damage isn't pending, it's already shipped: don't fold it into Task 6's fix loop as though Task 6 caused it. Stop, name which earlier task the finding actually belongs to and what's been built on top of it since, and treat it the way a load-bearing finding at the cap is treated — surfaced to your human partner, not silently absorbed into whichever task happened to be open when it was noticed. The running record you've kept since before task one is what makes this findable at all: without it, "Task 2 was wrong" has no way to become "and Tasks 3 through 5 inherited it," because nothing recorded what those tasks actually depended on.

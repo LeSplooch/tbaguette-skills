@@ -44,7 +44,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:53:53+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:53:53Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <p class="skill-trigger__text" id="skill-trigger-text">Use when test setup exceeds assertions, fixtures are shared across files, failure origins are unclear, tests pass alone but fail in suite order, or building factories, builders, seed data, or bulk pagination/load data. Also when matcher, router, filter, or alert fixtures cover only positive hits, or when re-running one-time steps by clearing completion markers. Covers defaults, minimal vs realistic values, near-miss and negative corpora, reachable reruns, and unicode/locale inputs.</p>
     <details class="skill-trigger__more"><summary aria-controls="skill-trigger-text"><span class="skill-trigger__open">Show the full trigger</span><span class="skill-trigger__close">Show less</span></summary></details>
   </div>
-</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=designing-test-data">Cited by 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-new-input-categories/">auditing-new-input-categories</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/property-based-testing/">property-based-testing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=designing-test-data">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-new-input-categories/">auditing-new-input-categories</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/property-based-testing/">property-based-testing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/automating-repetition/">automating-repetition</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
+</div><dl class="skill-cites"><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=designing-test-data">Cited by 6</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/orchestrating-work-end-to-end/">orchestrating-work-end-to-end</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-new-input-categories/">auditing-new-input-categories</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/property-based-testing/">property-based-testing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/testing-skill-compliance/">testing-skill-compliance</a></dd></div><div class="skill-cites__row"><dt class="skill-cites__label"><a href="/tbaguette-skills/graph/#skill=designing-test-data">Cites 5</a></dt><dd class="skill-cites__chips"><a class="skill-cites__chip" href="/tbaguette-skills/skills/auditing-new-input-categories/">auditing-new-input-categories</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/property-based-testing/">property-based-testing</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/grounding-test-doubles/">grounding-test-doubles</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/writing-the-failing-test-first/">writing-the-failing-test-first</a><a class="skill-cites__chip" href="/tbaguette-skills/skills/automating-repetition/">automating-repetition</a></dd></div></dl><div class="prose"><h2 id="overview">Overview</h2>
 <p>The setup is the other half of a test's statement. If a reader cannot tell from the setup which value makes this test different from the one above it, the test communicates nothing and will not survive its author.</p>
 <h2 id="when-to-use">When to use</h2>
 <ul><li>Setup is longer than the assertion, or repeats across files with small edits.</li><li>A test fails and it is not obvious which of the twelve fields in the setup caused it.</li><li>Tests pass in isolation and fail in suite order, or fail only under parallel execution.</li><li>Seeding a store, queue, or file tree before exercising behavior.</li><li>Making a one-time step run again — a migration, a first-launch routine, a notice shown once per release — by resetting the marker that says it already ran.</li><li>Needing hundreds or millions of records for pagination, sort stability, or load shape.</li><li>Not for: the red-green-refactor loop itself, owned by <a class="skill-link" href="/tbaguette-skills/skills/writing-the-failing-test-first/"><code>writing-the-failing-test-first</code></a>.</li><li>Not for: a system taking on an entire new <em>category</em> of input for the first time — a new script, file format, or protocol version — where the risk lives in shared code no prior category ever exercised. Realistic values inside a category you already handle are this skill's job; auditing a category you don't yet handle is <a class="skill-link" href="/tbaguette-skills/skills/auditing-new-input-categories/"><code>auditing-new-input-categories</code></a>.</li></ul>
@@ -114,7 +114,7 @@
     <dl class="page-rail__facts">
       <div><dt>Invoke as</dt><dd><code class="page-rail__invoke">tbaguette-atelier:designing-test-data</code></dd></div>
       <div><dt>Family</dt><dd><a href="/tbaguette-skills/#testing">Testing</a></dd></div>
-      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=designing-test-data">5 other skills</a></dd></div>
+      <div><dt>Cited by</dt><dd><a href="/tbaguette-skills/graph/#skill=designing-test-data">6 other skills</a></dd></div>
     </dl>
   </aside></div></article>
 <nav class="container prevnext" aria-label="Skill navigation"><a class="prevnext__link prevnext__link--next" href="/tbaguette-skills/skills/auditing-new-input-categories/">
@@ -160,9 +160,17 @@
       <span class="see-also__name">writing-the-failing-test-first</span>
       <span class="see-also__summary">Use when implementing features, fixing bugs, or changing behavior before writing production code; when optimizing cost (caches, batches…</span>
     </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/guarding-cross-module-regressions/">
+      <span class="see-also__name">guarding-cross-module-regressions</span>
+      <span class="see-also__summary">Use when changing a shared type, utility, schema, config key, hook, or cross-cutting invariant that multiple modules, crates, packages…</span>
+    </a></li>
 <li><a class="see-also__link" href="/tbaguette-skills/skills/evaluating-llm-output/">
       <span class="see-also__name">evaluating-llm-output</span>
       <span class="see-also__summary">Use when correctness depends on LLM output — text, labels, decisions, or tool calls — writing evals, changing prompts, models, retrieval…</span>
+    </a></li>
+<li><a class="see-also__link" href="/tbaguette-skills/skills/testing-skill-compliance/">
+      <span class="see-also__name">testing-skill-compliance</span>
+      <span class="see-also__summary">Use when authoring, revising, or validating agent skills, routing rules…</span>
     </a></li>
   </ul>
 </div>

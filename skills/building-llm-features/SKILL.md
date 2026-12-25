@@ -23,7 +23,7 @@ Most of what goes wrong in these features is ordinary engineering applied too la
 - Deciding what of a prompt and completion to log, trace, or keep.
 - Model output reaches HTML, SQL, a shell, a URL, a file path, or a tool that changes something.
 - A test calls a hosted model, or asserts on its exact wording.
-- Not for: measuring whether the output is good — `evaluating-llm-output` owns evals and judges. Not for: designing the tools a model will call (`designing-apis` has a section on callers that are models). Not for: an agent working in your repository rather than a model inside your product — see `bounding-autonomous-work` and `least-privilege-design`.
+- Not for: measuring whether the output is good — `evaluating-llm-output` owns evals and judges. Not for: designing the tools a model will call (`designing-apis` has a section on callers that are models). Not for: non-LLM ML feature engineering, leakage splits, and train/serve parity (`engineering-ml-pipelines`). Not for: an agent working in your repository rather than a model inside your product — see `bounding-autonomous-work` and `least-privilege-design`.
 
 ## The model is a pinned, behavioral dependency
 
@@ -69,7 +69,7 @@ Anything that reached the model's context can steer its output: a user's message
 - Cap output tokens on every call, and total time per request — time to the first token and time to the last are different numbers, and streaming only improves the first.
 - Cap spend per user or tenant. An endpoint that turns input into model calls is an endpoint that turns input into money, and loops, retries, and agents multiply it.
 - Send work nobody waits for through the provider's batch interface, which is typically priced well below the interactive one.
-- Order the request stable-first, volatile-last, so a prompt cache can reuse the shared prefix, and confirm hits in the usage the response reports rather than assuming them (`caching-strategy`).
+- Order the request stable-first, volatile-last, so a prompt cache can reuse the shared prefix, and confirm hits in the usage the response reports rather than assuming them (`caching-strategy`). Keep prompt-cache prefixes byte-identical across turns: place static instructions and tool definitions first, shared repository/document context second with an explicit cache breakpoint, and per-turn timestamps, request IDs, or dynamic state strictly after the breakpoint; sort JSON tool schemas and map keys deterministically so map iteration order never busts the prefix. Monitor cache-read vs cache-write token ratios directly — a cache write that expires before the next request costs more than uncached traffic.
 - A token count is a property of a tokenizer. The same text costs a different number of tokens on a different model, so every budget and every client-side estimate is re-measured when the model changes.
 
 ## A fallback model is a different model

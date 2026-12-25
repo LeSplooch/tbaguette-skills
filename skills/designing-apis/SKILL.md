@@ -15,7 +15,7 @@ The interface is the only part you cannot refactor later: everything behind it i
 - Deciding one call versus three; required versus optional; what to return for a collection.
 - Adding a field, parameter, enum member, or error code to something already shipped.
 - Someone asks "is this change breaking?"
-- Not for: choosing a single identifier's wording (naming-things), changing a contract that already has deployed callers (`schema-evolution`), deciding where the boundary belongs at all (drawing-boundaries).
+- Not for: choosing a single identifier's wording (naming-things), changing a contract that already has deployed callers (`schema-evolution`), cross-process schema alignment and consumer contract testing (`designing-boundary-contracts`), or deciding where the boundary belongs at all (drawing-boundaries).
 
 ## Shape and granularity
 

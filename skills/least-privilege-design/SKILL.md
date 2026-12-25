@@ -14,7 +14,7 @@ Least privilege is the property that decides what a bug costs. Every other contr
 - Creating a role, service account, key, token scope, policy, or access control entry, or a component needs access to something it did not previously reach.
 - Designing service-to-service authentication, or any path where a service acts on a caller's request.
 - Reviewing existing permissions, an over-broad policy, a wildcard, or a credential shared across services or environments; deciding what a build or pipeline may reach; designing irreversible or money-moving operations.
-- Not for: where the credential is stored and how it is rotated (`secrets-hygiene`); whether the boundary should exist at all (`threat-modeling`).
+- Not for: where the credential is stored and how it is rotated (`secrets-hygiene`); whether the boundary should exist at all (`threat-modeling`); hardening an autonomous agent runtime, sandbox, or loopback listener (`hardening-agent-runtimes`).
 
 ## Default deny, and four axes at once
 
