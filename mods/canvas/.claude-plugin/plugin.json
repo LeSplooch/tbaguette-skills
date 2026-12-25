@@ -1,0 +1,13 @@
+{
+  "name": "canvas",
+  "version": "0.1.0",
+  "description": "Offline visual review canvases: open a local Plan Canvas or Shadow-DOM UI Canvas and deliver verdicts and edits back into the session cleanly.",
+  "author": {
+    "name": "TBaguette",
+    "email": "verderosa2@gmail.com"
+  },
+  "homepage": "https://lesplooch.github.io/tbaguette-skills/skills/verifying-perceptual-output/",
+  "repository": "https://github.com/LeSplooch/tbaguette-skills",
+  "license": "GPL-2.0-only",
+  "types": "./types/index.d.ts"
+}

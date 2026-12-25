@@ -209,6 +209,26 @@
         "verification",
         "lint"
       ]
+    },
+    {
+      "name": "canvas",
+      "displayName": "canvas",
+      "license": "GPL-2.0-only",
+      "description": "A Claude Code mod for offline Plan Canvas and Shadow-DOM UI Canvas review: opens an authenticated loopback canvas and delivers verdicts and visual edits cleanly back into the session.",
+      "version": "0.1.0",
+      "source": "./mods/canvas",
+      "author": {
+        "name": "TBaguette",
+        "email": "verderosa2@gmail.com"
+      },
+      "homepage": "https://lesplooch.github.io/tbaguette-skills/skills/verifying-perceptual-output/",
+      "repository": "https://github.com/LeSplooch/tbaguette-skills",
+      "keywords": [
+        "mod",
+        "canvas",
+        "review",
+        "ui"
+      ]
     }
   ]
 }

@@ -6,13 +6,14 @@ use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
 use anyhow::{Context, Result, anyhow, bail};
+use atelier_build::canvas;
 use atelier_build::check;
 use atelier_build::cli;
 use atelier_build::write::{BuildOptions, build_site_with};
 use chrono::{DateTime, SubsecRound, Utc};
 
 const USAGE: &str =
-    "usage: atelier-build <build|check|crumb-check|agents|router|doctor|consult|pack|vault|worktree|rules|archive-updates|wasm-stamp> [options]
+    "usage: atelier-build <build|check|crumb-check|agents|router|doctor|consult|pack|vault|worktree|rules|canvas|archive-updates|wasm-stamp> [options]
 
   build [--base-path P] [--now T] [--history-rev REV] [--root DIR] [--out DIR]
       Build the site into DIR (default <root>/docs), swapping each output in
@@ -38,6 +39,8 @@ const USAGE: &str =
                             inspect worktrees, predict merge-tree conflicts, safely clean merged clean trees
   rules init [--dry-run] [--out DIR]
                             detect stack, print tool-first lint checks, and emit <=1 KB micro-rules
+  canvas <plan|ui|pending|typing|end> [file]
+                            hardened offline loopback Plan Canvas & UI Canvas review/visual-edit server
   archive-updates           move update notes past the newest thirty into updates-archive/
   wasm-stamp write ...      site/build.sh's record of what built the WASM modules
   wasm-stamp check [REV]    the WASM modules match their sources, in this tree or at REV";
@@ -58,6 +61,7 @@ fn main() -> ExitCode {
         Some("vault") => return cli::vault::run_vault(rest),
         Some("worktree") => return cli::worktree::run_worktree(rest),
         Some("rules") => return cli::rules::run_rules(rest),
+        Some("canvas") => return canvas::run_canvas(rest),
         Some("archive-updates") => return check::archive::run_archive_updates(rest),
         Some("wasm-stamp") => return check::wasm_stamp::run_wasm_stamp(rest),
         Some("-h" | "--help") => {
