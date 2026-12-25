@@ -225,8 +225,9 @@ pub fn fresh(repo: &Repo) -> Result<Vec<String>> {
     })
 }
 
-/// `atelier-build router [--check]`: writes the table, or with `--check` exits 1
-/// if the committed one is stale.
+/// `atelier-build router [--check|--eval]`: writes the table, with `--check`
+/// exits 1 if the committed one is stale, or with `--eval` runs the locked
+/// direct + held-out paraphrase + negative benchmark corpus.
 pub fn run_router(args: Vec<String>) -> ExitCode {
     let result = (|| -> Result<ExitCode> {
         let root = root_from(&args)?;
@@ -239,6 +240,15 @@ pub fn run_router(args: Vec<String>) -> ExitCode {
                 }
             });
         }
+        if args.iter().any(|a| a == "--eval") {
+            let report = eval_corpus(&root)?;
+            println!("{}", report.summary());
+            return Ok(if report.passed() {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            });
+        }
         let path = root.join(INDEX_PATH);
         std::fs::write(&path, build(&root)?)
             .with_context(|| format!("writing {}", path.display()))?;
@@ -247,6 +257,290 @@ pub fn run_router(args: Vec<String>) -> ExitCode {
     result.unwrap_or_else(|error| {
         eprintln!("atelier-build router: {error:#}");
         ExitCode::from(2)
+    })
+}
+
+/// Locked evaluation corpus: direct prompts, held-out natural-language
+/// paraphrases (avoiding literal skill slugs), and ordinary negative prompts
+/// that must produce zero skill routes.
+pub struct EvalCase {
+    pub prompt: &'static str,
+    pub expected: &'static [&'static str],
+}
+
+pub const DIRECT_CASES: &[EvalCase] = &[
+    EvalCase {
+        prompt: "Fix the merge conflict on this branch right now",
+        expected: &["resolving-merge-conflicts"],
+    },
+    EvalCase {
+        prompt: "We have a flaky test that passes on rerun",
+        expected: &["flaky-test-triage"],
+    },
+    EvalCase {
+        prompt: "Help me read this stack trace from a segfault",
+        expected: &["reading-stack-traces"],
+    },
+    EvalCase {
+        prompt: "The server has a memory leak and gets oom killed",
+        expected: &["finding-resource-leaks"],
+    },
+    EvalCase {
+        prompt: "This endpoint is too slow and feels sluggish under load",
+        expected: &["performance-profiling"],
+    },
+    EvalCase {
+        prompt: "Please do a security review and threat model for auth",
+        expected: &["threat-modeling"],
+    },
+    EvalCase {
+        prompt: "We need to rotate leaked api keys and private keys",
+        expected: &["secrets-hygiene"],
+    },
+    EvalCase {
+        prompt: "Let us write release notes and changelog for this version",
+        expected: &["writing-release-notes"],
+    },
+    EvalCase {
+        prompt: "Help me run a code review on this branch diff",
+        expected: &["reviewing-code-deeply"],
+    },
+    EvalCase {
+        prompt: "Let us add a test first before fixing this endpoint",
+        expected: &["writing-the-failing-test-first"],
+    },
+    EvalCase {
+        prompt: "Redesign the dashboard layout with a dark theme",
+        expected: &["formidable"],
+    },
+    EvalCase {
+        prompt: "Write a handoff note so this work can survive compaction",
+        expected: &["checkpointing-long-runs"],
+    },
+    EvalCase {
+        prompt: "Check if the new dependencies need an upgrade today",
+        expected: &["upgrading-dependencies"],
+    },
+    EvalCase {
+        prompt: "We need a database migration and backfill for orders",
+        expected: &["data-migrations"],
+    },
+    EvalCase {
+        prompt: "Run this watcher every 5 minutes to monitor deploys",
+        expected: &["automating-repetition"],
+    },
+    EvalCase {
+        prompt: "Run autonomously overnight until all checks are green",
+        expected: &["bounding-autonomous-work"],
+    },
+    EvalCase {
+        prompt: "What are we missing in the big picture for this project",
+        expected: &["clairvoyance"],
+    },
+    EvalCase {
+        prompt: "Verify that everything actually works before calling it done",
+        expected: &["confirming-before-claiming-done"],
+    },
+    EvalCase {
+        prompt: "Split these unrelated working tree edits into atomic commits",
+        expected: &["atomic-commits"],
+    },
+    EvalCase {
+        prompt: "Set up a prompt engineering pipeline for our ai assistant",
+        expected: &["building-llm-features"],
+    },
+];
+
+pub const PARAPHRASE_CASES: &[EvalCase] = &[
+    EvalCase {
+        prompt: "Users are seeing checkout failures right now in production and losing orders",
+        expected: &["responding-to-incidents"],
+    },
+    EvalCase {
+        prompt: "Two workers sometimes overwrite the same row when requests arrive together",
+        expected: &["debugging-concurrency"],
+    },
+    EvalCase {
+        prompt: "The webhook fires twice when the provider times out and charges customers twice",
+        expected: &["designing-for-idempotency"],
+    },
+    EvalCase {
+        prompt: "Clients keep hitting 429 and retry storms are saturating our queue",
+        expected: &["rate-limiting-and-backpressure"],
+    },
+    EvalCase {
+        prompt: "Boolean flags like isPaid isShipped and isCancelled allow impossible combinations",
+        expected: &["modeling-state-machines"],
+    },
+    EvalCase {
+        prompt: "After saving profile settings users still see stale data for five minutes",
+        expected: &["caching-strategy"],
+    },
+    EvalCase {
+        prompt: "It worked last Tuesday and broke sometime in the last forty commits",
+        expected: &["bisecting-failures"],
+    },
+    EvalCase {
+        prompt: "Should we delete this helper or could external callers still rely on it",
+        expected: &["deleting-code"],
+    },
+    EvalCase {
+        prompt: "Let us record why we chose Postgres over SQLite so nobody re-argues it",
+        expected: &["writing-adrs"],
+    },
+    EvalCase {
+        prompt: "Before dropping this table can we recover if something goes wrong",
+        expected: &["deciding-reversibility"],
+    },
+    EvalCase {
+        prompt: "Our CI pipeline takes twenty five minutes and caches miss every run",
+        expected: &["designing-ci-pipelines"],
+    },
+    EvalCase {
+        prompt: "Can you check whether the rendered animation and audio actually look and sound right",
+        expected: &["verifying-perceptual-output"],
+    },
+    EvalCase {
+        prompt: "We just inherited this repository and nobody on the team wrote it",
+        expected: &["orienting-in-unfamiliar-code"],
+    },
+    EvalCase {
+        prompt: "How long will this feature realistically take to ship next sprint",
+        expected: &["estimating-effort"],
+    },
+    EvalCase {
+        prompt: "Keep your replies super short and terse to save context tokens",
+        expected: &["crouton"],
+    },
+    EvalCase {
+        prompt: "Should we merge these two nearly identical helpers or keep them separate",
+        expected: &["judging-duplication"],
+    },
+    EvalCase {
+        prompt: "Where we left off in our previous conversation on this branch",
+        expected: &["recovering-agent-context"],
+    },
+    EvalCase {
+        prompt: "Review these PR comments from a reviewer before we apply them",
+        expected: &["verifying-review-feedback"],
+    },
+    EvalCase {
+        prompt: "A user uploaded a file with weird path traversal characters in the filename",
+        expected: &["handling-untrusted-input"],
+    },
+    EvalCase {
+        prompt: "Redact bearer tokens and customer emails from structured error logs",
+        expected: &["redacting-sensitive-output"],
+    },
+];
+
+pub const NEGATIVE_CASES: &[&str] = &[
+    "Continue",
+    "Yes, deploy it",
+    "add a comment to this function",
+    "create a branch for this",
+    "read the whole file and tell me what it does",
+    "draw the call graph for this module",
+    "whats the theme of this essay",
+    "make a cheat sheet for git commands",
+    "move all the imports to the top of the file",
+    "update all the tests to use the helper",
+    "rename the local variable i to index",
+    "format this json file with two spaces",
+    "print the current git status output",
+    "list the files inside the src folder",
+    "show me lines ten through forty of main",
+];
+
+#[derive(Debug)]
+pub struct EvalReport {
+    pub direct_hits: usize,
+    pub direct_total: usize,
+    pub paraphrase_hits: usize,
+    pub paraphrase_total: usize,
+    pub negative_fps: Vec<(String, Vec<String>)>,
+    pub misses: Vec<String>,
+}
+
+impl EvalReport {
+    pub fn passed(&self) -> bool {
+        let direct_ok = self.direct_hits * 100 >= self.direct_total * 90;
+        let para_ok = self.paraphrase_hits * 100 >= self.paraphrase_total * 75;
+        direct_ok && para_ok && self.negative_fps.is_empty()
+    }
+
+    pub fn summary(&self) -> String {
+        let mut out = format!(
+            "router eval: direct {}/{} ({:.0}%), holdout paraphrase {}/{} ({:.0}%), negative false positives {}/{}",
+            self.direct_hits,
+            self.direct_total,
+            100.0 * self.direct_hits as f64 / self.direct_total.max(1) as f64,
+            self.paraphrase_hits,
+            self.paraphrase_total,
+            100.0 * self.paraphrase_hits as f64 / self.paraphrase_total.max(1) as f64,
+            self.negative_fps.len(),
+            NEGATIVE_CASES.len(),
+        );
+        for (prompt, got) in &self.negative_fps {
+            out.push_str(&format!("\n  FP  {prompt:?} -> {got:?}"));
+        }
+        for miss in &self.misses {
+            out.push_str(&format!("\n  MISS {miss}"));
+        }
+        out
+    }
+}
+
+pub fn eval_corpus(root: &Path) -> Result<EvalReport> {
+    let routes = std::fs::read_to_string(root.join(ROUTES_PATH))
+        .with_context(|| format!("reading {ROUTES_PATH}"))?;
+    let index = build(root)?;
+    let table = Table::from_hook_files(&routes, &index).map_err(|e| anyhow!("{ROUTES_PATH}: {e}"))?;
+
+    let mut direct_hits = 0;
+    let mut paraphrase_hits = 0;
+    let mut misses = Vec::new();
+
+    for case in DIRECT_CASES {
+        let got = table.route(case.prompt);
+        let names = got.names();
+        if case.expected.iter().any(|e| names.iter().any(|n| n == e)) {
+            direct_hits += 1;
+        } else {
+            misses.push(format!(
+                "[direct] {:?}: expected one of {:?}, got {:?}",
+                case.prompt, case.expected, names
+            ));
+        }
+    }
+    for case in PARAPHRASE_CASES {
+        let got = table.route(case.prompt);
+        let names = got.names();
+        if case.expected.iter().any(|e| names.iter().any(|n| n == e)) {
+            paraphrase_hits += 1;
+        } else {
+            misses.push(format!(
+                "[paraphrase] {:?}: expected one of {:?}, got {:?}",
+                case.prompt, case.expected, names
+            ));
+        }
+    }
+
+    let mut negative_fps = Vec::new();
+    for prompt in NEGATIVE_CASES {
+        let got = table.route(prompt);
+        if !got.names().is_empty() {
+            negative_fps.push(((*prompt).to_string(), got.names().to_vec()));
+        }
+    }
+
+    Ok(EvalReport {
+        direct_hits,
+        direct_total: DIRECT_CASES.len(),
+        paraphrase_hits,
+        paraphrase_total: PARAPHRASE_CASES.len(),
+        negative_fps,
+        misses,
     })
 }
 

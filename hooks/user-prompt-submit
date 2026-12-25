@@ -101,7 +101,14 @@ if [ "$OUTPUT_FORMAT" = "copilot" ]; then
         exit 0
     fi
 
-    payload=$(cat)
+    # Bounded timed read: a caller that leaves stdin open or pipes megabytes
+    # costs this turn its nudge rather than hanging or exhausting memory.
+    payload=""
+    IFS= read -r -d '' -t 2 -n 65536 payload || true
+    if [ -z "$payload" ]; then
+        printf '{}\n'
+        exit 0
+    fi
 
     TBAGUETTE_NUDGE="<TBAGUETTE_SKILL_CHECK>
 ${copilot_nudge}
@@ -159,7 +166,12 @@ if [ "$OUTPUT_FORMAT" = "cursor" ]; then
         printf '{}\n'
         exit 0
     fi
-    payload=$(cat)
+    payload=""
+    IFS= read -r -d '' -t 2 -n 65536 payload || true
+    if [ -z "$payload" ]; then
+        printf '{}\n'
+        exit 0
+    fi
 
     conversation_id=""
     if command -v node >/dev/null 2>&1; then

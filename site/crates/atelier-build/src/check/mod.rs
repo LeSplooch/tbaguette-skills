@@ -26,6 +26,7 @@ pub mod manifests;
 pub mod notes;
 pub mod references;
 pub mod router;
+pub mod security;
 pub mod wasm_stamp;
 
 /// One tracked file as `git ls-files -s` lists it.
@@ -458,6 +459,36 @@ pub fn gates() -> Vec<Gate> {
             "notes-order",
             "the record runs newest first across every file",
             notes::order
+        ),
+        gate!(
+            "security-unicode-safety",
+            "no Trojan Source bidi controls, Unicode tag smuggling, or invisible fillers",
+            security::unicode_safety
+        ),
+        gate!(
+            "security-no-personal-paths",
+            "no leaked personal home paths in tracked files",
+            security::no_personal_paths
+        ),
+        gate!(
+            "security-host-portable-skills",
+            "no Claude-only substitution variables inside shared skills",
+            security::host_portable_skills
+        ),
+        gate!(
+            "security-prose-hygiene",
+            "no secret-in-argv curl flags, pipe-to-shell blocks, or hidden override directives",
+            security::prose_hygiene
+        ),
+        gate!(
+            "security-hooks-strict-keys",
+            "every harness hook config has no duplicate or undocumented keys",
+            security::hooks_strict_keys
+        ),
+        gate!(
+            "security-workflow-hygiene",
+            "GitHub Actions workflows pin SHAs, drop write creds, and disable install scripts",
+            security::workflow_hygiene
         ),
     ]
 }

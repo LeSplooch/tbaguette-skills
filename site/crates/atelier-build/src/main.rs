@@ -25,7 +25,7 @@ const USAGE: &str =
   check                     every repo gate; non-zero exit names each failure
   crumb-check <rev> [--live]  the Crumb at <rev> matches its skills (and the live site)
   agents [--check]          render or verify the Copilot and Claude Code agents
-  router [--check]          build or verify hooks/skill-index.tsv, the per-turn hook's table
+  router [--check|--eval]   build, verify, or benchmark hooks/skill-index.tsv
   archive-updates           move update notes past the newest thirty into updates-archive/
   wasm-stamp write ...      site/build.sh's record of what built the WASM modules
   wasm-stamp check [REV]    the WASM modules match their sources, in this tree or at REV";

@@ -44,8 +44,33 @@ pub struct Copy {
     dir: tempfile::TempDir,
 }
 
+/// Harness and git override variables stripped from spawned test commands so
+/// host user configs (CLAUDE_CONFIG_DIR, CODEX_HOME, XDG_*, GIT_*) can never
+/// leak into or be mutated by repository tests.
+pub const STRIPPED_ENV_KEYS: &[&str] = &[
+    "CLAUDE_CONFIG_DIR",
+    "CLAUDE_PLUGIN_ROOT",
+    "CODEX_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_STATE_HOME",
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+];
+
+pub fn sanitized_cmd(program: &str) -> Command {
+    let mut cmd = Command::new(program);
+    for key in STRIPPED_ENV_KEYS {
+        cmd.env_remove(key);
+    }
+    cmd
+}
+
 fn git(dir: &Path, args: &[&str]) {
-    let out = Command::new("git")
+    let out = sanitized_cmd("git")
         .args([
             "-c",
             "core.hooksPath=/dev/null",
