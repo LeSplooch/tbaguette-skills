@@ -31,6 +31,8 @@ declare module 'claude-code' {
       crossings: Shaped<MeterCrossing[]>
       lifetime: Shaped<MeterLifetime>
       isQuiet: boolean
+      // opt-in 90% checkpoint handoff prompt when context approaches compaction
+      isHandoffOn: boolean
       // when the last main-loop turn ended; null while one runs or before the first
       lastActivity: number | null
     }

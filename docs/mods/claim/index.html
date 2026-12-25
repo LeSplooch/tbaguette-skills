@@ -45,7 +45,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T23:08:17+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T23:08:17Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -114,6 +114,7 @@
         <tr><th scope="row"><code>/claim</code></th><td>what claim knows about this working tree</td></tr>
         <tr><th scope="row"><code>/claim take &lt;path&gt;</code></th><td>accept one foreign file as this session's work</td></tr>
         <tr><th scope="row"><code>/claim take all</code></th><td>accept every foreign file</td></tr>
+        <tr><th scope="row"><code>/claim conflicts [base]</code></th><td>non-destructive merge-tree conflict prediction and hunk overlap</td></tr>
         <tr><th scope="row"><code>/claim off</code></th><td>switch detection and the guard off for this session</td></tr>
         <tr><th scope="row"><code>/claim on</code></th><td>switch them back on</td></tr>
       </tbody>
@@ -132,6 +133,7 @@
     <li class="mod-behaves__item"><strong>The rule.</strong> This session changes the tree only while one of its own write-capable calls runs, subagents included. A dirty file whose size or modification time changed while none was running was changed by someone else, and is called foreign.</li>
     <li class="mod-behaves__item"><strong>Telling the model.</strong> Once for each new set of foreign files, attached to the next tool result and marked <code>[claim]</code>, with the paths given as data. You get a toast and a <code>claim: N foreign</code> status entry.</li>
     <li class="mod-behaves__item"><strong>The guard.</strong> It reads the Bash tool's command, including compound commands, <code>git -C</code> and options before the subcommand, environment prefixes, and these wrappers: <code>sudo</code>, <code>env</code>, <code>xargs</code>, <code>nice</code>, <code>nohup</code>, <code>time</code>, <code>command</code>, <code>eval</code> and a shell run with <code>-c</code> (<code>bash -c &quot;git add -A&quot;</code>). A heredoc body is data: it is skipped, so an apostrophe in it hides nothing. It does not see a sweeping command inside a script, an alias, a Makefile target, a heredoc fed to a shell (<code>bash &lt;&lt;EOF</code>), a <code>git</code> invoked through a variable or a <code>$(...)</code> string, or a shell other than the Bash tool. A <code>git add -A</code> through <code>git -C &lt;other repo&gt;</code> is judged all the same: the guard knows this session's foreign files, not that repository's. A forced <code>git checkout &lt;paths&gt;</code>, <code>git reset --merge</code>, <code>git rebase --autostash</code> and <code>git pull</code> into a dirty tree are not seen either.</li>
+    <li class="mod-behaves__item"><strong>Conflict prediction.</strong> <code>/claim conflicts [base]</code> runs <code>git merge-tree --write-tree --name-only</code> without touching the index or working tree and checks base-side unified diff hunk overlap on any file edited by both this session and another writer.</li>
     <li class="mod-behaves__item"><strong>Background commands.</strong> Detection pauses while a command this session moved to the background is running, because its writes cannot be told from another writer's. It resumes with a fresh baseline when a turn ends with none left, or at <code>/claim on</code>.</li>
     <li class="mod-behaves__item"><strong>Taking a file.</strong> <code>/claim take</code> and a commit both take a file off the list. A taken file returns only if it changes again while the session is idle.</li>
     <li class="mod-behaves__item"><strong>What it can get wrong.</strong> It can call a file foreign when a tool it does not know as a writer changed it between calls. It misses a foreign change that lands while one of this session's own write-capable calls is running. Above 300 dirty entries it compares status codes only, so a second change to an already-changed file is not seen.</li>

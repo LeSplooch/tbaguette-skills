@@ -17,9 +17,12 @@ const readings = atom({ plugin: 'meter', key: 'readings' } as const, EMPTY, { sh
 const crossings = atom({ plugin: 'meter', key: 'crossings' } as const, [], { shape: 'crossings-1' })
 const lifetime = atom({ plugin: 'meter', key: 'lifetime' } as const, ASSUMED, { shape: 'lifetime-1' })
 const isQuiet = atom({ plugin: 'meter', key: 'isQuiet' } as const, false)
+const isHandoffOn = atom({ plugin: 'meter', key: 'isHandoffOn' } as const, false)
 const lastActivity = atom({ plugin: 'meter', key: 'lastActivity' } as const, null)
 
 const CONTEXT_LINE = 80
+const HANDOFF_LINE = 90
+const LOOP_THRESHOLD = 5
 const WINDOW_LINES = [80, 95]
 const REARM = 5
 const COLD_FLOOR = 50_000
@@ -32,10 +35,26 @@ const NAMES: Record<string, { short: string; long: string }> = {
 }
 const USAGE = [
   'Usage:',
-  '  /meter          every figure, where it came from, and the cache lifetime',
-  '  /meter quiet    keep the status line and silence the band for this session',
-  '  /meter loud     bring the band back',
+  '  /meter                 every figure, where it came from, and the cache lifetime',
+  '  /meter quiet           keep the status line and silence the band for this session',
+  '  /meter loud            bring the band back',
+  '  /meter handoff on|off  toggle opt-in 90% context checkpoint-handoff reminder',
 ].join('\n')
+
+/** Deterministic fingerprint of a tool call for identical-call loop detection. */
+export function callFingerprint(tool: string, input: Record<string, unknown>): string {
+  const keys = Object.keys(input)
+    .filter(k => k !== 'tool' && k !== 'tool_use_id' && k !== 'agentId')
+    .sort()
+  const norm = keys.map(k => `${k}=${JSON.stringify(input[k])}`).join('&')
+  let hash = 2166136261
+  const text = `${tool}|${norm}`
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return `${tool}:${(hash >>> 0).toString(16)}`
+}
 
 type Usage = { context: SessionContextUsage; rateLimits: readonly SessionRateLimit[]; cost?: SessionCost }
 
@@ -98,9 +117,10 @@ function line(source: string, level: number, value: number | undefined): Line {
   }
 }
 
-function linesOf(r: MeterReadings): Line[] {
+function linesOf(r: MeterReadings, handoffOn = false): Line[] {
   return [
     line('context', CONTEXT_LINE, r.context?.percent),
+    ...(handoffOn ? [line('context', HANDOFF_LINE, r.context?.percent)] : []),
     ...r.windows.flatMap(w => WINDOW_LINES.map(level => line(w.kind, level, w.percentUsed))),
     { id: 'cache@0', source: 'cache', isAbove: r.cold !== null, isClear: r.cold === null },
   ]
@@ -110,8 +130,8 @@ function linesOf(r: MeterReadings): Line[] {
  * Lines whose figure fell 5 points under re-arm; armed lines whose figure reached them are
  * announced. A new crossing hides older ones of the same figure, so 95% replaces 80%.
  */
-export function crossed(prev: readonly MeterCrossing[], r: MeterReadings): MeterCrossing[] {
-  const lines = linesOf(r)
+export function crossed(prev: readonly MeterCrossing[], r: MeterReadings, handoffOn = false): MeterCrossing[] {
+  const lines = linesOf(r, handoffOn)
   let next = prev.filter(c => lines.some(l => l.id === c.id && !l.isClear))
   for (const l of lines) {
     if (!l.isAbove || next.some(c => c.id === l.id)) continue
@@ -125,6 +145,13 @@ function forms(c: MeterCrossing, r: MeterReadings): string[] | null {
   if (c.source === 'context') {
     if (r.context === null) return null
     const at = `context at ${Math.floor(r.context.percent)}% (measured)`
+    if (c.id === `context@${HANDOFF_LINE}`) {
+      return [
+        `${at}: checkpoint handoff recommended now before compaction drops working state`,
+        `${at}: write checkpoint handoff now`,
+        `context ${Math.floor(r.context.percent)}% handoff`,
+      ]
+    }
     return [
       `${at}: a compaction is near; a handoff note written now costs less than one after it`,
       `${at}: a compaction is near; a handoff note costs less before it`,
@@ -230,6 +257,10 @@ export function reportLines(r: MeterReadings, life: MeterLifetime, since: number
 let coldTimer: Timer | null = null
 // The idle gap the running main turn began after, for its first request to answer.
 let pendingGap: number | null = null
+// Rolling identical-call streak for stuck-loop detection in the main conversation.
+let recentPrints: string[] = []
+// Whether a 90% checkpoint handoff context reminder is owed on the next tool result.
+let handoffOwed = false
 
 function disarm() {
   coldTimer?.cancel()
@@ -247,9 +278,14 @@ function arm($: EngineInterface, ms: number) {
 
 async function recross($: EngineInterface) {
   const r = await read($, readings)
+  const handoffOn = await read($, isHandoffOn)
   const before = await read($, crossings)
-  if (JSON.stringify(crossed(before, r)) === JSON.stringify(before)) return
-  await update($, crossings, list => crossed(list, r))
+  const after = crossed(before, r, handoffOn)
+  if (handoffOn && after.some(c => c.id === `context@${HANDOFF_LINE}`) && !before.some(c => c.id === `context@${HANDOFF_LINE}`)) {
+    handoffOwed = true
+  }
+  if (JSON.stringify(after) === JSON.stringify(before)) return
+  await update($, crossings, list => crossed(list, r, handoffOn))
 }
 
 async function take($: EngineInterface, u: Usage, at: number) {
@@ -289,10 +325,12 @@ async function report($: EngineInterface): Promise<string> {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    recentPrints = []
+    handoffOwed = false
     await $.command.register({
       name: 'meter',
       description: 'Context, rate-limit windows, cost and the prompt cache, each marked measured or estimated',
-      argumentHint: '[quiet | loud]',
+      argumentHint: '[quiet | loud | handoff on|off]',
       immediate: true,
     })
     // Read once here; from now on the host pushes every change through `session.measure`.
@@ -386,6 +424,26 @@ export const register: Register = on => {
     )
   })
 
+  // Detect 5-call identical-input stuck loops and deliver opt-in 90% handoff reminders once.
+  on('tool.call', async ($, e, next) => {
+    const answer = await next(e)
+    if (e.agentId !== undefined || answer.deny !== undefined) return answer
+    const notes: string[] = []
+    const fp = callFingerprint(String(e.tool), e as unknown as Record<string, unknown>)
+    recentPrints = [...recentPrints.slice(-(LOOP_THRESHOLD + 1)), fp]
+    const sameCount = recentPrints.filter(p => p === fp).length
+    if (sameCount >= LOOP_THRESHOLD) {
+      recentPrints = []
+      notes.push(`[meter] Stuck-loop warning: ${String(e.tool)} was called ${LOOP_THRESHOLD} times with identical inputs. Re-examine the root cause or change approach before repeating.`)
+    }
+    if (handoffOwed) {
+      handoffOwed = false
+      notes.push('[meter] Context reached 90% (measured). Write a concise checkpoint handoff note now before compaction discards working state.')
+    }
+    if (notes.length === 0) return answer
+    return { ...answer, context: [...(answer.context ?? []), ...notes] }
+  })
+
   on('command.run', { command: 'meter' }, async ($, e) => {
     const verb = e.args.trim().toLowerCase()
     if (verb === 'quiet') {
@@ -395,6 +453,17 @@ export const register: Register = on => {
     if (verb === 'loud') {
       await update($, isQuiet, () => false)
       return { text: 'meter: the band speaks again when a figure crosses a line.' }
+    }
+    if (verb === 'handoff on' || verb === 'handoff off') {
+      const enabled = verb === 'handoff on'
+      await update($, isHandoffOn, () => enabled)
+      if (!enabled) handoffOwed = false
+      await recross($)
+      return {
+        text: enabled
+          ? 'meter: 90% context checkpoint-handoff reminder is now on for this session.'
+          : 'meter: 90% context checkpoint-handoff reminder is now off.',
+      }
     }
     if (verb !== '') return { text: USAGE }
     return { text: await report($) }

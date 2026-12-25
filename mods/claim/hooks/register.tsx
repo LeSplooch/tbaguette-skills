@@ -17,10 +17,55 @@ const CAP = 300
 const SHOWN = 8
 const USAGE = [
   'Usage:',
-  '  /claim              what claim knows about this working tree',
-  '  /claim take <path>  accept a foreign file as this session\'s work; /claim take all for every one',
-  '  /claim off | on     switch detection and the git guard off or on for this session',
+  '  /claim                     what claim knows about this working tree',
+  '  /claim take <path>         accept a foreign file as this session\'s work; /claim take all for every one',
+  '  /claim conflicts [base]    non-destructive git merge-tree conflict prediction and line-range overlap',
+  '  /claim off | on            switch detection and the git guard off or on for this session',
 ].join('\n')
+
+export type LineRange = { start: number; end: number }
+
+/** Extracts base-side line ranges touched by unified diff hunks (`@@ -start,count +... @@`). */
+export function parseBaseHunkRanges(unifiedDiff: string): LineRange[] {
+  const ranges: LineRange[] = []
+  const re = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/gm
+  for (let m = re.exec(unifiedDiff); m !== null; m = re.exec(unifiedDiff)) {
+    const start = Number(m[1])
+    const count = m[2] === undefined ? 1 : Number(m[2])
+    const end = count === 0 ? start : start + count - 1
+    ranges.push({ start, end })
+  }
+  return ranges
+}
+
+/** Returns overlapping base-side ranges between two unified diffs touching the same file. */
+export function overlappingRanges(diffA: string, diffB: string): LineRange[] {
+  const a = parseBaseHunkRanges(diffA)
+  const b = parseBaseHunkRanges(diffB)
+  const overlaps: LineRange[] = []
+  for (const ra of a) {
+    for (const rb of b) {
+      const start = Math.max(ra.start, rb.start)
+      const end = Math.min(ra.end, rb.end)
+      if (start <= end) overlaps.push({ start, end })
+    }
+  }
+  return overlaps
+}
+
+/** Parses `git merge-tree --write-tree --name-only` output into conflicted paths without mutating git state. */
+export function parseMergeTreeConflicts(exitCode: number, stdout: string): string[] {
+  if (exitCode === 0) return []
+  const lines = stdout.split('\n').map(l => l.trim()).filter(Boolean)
+  // First line is the synthetic tree OID; conflicted file paths follow until blank/info lines.
+  const out: string[] = []
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i]!
+    if (line.startsWith('CONFLICT ') || line.startsWith('Auto-merging ')) break
+    out.push(line)
+  }
+  return [...new Set(out)]
+}
 
 // Tools that never change the working tree. Every other tool counts as a writer, every MCP tool
 // included. Agent and Task are here because a subagent's own calls raise `tool.call` themselves.
@@ -646,8 +691,8 @@ export const register: Register = on => {
     cwd = e.cwd
     await $.command.register({
       name: 'claim',
-      description: 'Files another writer changed in this working tree, and the guard on sweeping git commands',
-      argumentHint: 'take <path> | take all | off | on',
+      description: 'Files another writer changed in this working tree, conflict prediction, and the guard on sweeping git commands',
+      argumentHint: 'take <path> | take all | conflicts [base] | off | on',
       immediate: true,
     })
     if (root !== undefined && (await read($, baseline)) === null) await queue(() => rebaseline($))
@@ -706,6 +751,43 @@ export const register: Register = on => {
       return { text: `${await report($)}\nOnly you can take a file or switch claim off or on, by typing /claim. Nothing was changed.` }
     }
     if (verb === 'take') return { text: await take($, rest) }
+    if (verb === 'conflicts') {
+      const baseRef = rest === '' ? 'origin/master' : rest.split(/\s+/)[0]!
+      const foreignMap = await read($, foreign)
+      const own = await read($, mine)
+      const shared = Object.keys(foreignMap).filter(p => own.includes(p)).sort()
+      const lines: string[] = []
+      try {
+        const ran = await $.process.run(['git', '-C', root, 'merge-tree', '--write-tree', '--name-only', 'HEAD', baseRef], { timeoutMs: GIT_TIMEOUT })
+        const conflicted = parseMergeTreeConflicts(ran.exitCode, ran.stdout)
+        if (conflicted.length === 0 && ran.exitCode === 0) {
+          lines.push(`merge-tree (HEAD vs ${baseRef}): clean — no predicted merge conflicts.`)
+        } else if (conflicted.length > 0) {
+          lines.push(`merge-tree (HEAD vs ${baseRef}): ${conflicted.length} predicted conflict(s):`)
+          for (const p of conflicted) lines.push(`  ! ${shown(p)}`)
+        } else {
+          lines.push(`merge-tree (HEAD vs ${baseRef}): unavailable (${ran.stderr.trim() || `exit ${ran.exitCode}`}).`)
+        }
+      } catch (err) {
+        lines.push(`merge-tree (HEAD vs ${baseRef}): could not run (${String(err).slice(0, 120)}).`)
+      }
+      if (shared.length > 0) {
+        lines.push(`shared dirty files edited by both this session and another writer: ${shared.join(', ')}`)
+        for (const p of shared) {
+          try {
+            const staged = await $.process.run(['git', '-C', root, 'diff', '--cached', '-U0', '--', p], { timeoutMs: GIT_TIMEOUT })
+            const unstaged = await $.process.run(['git', '-C', root, 'diff', '-U0', '--', p], { timeoutMs: GIT_TIMEOUT })
+            const overlaps = overlappingRanges(staged.stdout, unstaged.stdout)
+            if (overlaps.length > 0) {
+              lines.push(`  overlap in ${shown(p)}: base lines ${overlaps.map(r => `${r.start}-${r.end}`).join(', ')}`)
+            }
+          } catch {
+            // diff unavailable for untracked or binary files
+          }
+        }
+      }
+      return { text: lines.join('\n') }
+    }
     if (verb === 'off') {
       await update($, isOn, () => false)
       await showStatus($)

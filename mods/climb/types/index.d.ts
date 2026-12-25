@@ -29,6 +29,8 @@ declare module 'claude-code' {
       isHidden: boolean
       // the prompts this mod queued that have not started a turn yet
       ownPrompts: string[]
+      // SHA-256 digests of protected files captured before turns to detect out-of-band tampering
+      protectedHashes: Shaped<Record<string, string>>
     }
   }
 }

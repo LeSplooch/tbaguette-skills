@@ -169,6 +169,46 @@
         "handoff",
         "session"
       ]
+    },
+    {
+      "name": "guard",
+      "displayName": "guard",
+      "license": "GPL-2.0-only",
+      "description": "A Claude Code mod that keeps quality gates intact in-process: blocks git hook bypasses, shields existing linter and typecheck configs from silent weakening, and offers an opt-in destructive-command block.",
+      "version": "0.1.0",
+      "source": "./mods/guard",
+      "author": {
+        "name": "TBaguette",
+        "email": "verderosa2@gmail.com"
+      },
+      "homepage": "https://lesplooch.github.io/tbaguette-skills/skills/hardening-agent-runtimes/",
+      "repository": "https://github.com/LeSplooch/tbaguette-skills",
+      "keywords": [
+        "mod",
+        "guard",
+        "security",
+        "hooks"
+      ]
+    },
+    {
+      "name": "check",
+      "displayName": "check",
+      "license": "GPL-2.0-only",
+      "description": "A Claude Code mod for polyglot batch quality checks at Stop: detects Rust, TypeScript, Biome, Python, or Go checks and runs them once after edits settle with a single-retry loop guard.",
+      "version": "0.1.0",
+      "source": "./mods/check",
+      "author": {
+        "name": "TBaguette",
+        "email": "verderosa2@gmail.com"
+      },
+      "homepage": "https://lesplooch.github.io/tbaguette-skills/skills/confirming-before-claiming-done/",
+      "repository": "https://github.com/LeSplooch/tbaguette-skills",
+      "keywords": [
+        "mod",
+        "check",
+        "verification",
+        "lint"
+      ]
     }
   ]
 }

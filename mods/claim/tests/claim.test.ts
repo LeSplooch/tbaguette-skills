@@ -39,7 +39,12 @@ type Dirty = { code: string; mtimeMs: number; size: number; from?: string }
  * Stands for the engine and a git working tree beneath the mod: `tree` holds the dirty files by
  * path from the root, and what a Bash command does to it is set per command text in `effects`.
  */
-function world(on: On, options: { isRepo?: boolean } = {}) {
+function world(on: On, options: {
+  isRepo?: boolean
+  mergeTree?: { exitCode: number; stdout: string }
+  stagedDiff?: string
+  unstagedDiff?: string
+} = {}) {
   const tree = new Map<string, Dirty>()
   const effects = new Map<string, () => void>()
   const git: string[][] = []
@@ -103,6 +108,15 @@ function world(on: On, options: { isRepo?: boolean } = {}) {
     if (e.argv.includes('rev-parse')) return options.isRepo === false ? answer(128, '') : answer(0, `${knobs.top ?? ROOT}\n`)
     if (e.argv.includes('status')) {
       return answer(0, [...tree].map(([path, d]) => (d.from === undefined ? `${d.code} ${path}\0` : `${d.code} ${path}\0${d.from}\0`)).join(''))
+    }
+    if (e.argv.includes('merge-tree') && options.mergeTree !== undefined) {
+      return answer(options.mergeTree.exitCode, options.mergeTree.stdout)
+    }
+    if (e.argv.includes('diff') && e.argv.includes('--cached') && options.stagedDiff !== undefined) {
+      return answer(0, options.stagedDiff)
+    }
+    if (e.argv.includes('diff') && e.argv.includes('-U0') && options.unstagedDiff !== undefined) {
+      return answer(0, options.unstagedDiff)
     }
     return answer(1, '')
   })
@@ -567,4 +581,20 @@ test('a session that starts in a spare folder and moves to the project watches t
   w.change('notes.md')
   await bash($, 'git status')
   expect((await bash($, 'git add -A')).deny).toContain('notes.md')
+})
+
+test('/claim conflicts predicts non-destructive merge-tree conflicts and detects base-side hunk overlap', async ($, on) => {
+  const w = world(on, {
+    mergeTree: { exitCode: 1, stdout: 'deadbeef\nsrc/app.ts\nsrc/router.ts\n\nCONFLICT (content): Merge conflict\n' },
+    stagedDiff: '@@ -10,5 +10,6 @@\n-old\n+new\n',
+    unstagedDiff: '@@ -12,4 +12,4 @@\n-old2\n+new2\n',
+  })
+  await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+  await call($, { tool: 'Edit', file_path: `${ROOT}/src/app.ts`, old_string: 'a', new_string: 'b' })
+  w.change('src/app.ts')
+  await bash($, 'ls')
+  const out = await claim($, 'conflicts origin/main')
+  expect(out.text).toContain('2 predicted conflict(s)')
+  expect(out.text).toContain('src/app.ts')
+  expect(out.text).toContain('overlap in src/app.ts: base lines 12-14')
 })

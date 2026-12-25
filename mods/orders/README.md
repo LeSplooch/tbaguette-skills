@@ -26,6 +26,11 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
     /order drop 2                   drop order #2
     /order clear                    drop them all
     /order say                      tell the model the list again now
+    /order block Bash *npm install* -- use pnpm   mechanically refuse matching tool calls
+    /order warn Edit *.sql -- double-check migration   attach a standing warning on matching calls
+    /order rules                    list active mechanical block/warn rules
+    /order drop-rule 1              drop mechanical rule #1
+    /order load .local-rules.json   load rules from an untracked local JSON file (git-tracked files refused)
 
 When a prompt you type holds "from now on", "from here on", "going forward", "for the rest of
 this session", "every time you", "each time you", "whenever you" or "don't ever", or has a
@@ -60,7 +65,11 @@ change nothing.
 - The orders last as long as the session. They are also kept in the mod's store under the
   session's id for 30 days, so a session resumed under the same id gets them back. The 30 days
   count from the last change to the list, not from the last time the session was used.
-- An order is words the model reads, nothing more: the mod does not check that it is followed.
+- **Mechanical rules.** `/order block` and `/order warn` enforce linear-time glob matches on
+  tool calls directly inside `tool.call` — zero regex backtracking, human-only creation, and
+  `/order load` refuses any git-tracked file so untrusted repositories cannot inject standing
+  rules.
+- Prose orders are words the model reads; mechanical rules are enforced by the mod itself.
 - The band draws on the terminal and in the desktop app, the two that draw a band above the
   prompt. Other harnesses ignore this mod.
 

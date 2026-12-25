@@ -337,3 +337,16 @@ test('a command watch started after the session moved folders runs where the ses
   await seen.clock.settle()
   expect(seen.checks[0]).toContain('"cwd":"/work"')
 })
+
+test('/watch stalls flags command watches and idle transcripts past threshold', async ($, on) => {
+  const seen = engine(on, [1])
+  await begin($)
+  await watch($, 'every 5m make build')
+  await seen.clock.settle()
+  expect((await watch($, 'stalls 10')).text).toContain('No stalls past 10 min')
+  await seen.clock.advance(20 * 60_000)
+  await seen.clock.settle()
+  const report = (await watch($, 'stalls 15')).text
+  expect(report).toContain('Stalls past 15 min')
+  expect(report).toContain('watch #1 (make build)')
+})

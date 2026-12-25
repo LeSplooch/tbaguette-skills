@@ -45,7 +45,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T23:08:17+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T23:08:17Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -114,6 +114,7 @@
         <tr><th scope="row"><code>/meter</code></th><td>every figure, where it came from, and the cache lifetime</td></tr>
         <tr><th scope="row"><code>/meter quiet</code></th><td>keep the status line and silence the band for this session</td></tr>
         <tr><th scope="row"><code>/meter loud</code></th><td>bring the band back</td></tr>
+        <tr><th scope="row"><code>/meter handoff on|off</code></th><td>toggle opt-in 90% context checkpoint-handoff reminder</td></tr>
       </tbody>
     </table>
   </div>
@@ -130,6 +131,7 @@
     <li class="mod-behaves__item"><strong>The band.</strong> It shows a line when context reaches 80%, when a rate-limit window reaches 80% or 95%, or when the cache is probably cold. A line is announced once per crossing, and again only after its figure falls 5 points below the line and crosses it again. A 95% crossing replaces the 80% one for the same window. When several lines are showing, the newest is drawn and the rest are counted. <code>Hide</code> hides the current lines until the next crossing. Under 60 columns the band uses a short form.</li>
     <li class="mod-behaves__item"><strong>Cold cache.</strong> This is an estimate. The cache counts as cold when the session has been idle longer than the cache lifetime with at least 50,000 tokens of context. It is recomputed when you start a draft and when you send, and once by a timer when the lifetime runs out. It never delays a send.</li>
     <li class="mod-behaves__item"><strong>Cache lifetime.</strong> It starts at 5 minutes, labelled assumed. If the first request of a turn of at least 50,000 input tokens comes after more than 5 minutes idle and reads more than half of its input from the cache, the lifetime becomes 60 minutes, labelled observed. If a turn comes after less than the current lifetime and writes at least 90% of its input fresh, it goes back to 5 minutes. This is an inference from two numbers and can be wrong.</li>
+    <li class="mod-behaves__item"><strong>Loop &amp; handoff nudges.</strong> Calling the exact same tool with identical inputs five times in a row attaches one non-blocking stuck-loop warning to the tool result and resets. Turning on <code>/meter handoff on</code> adds a 90% context crossing that recommends writing a checkpoint handoff before compaction.</li>
     <li class="mod-behaves__item"><strong>Limits.</strong> Rate-limit readings come from this session's own responses, so usage spent elsewhere shows after this session's next reply. Off a subscription there are no windows. Nothing here keeps the cache warm, because a ping spends tokens and how cached reads count against plan limits is not documented. The band draws only where the host draws a band above the prompt.</li>
   </ul>
 </section>

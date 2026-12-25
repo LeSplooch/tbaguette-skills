@@ -556,3 +556,33 @@ test('a crossing is not marked seen by drawing the band, collapsed or not: it st
   }
   expect(await band($)).toContain('context at 83%')
 })
+
+test('stuck-loop detection warns once after 5 identical tool calls and resets', async ($, on) => {
+  engine(on)
+  on('tool.call', () => ({ result: 'err' }))
+  await begin($)
+  for (let i = 1; i <= 4; i++) {
+    const res = await $.tool.call({ tool: 'Bash', command: 'cargo test', tool_use_id: `u${i}` })
+    expect(res.context).toBeUndefined()
+  }
+  const fifth = await $.tool.call({ tool: 'Bash', command: 'cargo test', tool_use_id: 'u5' })
+  expect(fifth.context).toEqual([expect.stringContaining('Stuck-loop warning: Bash was called 5 times')])
+  const sixth = await $.tool.call({ tool: 'Bash', command: 'cargo test', tool_use_id: 'u6' })
+  expect(sixth.context).toBeUndefined()
+})
+
+test('opt-in 90% checkpoint handoff fires when enabled and stays off by default', async ($, on) => {
+  engine(on)
+  on('tool.call', () => ({ result: 'ok' }))
+  await begin($)
+  await measure($, { context: CTX(91) })
+  expect(await band($)).toContain('a compaction is near')
+
+  expect((await meter($, 'handoff on')).text).toContain('now on')
+  expect(await band($)).toContain('checkpoint handoff')
+  const call = await $.tool.call({ tool: 'Read', file_path: '/a', tool_use_id: 'h1' })
+  expect(call.context).toEqual([expect.stringContaining('Context reached 90%')])
+  // Fires once until re-armed
+  const call2 = await $.tool.call({ tool: 'Read', file_path: '/a', tool_use_id: 'h2' })
+  expect(call2.context).toBeUndefined()
+})

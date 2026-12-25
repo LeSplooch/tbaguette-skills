@@ -1,13 +1,15 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import type { Order } from '../types'
+import type { GuardRule, Order } from '../types'
 
 // Change the tag when Order's fields change: it declines what an earlier version stored, in
 // $.state across a reload and in $.store across sessions.
 const SHAPE = 'orders-1'
 const orders = atom({ plugin: 'orders', key: 'orders' } as const, [], { shape: SHAPE })
 const nextId = atom({ plugin: 'orders', key: 'nextId' } as const, 1)
+const rules = atom({ plugin: 'orders', key: 'rules' } as const, [], { shape: 'rules-1' })
+const nextRuleId = atom({ plugin: 'orders', key: 'nextRuleId' } as const, 1)
 const suggestion = atom({ plugin: 'orders', key: 'suggestion' } as const, null)
 const isDelivered = atom({ plugin: 'orders', key: 'isDelivered' } as const, false)
 const isOwed = atom({ plugin: 'orders', key: 'isOwed' } as const, false)
@@ -27,13 +29,81 @@ const OFFER = 'Keep as a standing order? "'
 const MIN_ROOM = 12
 const USAGE = [
   'Usage:',
-  '  /order <text>      keep a standing order; the model is told it again after every compaction',
-  '  /order             list the orders',
-  '  /order drop <n>    drop order #n',
-  '  /order clear       drop them all',
-  '  /order say         tell the model the list again now',
-  'Only what you type here becomes an order: nothing the model reads can add one.',
+  '  /order <text>                           keep a standing order; the model is told it again after every compaction',
+  '  /order                                  list the orders',
+  '  /order drop <n>                         drop order #n',
+  '  /order clear                            drop them all',
+  '  /order say                              tell the model the list again now',
+  '  /order block <tool> <pattern> [-- why]  mechanically refuse matching tool calls (linear-time glob)',
+  '  /order warn <tool> <pattern> [-- why]   attach a standing warning to matching tool calls',
+  '  /order rules                            list active mechanical block/warn rules',
+  '  /order drop-rule <n>                    drop mechanical rule #n',
+  '  /order load <path>                      load local untracked JSON rules (refuses git-tracked files)',
+  'Only what you type here becomes an order or rule: nothing the model reads can add one.',
 ].join('\n')
+
+export const MAX_RULES = 24
+
+/** Linear-time case-insensitive wildcard match (`*` = any chars). Zero regex backtracking / ReDoS. */
+export function matchGlob(pattern: string, haystack: string): boolean {
+  const p = pattern.toLowerCase()
+  const s = haystack.toLowerCase()
+  if (!p.includes('*')) return s.includes(p)
+  let pi = 0
+  let si = 0
+  let starIdx = -1
+  let matchIdx = 0
+  while (si < s.length) {
+    if (pi < p.length && p[pi] === s[si]) {
+      pi++
+      si++
+    } else if (pi < p.length && p[pi] === '*') {
+      starIdx = pi
+      matchIdx = si
+      pi++
+    } else if (starIdx !== -1) {
+      pi = starIdx + 1
+      matchIdx++
+      si = matchIdx
+    } else {
+      return false
+    }
+  }
+  while (pi < p.length && p[pi] === '*') pi++
+  return pi === p.length
+}
+
+/** Extracts searchable text for a tool call without serializing huge nested payloads blindly. */
+export function toolSurfaceText(e: Record<string, unknown>): string {
+  const fields: string[] = []
+  for (const key of ['command', 'file_path', 'notebook_path', 'path', 'pattern', 'url', 'query']) {
+    const val = e[key]
+    if (typeof val === 'string' && val !== '') fields.push(val)
+  }
+  return fields.join(' ')
+}
+
+export function ruleMatches(rule: GuardRule, tool: string, surface: string): boolean {
+  if (rule.tool !== '*' && rule.tool.toLowerCase() !== tool.toLowerCase()) return false
+  return matchGlob(rule.pattern, surface)
+}
+
+function parseRuleSpec(rest: string): { tool: string; pattern: string; reason: string } | string {
+  const sepIdx = rest.indexOf(' -- ')
+  const head = (sepIdx === -1 ? rest : rest.slice(0, sepIdx)).trim()
+  const reason = sepIdx === -1 ? '' : rest.slice(sepIdx + 4).trim()
+  const sp = head.search(/\s/)
+  if (sp <= 0) return 'Specify a tool and pattern, e.g. /order block Bash *rm -rf* -- never force-delete'
+  const tool = head.slice(0, sp).trim()
+  const pattern = head.slice(sp + 1).trim()
+  if (pattern === '' || pattern.length > 200) return 'Rule pattern must be 1..200 characters.'
+  return { tool, pattern, reason }
+}
+
+function listRules(list: readonly GuardRule[]): string {
+  if (list.length === 0) return 'No mechanical rules active. Use /order block <tool> <pattern> or /order warn <tool> <pattern>.'
+  return list.map(r => `#${r.id} [${r.action}] ${r.tool}: ${r.pattern}${r.reason === '' ? '' : ` (${r.reason})`}`).join('\n')
+}
 
 // High-precision phrases only: a band that offers every "always" would be dismissed unread.
 const PHRASES =
@@ -293,6 +363,7 @@ export const register: Register = on => {
     const args = e.args.trim()
     const verb = args.toLowerCase()
     if (args === '') return { text: listing(await read($, orders)) }
+    if (verb === 'rules') return { text: listRules(await read($, rules)) }
     if (verb === 'say') {
       const count = (await read($, orders)).length
       if (count === 0) return { text: `There are no standing orders to tell the model.\n\n${USAGE}` }
@@ -300,6 +371,78 @@ export const register: Register = on => {
       return { text: count === 1 ? 'Telling the model the 1 order again.' : `Telling the model the ${count} orders again.` }
     }
     if (!isPerson(e.origin)) return { text: 'Only a person typing /order changes the standing orders.' }
+    const headWord = (args.split(/\s+/)[0] ?? '').toLowerCase()
+    const tailArgs = args.slice(headWord.length).trim()
+    if (headWord === 'block' || headWord === 'warn') {
+      const parsed = parseRuleSpec(tailArgs)
+      if (typeof parsed === 'string') return { text: parsed }
+      const currentRules = await read($, rules)
+      if (currentRules.length >= MAX_RULES) return { text: `${MAX_RULES} mechanical rules are already active. Drop one first.` }
+      let addedId = 0
+      await update($, nextRuleId, (n: number) => {
+        addedId = n
+        return n + 1
+      })
+      const rule: GuardRule = { id: addedId, action: headWord, ...parsed }
+      await update($, rules, (list: GuardRule[]) => [...list, rule])
+      return { text: `Added ${headWord} rule #${rule.id}: ${rule.tool} matching "${rule.pattern}".` }
+    }
+    const dropRule = /^drop-rule\s+#?(\d+)$/i.exec(args)
+    if (dropRule !== null) {
+      const targetId = Number(dropRule[1])
+      let removed: GuardRule | null = null
+      await update($, rules, (list: GuardRule[]) => {
+        removed = list.find(r => r.id === targetId) ?? null
+        return list.filter(r => r.id !== targetId)
+      })
+      if (removed === null) return { text: `There is no rule #${targetId}.\n\n${listRules(await read($, rules))}` }
+      return { text: `Dropped rule #${targetId}.` }
+    }
+    if (headWord === 'load') {
+      if (tailArgs === '') return { text: 'Specify a local untracked JSON rule file path, e.g. /order load .local-rules.json' }
+      const cwd = await $.session.cwd().then((c: unknown) => (typeof c === 'string' && c !== '' ? c : '/'), () => '/')
+      const tracked = await $.process.run(['git', 'ls-files', '--error-unmatch', '--', tailArgs], { cwd, timeoutMs: 5_000 })
+        .then((r: { exitCode: number }) => r.exitCode === 0, () => false)
+      if (tracked) {
+        return { text: `Refused to load "${tailArgs}": git-tracked files cannot define standing rules. Use an untracked local file instead.` }
+      }
+      let raw = ''
+      try {
+        const abs = tailArgs.startsWith('/') ? tailArgs : `${cwd.replace(/\/$/, '')}/${tailArgs}`
+        raw = await $.fs.read(abs)
+      } catch (err) {
+        return { text: `Could not read "${tailArgs}": ${String(err)}` }
+      }
+      let parsed: unknown
+      try {
+        parsed = JSON.parse(raw)
+      } catch {
+        return { text: `Could not parse "${tailArgs}" as JSON array of { action, tool, pattern, reason? }.` }
+      }
+      if (!Array.isArray(parsed)) return { text: `Expected a JSON array of rules in "${tailArgs}".` }
+      let loaded = 0
+      for (const item of parsed) {
+        const obj = item as Partial<GuardRule> | null
+        if (!obj || (obj.action !== 'block' && obj.action !== 'warn')) continue
+        if (typeof obj.tool !== 'string' || typeof obj.pattern !== 'string' || obj.pattern.trim() === '') continue
+        if ((await read($, rules)).length >= MAX_RULES) break
+        let addedId = 0
+        await update($, nextRuleId, (n: number) => {
+          addedId = n
+          return n + 1
+        })
+        const rule: GuardRule = {
+          id: addedId,
+          action: obj.action,
+          tool: obj.tool.trim(),
+          pattern: obj.pattern.trim().slice(0, 200),
+          reason: typeof obj.reason === 'string' ? obj.reason.trim().slice(0, 200) : '',
+        }
+        await update($, rules, (list: GuardRule[]) => [...list, rule])
+        loaded++
+      }
+      return { text: `Loaded ${loaded} mechanical rule(s) from untracked file "${tailArgs}".` }
+    }
     if (verb === 'clear') {
       let count = 0
       await update($, orders, (list: Order[]) => {
@@ -345,20 +488,41 @@ export const register: Register = on => {
     return next(e)
   })
 
-  // Inside a turn, an owed list goes with the next tool result of the main conversation; a
-  // subagent's result would hand it to the subagent.
+  // Inside a turn, check mechanical block/warn rules first; an owed list rides on the next
+  // non-denied tool result of the main conversation.
   on('tool.call', async ($, e, next) => {
-    const answer = await next(e)
-    if (e.agentId !== undefined || answer.deny !== undefined) return answer
-    const text = await takeOwed($)
-    if (text === null) return answer
-    try {
-      await markDelivered($, text)
-    } catch (error) {
-      await update($, isOwed, () => true)
-      throw error
+    const activeRules = await read($, rules)
+    const warnings: string[] = []
+    if (activeRules.length > 0) {
+      const toolName = String(e.tool)
+      const surface = toolSurfaceText(e as unknown as Record<string, unknown>)
+      for (const rule of activeRules) {
+        if (!ruleMatches(rule, toolName, surface)) continue
+        if (rule.action === 'block') {
+          return {
+            deny: `${MARK} Blocked by standing rule #${rule.id} (${rule.tool}): ${rule.reason !== '' ? rule.reason : `matched "${rule.pattern}"`}.`,
+          }
+        }
+        warnings.push(`${MARK} Standing warning (rule #${rule.id}): ${rule.reason !== '' ? rule.reason : `matched "${rule.pattern}"`}.`)
+      }
     }
-    return { ...answer, context: [...(answer.context ?? []), text] }
+    const answer = await next(e)
+    if (answer.deny !== undefined) return answer
+    const extra: string[] = [...warnings]
+    if (e.agentId === undefined) {
+      const text = await takeOwed($)
+      if (text !== null) {
+        try {
+          await markDelivered($, text)
+        } catch (error) {
+          await update($, isOwed, () => true)
+          throw error
+        }
+        extra.push(text)
+      }
+    }
+    if (extra.length === 0) return answer
+    return { ...answer, context: [...(answer.context ?? []), ...extra] }
   })
 
   // The prompt always goes through as typed. The person's own prompt may raise the band, and

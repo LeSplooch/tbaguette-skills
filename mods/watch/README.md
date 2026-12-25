@@ -24,6 +24,7 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
     /watch usage 80 5h                                the same for the 5-hour window
     /watch every 5m curl -sf https://example.com/up   run it now and every 5 minutes, wake once when it exits 0
     /watch every 1m --for 6h --note "install it" adb get-state
+    /watch stalls [minutes]                           scan active watches and transcript activity for stalls
     /watch test                                       send one real wake
     /watch stop 2                                     stop one watch; `stop` alone stops them all
     /watch                                            list what is being watched
@@ -51,6 +52,8 @@ session running `/watch` gets the list and nothing else.
   session. A command that cannot run (exit 126 or 127), or that times out three times running,
   stops the watch and says so. A command watch ends after 24 hours unless `--for` says otherwise,
   and says so when it gives up. Its output reaches the model labelled as output, not instructions.
+- **`/watch stalls [minutes]`** reports any active command watch or open session turn that has
+  shown no progress past the threshold (default 15 minutes), read-only.
 - **`/watch test`** proves a wake can reach this session. It says nothing about whether a command
   can run or a window is reported.
 - Watches last as long as the session, at most 8 at a time. Closing the session ends them. Other

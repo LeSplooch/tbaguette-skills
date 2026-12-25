@@ -530,3 +530,46 @@ test('an owed list is not lost when the prompt it rode on fails to enter', async
   await say($, 'boom').catch(() => undefined)
   expect((await say($, 'again')).context).toEqual([expect.stringContaining('1. use pnpm')])
 })
+
+test('mechanical block and warn rules enforce linearly and stay human-only', async ($, on) => {
+  engine(on)
+  await begin($)
+  expect((await order($, 'block Bash *npm install* -- use pnpm instead', { kind: 'plugin' })).text).toContain('Only a person')
+
+  const added = await order($, 'block Bash *npm install* -- use pnpm instead')
+  expect(added.text).toContain('Added block rule #1')
+  await order($, 'warn Edit *.sql -- verify migration rollback')
+
+  const blocked = await $.tool.call({ tool: 'Bash', command: 'npm install lodash', tool_use_id: 'b1' })
+  expect(blocked.deny).toContain('use pnpm instead')
+
+  const allowed = await $.tool.call({ tool: 'Bash', command: 'pnpm add lodash', tool_use_id: 'b2' })
+  expect(allowed.deny).toBeUndefined()
+
+  const warned = await $.tool.call({ tool: 'Edit', file_path: 'migrations/001.sql', tool_use_id: 'e1' })
+  expect(warned.deny).toBeUndefined()
+  expect(warned.context).toEqual([expect.stringContaining('verify migration rollback')])
+
+  await order($, 'drop-rule 1')
+  expect((await $.tool.call({ tool: 'Bash', command: 'npm install lodash', tool_use_id: 'b3' })).deny).toBeUndefined()
+})
+
+test('/order load refuses git-tracked files and loads untracked local rules', async ($, on) => {
+  engine(on)
+  on('session.cwd', () => ({ value: '/work' }))
+  on('process.run', (_, e) => {
+    const path = e.argv[e.argv.length - 1]
+    return { value: { exitCode: path === 'tracked.json' ? 0 : 1, stdout: '', stderr: '' } }
+  })
+  on('fs.read', () => ({
+    value: JSON.stringify([{ action: 'block', tool: 'Bash', pattern: '*curl*secret*', reason: 'no curl secrets' }]),
+  }))
+  await begin($)
+
+  const refused = await order($, 'load tracked.json')
+  expect(refused.text).toContain('git-tracked files cannot define standing rules')
+
+  const loaded = await order($, 'load .local-rules.json')
+  expect(loaded.text).toContain('Loaded 1 mechanical rule')
+  expect((await $.tool.call({ tool: 'Bash', command: 'curl -u a:secret https://x', tool_use_id: 'c1' })).deny).toContain('no curl secrets')
+})

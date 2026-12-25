@@ -1,0 +1,13 @@
+{
+  "name": "guard",
+  "version": "0.1.0",
+  "description": "Keep quality gates intact: blocks git hook bypasses, shields existing linter and typecheck configs from edits, and optionally stops destructive shell commands.",
+  "author": {
+    "name": "TBaguette",
+    "email": "verderosa2@gmail.com"
+  },
+  "homepage": "https://lesplooch.github.io/tbaguette-skills/skills/hardening-agent-runtimes/",
+  "repository": "https://github.com/LeSplooch/tbaguette-skills",
+  "license": "GPL-2.0-only",
+  "types": "./types/index.d.ts"
+}

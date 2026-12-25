@@ -21,9 +21,10 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
 
 ## Use
 
-    /meter          every figure, where it came from, and the cache lifetime
-    /meter quiet    keep the status line and silence the band for this session
-    /meter loud     bring the band back
+    /meter                 every figure, where it came from, and the cache lifetime
+    /meter quiet           keep the status line and silence the band for this session
+    /meter loud            bring the band back
+    /meter handoff on|off  toggle opt-in 90% context checkpoint-handoff reminder
 
 The status line reads like `ctx 41% · 5h 62% · wk 18% · $1.84`. Only units with a reading appear,
 so a session with no cost figure shows no cost, and a figure is never shown as zero when it is
@@ -51,6 +52,10 @@ what to do about a number stays yours.
   its input from the cache, the lifetime becomes 60 minutes, labelled observed. If a turn comes
   after less than the current lifetime and writes at least 90% of its input fresh, it goes back to
   5 minutes. This is an inference from two numbers and can be wrong.
+- **Loop & handoff nudges.** Calling the exact same tool with identical inputs five times in a
+  row attaches one non-blocking stuck-loop warning to the tool result and resets. Turning on
+  `/meter handoff on` adds a 90% context crossing that recommends writing a checkpoint handoff
+  before compaction.
 - **Limits.** Rate-limit readings come from this session's own responses, so usage spent
   elsewhere shows after this session's next reply. Off a subscription there are no windows.
   Nothing here keeps the cache warm, because a ping spends tokens and how cached reads count

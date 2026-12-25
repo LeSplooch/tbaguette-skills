@@ -20,11 +20,12 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
 
 ## Use
 
-    /claim                what claim knows about this working tree
-    /claim take <path>    accept one foreign file as this session's work
-    /claim take all       accept every foreign file
-    /claim off            switch detection and the guard off for this session
-    /claim on             switch them back on
+    /claim                     what claim knows about this working tree
+    /claim take <path>         accept one foreign file as this session's work
+    /claim take all            accept every foreign file
+    /claim conflicts [base]    non-destructive merge-tree conflict prediction and hunk overlap
+    /claim off                 switch detection and the guard off for this session
+    /claim on                  switch them back on
 
 While a foreign file is dirty, these commands are refused: `git add -A`, `--all` or `-u` with no path or
 with one that names the whole tree (`.`, `:/`, `*`, the repository root), `git add .`, `git commit -a`, a
@@ -56,6 +57,9 @@ the model.
   judged all the same: the guard knows this session's foreign files, not that repository's. A forced
   `git checkout <paths>`, `git reset --merge`, `git rebase --autostash` and `git pull` into a dirty tree are
   not seen either.
+- **Conflict prediction.** `/claim conflicts [base]` runs `git merge-tree --write-tree --name-only`
+  without touching the index or working tree and checks base-side unified diff hunk overlap on any
+  file edited by both this session and another writer.
 - **Background commands.** Detection pauses while a command this session moved to the background is
   running, because its writes cannot be told from another writer's. It resumes with a fresh baseline when
   a turn ends with none left, or at `/claim on`.

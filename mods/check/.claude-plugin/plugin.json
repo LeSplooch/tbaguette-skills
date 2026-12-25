@@ -1,0 +1,13 @@
+{
+  "name": "check",
+  "version": "0.1.0",
+  "description": "Batch quality gate on stop: runs your project's typechecker or linter once after edits settle, with a single-retry guard that never loops forever.",
+  "author": {
+    "name": "TBaguette",
+    "email": "verderosa2@gmail.com"
+  },
+  "homepage": "https://lesplooch.github.io/tbaguette-skills/skills/confirming-before-claiming-done/",
+  "repository": "https://github.com/LeSplooch/tbaguette-skills",
+  "license": "GPL-2.0-only",
+  "types": "./types/index.d.ts"
+}

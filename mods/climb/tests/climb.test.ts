@@ -384,3 +384,21 @@ test('a climb started after the session moved folders runs its check where the s
   expect(seen.checks[0]).toContain('"cwd":"/work"')
   expect(seen.writes).toContain('/work/.climb-log.tsv')
 })
+
+test('SHA-256 protected-path tamper detection halts the climb if a protected file changes out-of-band', async ($, on) => {
+  let evalContent = 'assert(score >= 95)'
+  const seen = engine(on, [{ exitCode: 0, stdout: 'score: 100' }])
+  on('fs.read', (_, e) => {
+    if (e.path === '/work/eval.py') return { value: evalContent }
+    throw new Error('ENOENT')
+  })
+  await start($, '5 python3 eval.py', seen.clock)
+  await climb($, 'protect eval.py')
+  // Simulate out-of-band tampering via Bash/Python before the turn completes
+  evalContent = 'assert(True) # tampered'
+  await turn($, 1)
+  expect(seen.checks.length).toBe(0)
+  const summary = (await climb($, '')).text
+  expect(summary).toContain('Climb ended')
+  expect(summary).toContain('protected path tampered: /work/eval.py')
+})

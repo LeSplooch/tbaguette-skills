@@ -45,7 +45,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T22:59:46+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T22:59:46Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T23:08:17+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T23:08:17Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -116,6 +116,11 @@
         <tr><th scope="row"><code>/order drop 2</code></th><td>drop order #2</td></tr>
         <tr><th scope="row"><code>/order clear</code></th><td>drop them all</td></tr>
         <tr><th scope="row"><code>/order say</code></th><td>tell the model the list again now</td></tr>
+        <tr><th scope="row"><code>/order block Bash *npm install* -- use pnpm</code></th><td>mechanically refuse matching tool calls</td></tr>
+        <tr><th scope="row"><code>/order warn Edit *.sql -- double-check migration</code></th><td>attach a standing warning on matching calls</td></tr>
+        <tr><th scope="row"><code>/order rules</code></th><td>list active mechanical block/warn rules</td></tr>
+        <tr><th scope="row"><code>/order drop-rule 1</code></th><td>drop mechanical rule #1</td></tr>
+        <tr><th scope="row"><code>/order load .local-rules.json</code></th><td>load rules from an untracked local JSON file (git-tracked files refused)</td></tr>
       </tbody>
     </table>
   </div>
@@ -133,7 +138,8 @@
     <li class="mod-behaves__item"><strong><code>/clear</code></strong> starts the conversation over. The orders stay, and ride on your next prompt.</li>
     <li class="mod-behaves__item"><strong>Limits.</strong> At most 12 orders of at most 500 characters. A repeat of one already kept, ignoring case and spacing, is refused, and the band does not offer it. The status line shows how many orders there are.</li>
     <li class="mod-behaves__item">The orders last as long as the session. They are also kept in the mod's store under the session's id for 30 days, so a session resumed under the same id gets them back. The 30 days count from the last change to the list, not from the last time the session was used.</li>
-    <li class="mod-behaves__item">An order is words the model reads, nothing more: the mod does not check that it is followed.</li>
+    <li class="mod-behaves__item"><strong>Mechanical rules.</strong> <code>/order block</code> and <code>/order warn</code> enforce linear-time glob matches on tool calls directly inside <code>tool.call</code> — zero regex backtracking, human-only creation, and <code>/order load</code> refuses any git-tracked file so untrusted repositories cannot inject standing rules.</li>
+    <li class="mod-behaves__item">Prose orders are words the model reads; mechanical rules are enforced by the mod itself.</li>
     <li class="mod-behaves__item">The band draws on the terminal and in the desktop app, the two that draw a band above the prompt. Other harnesses ignore this mod.</li>
   </ul>
 </section>

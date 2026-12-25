@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Portable PreToolUse guardrail for harnesses that execute command hooks
+# (Codex, Cursor, Copilot, OpenCode, or Claude Code without mods).
+#
+# Blocks git hook bypasses (--no-verify, core.hooksPath, HUSKY=0), protects
+# existing linter/formatter/typecheck configs from silent weakening, and
+# optionally blocks catastrophic destructive commands when
+# TBAGUETTE_GUARD_DESTRUCTIVE=1 is set in the environment.
+#
+# Bounded stdin read (64 KiB, 2s timeout). Exits 0 always; emits a JSON deny
+# decision when a rule triggers. Never prints bypass hints in model-visible output.
+set -euo pipefail
+
+payload=""
+IFS= read -r -d '' -t 2 -n 65536 payload || true
+[ -n "$payload" ] || exit 0
+
+# Prefer python3 for safe JSON parsing and heredoc stripping; fall back to
+# clean fail-open if python3 is unavailable on minimal environments.
+command -v python3 >/dev/null 2>&1 || exit 0
+
+exec python3 -I - "$payload" <<'PY'
+import json
+import os
+import re
+import sys
+
+raw = sys.argv[1]
+try:
+    data = json.loads(raw)
+except Exception:
+    sys.exit(0)
+
+tool = str(data.get("tool_name") or data.get("tool") or "")
+tool_input = data.get("tool_input") if isinstance(data.get("tool_input"), dict) else {}
+cwd = str(data.get("cwd") or os.getcwd())
+
+PROTECTED_EXACT = {
+    "biome.json", "biome.jsonc", "ruff.toml", ".ruff.toml",
+    "rustfmt.toml", ".rustfmt.toml", "clippy.toml", ".clippy.toml",
+    ".golangci.yml", ".golangci.yaml", "tsconfig.json", ".rubocop.yml",
+    "checkstyle.xml", ".editorconfig", "deny.toml",
+}
+PROTECTED_RES = [
+    re.compile(r"^\.eslintrc(?:\.[a-z0-9]+)?$", re.I),
+    re.compile(r"^eslint\.config\.[a-z0-9]+$", re.I),
+    re.compile(r"^\.prettierrc(?:\.[a-z0-9]+)?$", re.I),
+    re.compile(r"^prettier\.config\.[a-z0-9]+$", re.I),
+    re.compile(r"^\.stylelintrc(?:\.[a-z0-9]+)?$", re.I),
+    re.compile(r"^phpstan\.neon(?:\.dist)?$", re.I),
+]
+
+
+def is_protected(path: str) -> bool:
+    clean = path.replace("\\", "/").rstrip("/")
+    if re.search(r"(?:^|/)\.githooks(?:/|$)", clean):
+        return True
+    base = clean.rsplit("/", 1)[-1]
+    return base in PROTECTED_EXACT or any(rx.match(base) for rx in PROTECTED_RES)
+
+
+def strip_heredocs(cmd: str) -> str:
+    out = []
+    lines = cmd.splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        m = re.search(r"<<-?\s*['\"]?([A-Za-z0-9_.-]+)['\"]?", line)
+        out.append(line)
+        i += 1
+        if m:
+            delim = m.group(1)
+            while i < len(lines) and lines[i].lstrip("\t") != delim:
+                i += 1
+            if i < len(lines):
+                i += 1
+    return "\n".join(out)
+
+
+def deny(reason: str) -> None:
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }))
+    sys.exit(0)
+
+
+if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+    target = str(tool_input.get("file_path") or tool_input.get("notebook_path") or "")
+    if target and is_protected(target):
+        abs_path = target if os.path.isabs(target) else os.path.normpath(os.path.join(cwd, target))
+        if os.path.exists(abs_path):
+            deny(
+                f'guard: refused edit to existing quality-gate config "{target}". '
+                "Fix the code so the check passes instead of relaxing the config."
+            )
+
+if tool in ("Bash", "bash", "shell"):
+    cmd = str(tool_input.get("command") or "")
+    stripped = strip_heredocs(cmd)
+    if re.search(r"\b(?:HUSKY=0|LEFTHOOK=0|OVERCOMMIT_DISABLE=1)\b", stripped):
+        deny("guard: refused hook-bypass environment variable. Resolve the underlying hook failure directly.")
+    if re.search(r"\bgit\b[^\n;|&]*(?:-c\s*core\.hooksPath=|config\b[^\n;|&]*\bcore\.hooksPath\b)", stripped, re.I):
+        deny("guard: refused core.hooksPath override. Resolve the underlying hook failure directly.")
+    if re.search(r"\bgit\b[^\n;|&]*\b(?:commit|push|merge|rebase|cherry-pick|am)\b[^\n;|&]*--no-verify\b", stripped):
+        deny("guard: refused git --no-verify. Resolve the underlying hook failure directly.")
+    if os.environ.get("TBAGUETTE_GUARD_DESTRUCTIVE") == "1":
+        if re.search(r"\brm\s+-[A-Za-z]*r[A-Za-z]*f|\brm\s+-[A-Za-z]*f[A-Za-z]*r", stripped):
+            if re.search(r"(?:^|\s)(?:/|/\*|~|~/|\.|./|\$HOME)(?:\s|$)", stripped):
+                deny("guard: refused catastrophic recursive delete.")
+        if re.search(r"\bgit\b[^\n;|&]*\b(?:reset\s+--hard|clean\s+-[A-Za-z]*f)\b", stripped):
+            deny("guard: refused destructive git command.")
+PY

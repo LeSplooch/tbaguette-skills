@@ -21,11 +21,40 @@ const USAGE = [
   '  /watch usage <percent> [5h] [note]        wake once when the weekly (or 5-hour) window reaches it',
   '  /watch every <30s|5m|1h> [--for 6h] [--note "..."] <command>',
   '                                            run the command at once and on a timer; wake once when it exits 0',
+  '  /watch stalls [minutes]                   scan active watches and transcript activity for stalls (default 15m)',
   '  /watch test                               wake this session once now, to prove a wake can arrive',
   '  /watch stop [id]                          stop one watch, or all of them',
   '  /watch                                    list what is being watched',
   'No model runs until a watch fires. A command watch ends after 24 hours unless --for says otherwise.',
 ].join('\n')
+
+export type StallSample = {
+  label: string
+  lastActivityAt: number
+  detail: string
+}
+
+export type StallFinding = {
+  label: string
+  idleMinutes: number
+  detail: string
+}
+
+/** Pure stall detector: returns items with no progress past `thresholdMs`, oldest first. */
+export function findStalls(samples: readonly StallSample[], now: number, thresholdMs: number): StallFinding[] {
+  const out: StallFinding[] = []
+  for (const s of samples) {
+    const idleMs = Math.max(0, now - s.lastActivityAt)
+    if (idleMs >= thresholdMs) {
+      out.push({
+        label: s.label,
+        idleMinutes: Math.floor(idleMs / 60_000),
+        detail: s.detail,
+      })
+    }
+  }
+  return out.sort((a, b) => b.idleMinutes - a.idleMinutes)
+}
 
 export function parseDuration(text: string): number | null {
   const m = /^(\d+)(s|m|h|d)$/.exec(text)
@@ -87,6 +116,8 @@ const running = new Set<number>()
 const timeouts = new Map<number, number>()
 const fired = new Set<number>()
 const dropped = new Set<number>()
+const progressAt = new Map<number, number>()
+let lastTurnActivityAt: number | null = null
 let isInTurn = false
 let pending: string[] = []
 let sweeper: { cancel: () => void } | undefined
@@ -163,9 +194,13 @@ async function tick($: any, id: number) {
       timedOut = true
       output = String(err)
     }
+    const prevExit = w.lastExit
     await update($, watches, (list: Watch[]) =>
       list.map(x => (x.id === id ? { ...x, checks: (x.checks ?? 0) + 1, lastExit: timedOut ? null : exitCode } : x)),
     )
+    if (!timedOut && (prevExit === undefined || prevExit === null || prevExit !== exitCode)) {
+      progressAt.set(id, await $.clock.now())
+    }
     if (exitCode === 126 || exitCode === 127) {
       if (await take($, id)) wake($, `Watch #${id} stopped: \`${w.check}\` could not run (exit ${exitCode}).\n${tail(output, 4)}`, id)
       return
@@ -276,8 +311,8 @@ export const register: Register = on => {
     cwd = e.cwd
     await $.command.register({
       name: 'watch',
-      description: 'Wait for a usage ceiling or a check command with no model running',
-      argumentHint: 'usage <percent> [5h] [note] | every <period> [--for 6h] [--note "..."] <command> | test | stop [id]',
+      description: 'Wait for a usage ceiling or a check command with no model running, or scan for stalls',
+      argumentHint: 'usage <percent> [5h] [note] | every <period> [--for 6h] [--note "..."] <command> | stalls [minutes] | test | stop [id]',
       immediate: true,
     })
     await $.tool.register({
@@ -308,7 +343,10 @@ export const register: Register = on => {
   })
 
   on('turn.start', async ($, e, next) => {
-    if (e.agentId === undefined) isInTurn = true
+    if (e.agentId === undefined) {
+      isInTurn = true
+      lastTurnActivityAt = await $.clock.now()
+    }
     return next(e)
   })
 
@@ -316,6 +354,7 @@ export const register: Register = on => {
     const done = await next(e)
     if (e.agentId === undefined) {
       isInTurn = false
+      lastTurnActivityAt = await $.clock.now()
       const waiting = pending
       pending = []
       for (const text of waiting) $.clock.after(0, () => quietly($.prompt.submit({ text })))
@@ -362,6 +401,41 @@ export const register: Register = on => {
     if (args === '') {
       const list = await read($, watches)
       return { text: list.length === 0 ? `Nothing is being watched.\n\n${USAGE}` : list.map((w: Watch) => describe(w, now)).join('\n') }
+    }
+    if (verb === 'stalls') {
+      const parsedMin = rest === '' ? 15 : Number(rest.replace(/m$/i, ''))
+      if (!Number.isFinite(parsedMin) || parsedMin <= 0) {
+        return { text: 'Usage: /watch stalls [minutes] — minutes must be a positive number (default 15).' }
+      }
+      const thresholdMs = parsedMin * 60_000
+      const list = await read($, watches)
+      const samples: StallSample[] = []
+      for (const w of list) {
+        if (w.kind !== 'command') continue
+        const lastProg = progressAt.get(w.id) ?? (w.expiresAt - DEFAULT_LIFETIME)
+        samples.push({
+          label: `watch #${w.id} (${w.check})`,
+          lastActivityAt: lastProg,
+          detail: `${w.checks ?? 0} checks, last exit ${w.lastExit ?? 'none'}`,
+        })
+      }
+      if (lastTurnActivityAt !== null) {
+        samples.push({
+          label: 'session transcript',
+          lastActivityAt: lastTurnActivityAt,
+          detail: isInTurn ? 'turn still open' : 'idle between turns',
+        })
+      }
+      const findings = findStalls(samples, now, thresholdMs)
+      if (findings.length === 0) {
+        return { text: `No stalls past ${parsedMin} min (${samples.length} target(s) checked).` }
+      }
+      return {
+        text: [
+          `Stalls past ${parsedMin} min (${findings.length}):`,
+          ...findings.map(f => `  - ${f.label}: ${f.idleMinutes} min without progress (${f.detail})`),
+        ].join('\n'),
+      }
     }
     // Anyone may read the list. A watch runs a shell command on a timer, so changing one is the person's.
     if (!(await isPerson($, e.origin))) return { text: 'Only you, typing /watch yourself, can start, stop or test a watch. This only lists them.' }
