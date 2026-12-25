@@ -529,3 +529,56 @@ pub fn shared_fields(repo: &Repo) -> Result<Vec<String>> {
     }
     Ok(problems)
 }
+
+/// Gate: `manifests/harnesses.json` is valid JSON, names real manifest/hook/agent
+/// paths on disk, and contains no duplicate harness IDs.
+pub fn harnesses_matrix(repo: &Repo) -> Result<Vec<String>> {
+    let rel = "manifests/harnesses.json";
+    if !repo.is_file(rel) {
+        return Ok(vec![format!("{rel} is missing")]);
+    }
+    let data = repo.json(rel)?;
+    let mut problems = Vec::new();
+    let Some(entries) = data["harnesses"].as_array() else {
+        return Ok(vec![format!("{rel}: missing \"harnesses\" array")]);
+    };
+    if entries.len() < 10 {
+        problems.push(format!(
+            "{rel}: lists only {} harnesses (expected at least 10)",
+            entries.len()
+        ));
+    }
+    let mut ids = BTreeSet::new();
+    for item in entries {
+        let id = item["id"].as_str().unwrap_or_default();
+        if id.is_empty() {
+            problems.push(format!("{rel}: harness entry missing id"));
+            continue;
+        }
+        if !ids.insert(id.to_string()) {
+            problems.push(format!("{rel}: duplicate harness id {id:?}"));
+        }
+        if let Some(m) = item["manifestPath"].as_str()
+            && !repo.is_file(m)
+        {
+            problems.push(format!("{rel}: {id} manifestPath {m:?} does not exist"));
+        }
+        if let Some(h) = item["hookPath"].as_str()
+            && !repo.is_file(h)
+        {
+            problems.push(format!("{rel}: {id} hookPath {h:?} does not exist"));
+        }
+        if let Some(a) = item["agentsDir"].as_str()
+            && !repo.path(a).is_dir()
+        {
+            problems.push(format!("{rel}: {id} agentsDir {a:?} does not exist"));
+        }
+    }
+    Ok(problems)
+}
+
+/// Gate: `manifests/packs.json` validates against the skills on disk and every
+/// category has representation across packs.
+pub fn packs_manifest(repo: &Repo) -> Result<Vec<String>> {
+    crate::cli::pack::check_packs(&repo.root)
+}

@@ -2,6 +2,7 @@
 //! modules.
 
 pub mod check;
+pub mod cli;
 pub mod pages;
 pub mod repo;
 pub mod write;

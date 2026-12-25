@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "description": "Curated portable skill packs exported by `site/atelier pack`.",
+  "packs": {
+    "core": {
+      "description": "Twenty essential daily skills spanning judgment, design, testing, debugging, security, review, and shipping.",
+      "maxSkillBytes": 24000,
+      "skills": [
+        "using-tbaguette",
+        "orchestrating-work-end-to-end",
+        "clairvoyance",
+        "scoping-before-building",
+        "structuring-an-implementation-plan",
+        "orienting-in-unfamiliar-code",
+        "finding-the-seam",
+        "writing-the-failing-test-first",
+        "choosing-test-scope",
+        "diagnosing-before-fixing",
+        "reproducing-bugs",
+        "modeling-errors",
+        "handling-untrusted-input",
+        "secrets-hygiene",
+        "least-privilege-design",
+        "reviewing-code-deeply",
+        "red-teaming-your-own-work",
+        "confirming-before-claiming-done",
+        "finishing-what-you-started",
+        "landing-a-finished-branch"
+      ]
+    },
+    "codex-lean": {
+      "description": "Codex-safe lean skill pack: every exported SKILL.md fits strictly under Codex's 8,000-byte per-skill prompt cap with zero silent truncation.",
+      "maxSkillBytes": 8000,
+      "maxTotalDescriptionBytes": 16000,
+      "skills": [
+        "using-tbaguette",
+        "taking-an-aside",
+        "hardening-agent-runtimes",
+        "auditing-agent-configurations",
+        "auditing-web-perimeters",
+        "sanitizing-for-open-source",
+        "triaging-issues-and-reports",
+        "inheriting-legacy-conventions",
+        "designing-boundary-contracts",
+        "reconciling-divergent-metrics",
+        "engineering-ml-pipelines",
+        "engineering-accessibility",
+        "auditing-ui-interaction-flows",
+        "guarding-cross-module-regressions",
+        "auditing-production-readiness",
+        "deliberating-with-isolated-critics",
+        "testing-skill-compliance",
+        "scoping-before-building",
+        "structuring-an-implementation-plan",
+        "diagnosing-before-fixing",
+        "writing-the-failing-test-first",
+        "reviewing-code-deeply",
+        "confirming-before-claiming-done",
+        "landing-a-finished-branch"
+      ]
+    },
+    "pi-core": {
+      "description": "Lightweight terminal-agent pack focused on tight context budgets, crisp debugging, testing, and safe commits.",
+      "maxSkillBytes": 12000,
+      "skills": [
+        "using-tbaguette",
+        "crouton",
+        "taking-an-aside",
+        "orienting-in-unfamiliar-code",
+        "diagnosing-before-fixing",
+        "writing-the-failing-test-first",
+        "atomic-commits",
+        "writing-commit-messages",
+        "reviewing-code-deeply",
+        "confirming-before-claiming-done",
+        "portable-shell-scripting",
+        "hardening-agent-runtimes"
+      ]
+    },
+    "devin": {
+      "description": "Autonomous-session pack for unattended engineering runs: stop conditions, verifiable goals, checkpoints, worktree isolation, and proof before landing.",
+      "maxSkillBytes": 24000,
+      "skills": [
+        "using-tbaguette",
+        "orchestrating-work-end-to-end",
+        "bounding-autonomous-work",
+        "designing-verifiable-goals",
+        "checkpointing-long-runs",
+        "recovering-agent-context",
+        "isolating-work-with-worktrees",
+        "delegating-tasks-with-review-gates",
+        "writing-the-failing-test-first",
+        "diagnosing-before-fixing",
+        "guarding-cross-module-regressions",
+        "confirming-before-claiming-done",
+        "finishing-what-you-started",
+        "red-teaming-your-own-work",
+        "auditing-production-readiness",
+        "landing-a-finished-branch"
+      ]
+    }
+  }
+}

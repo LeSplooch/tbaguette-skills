@@ -234,6 +234,16 @@ pub fn gates() -> Vec<Gate> {
             manifests::shared_fields
         ),
         gate!(
+            "harnesses-matrix",
+            "manifests/harnesses.json names real manifests, hooks, and agent directories",
+            manifests::harnesses_matrix
+        ),
+        gate!(
+            "packs-manifest",
+            "manifests/packs.json references real skills and fits per-pack byte limits",
+            manifests::packs_manifest
+        ),
+        gate!(
             "frontmatter-required",
             "every skill has a name and a description",
             frontmatter::required

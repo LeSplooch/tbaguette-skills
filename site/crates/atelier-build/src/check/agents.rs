@@ -302,11 +302,226 @@ pub fn staleness(root: &Path) -> Result<Vec<String>> {
     Ok(problems)
 }
 
-/// `atelier-build agents [--check] [--root DIR]`: write both sets, or with
-/// `--check` exit 1 naming whatever is stale.
+/// Single-IR representation of a compiled specialist agent, translated across
+/// every target harness with compile-time least-privilege enforcement.
+#[derive(Debug, Clone)]
+pub struct AgentIr {
+    pub name: String,
+    pub description: String,
+    pub categories: Vec<String>,
+    pub body: String,
+    pub read_only: bool,
+    pub no_execute: bool,
+}
+
+/// Parses all canonical agents into the typed single-IR list and enforces
+/// non-escalation and non-empty tool allowlist invariants before emission.
+pub fn compile_ir(root: &Path) -> Result<Vec<AgentIr>> {
+    let rendered = render(root)?;
+    let quoted = Regex::new(r#""([a-z]+)""#).expect("static regex");
+    let mut out = Vec::new();
+    for (filename, text) in rendered {
+        let role = filename.trim_end_matches(".agent.md").to_string();
+        let fm = frontmatter(&text);
+        if fm.contains_key("model") {
+            bail!("{role}: IR compiler forbids hardcoded model pins");
+        }
+        let tools_raw = fm.get("tools").map(String::as_str).unwrap_or("");
+        let categories: Vec<String> = quoted
+            .captures_iter(tools_raw)
+            .map(|c| c[1].to_string())
+            .collect();
+        if categories.is_empty() {
+            bail!("{role}: empty tool allowlist forbidden (some harnesses interpret empty as allow-all)");
+        }
+        let read_only = READ_ONLY_ROLES.contains(&role.as_str());
+        let no_execute = NO_EXECUTE_ROLES.contains(&role.as_str());
+        if read_only && categories.iter().any(|c| c == "edit") {
+            bail!("{role}: non-escalation violation — read-only role includes edit");
+        }
+        if no_execute && categories.iter().any(|c| c == "execute") {
+            bail!("{role}: non-escalation violation — no-execute role includes execute");
+        }
+        out.push(AgentIr {
+            name: role,
+            description: fm.get("description").cloned().unwrap_or_default(),
+            categories,
+            body: body(&text).to_string(),
+            read_only,
+            no_execute,
+        });
+    }
+    Ok(out)
+}
+
+/// Compiles the single IR into any supported harness target (`claude`,
+/// `copilot`, `pi`, `devin`, `cursor`, `opencode`, `codex`, `qwen`).
+pub fn render_target(root: &Path, target: &str) -> Result<BTreeMap<String, String>> {
+    match target {
+        "copilot" => return render(root),
+        "claude" => return render_claude(root),
+        _ => {}
+    }
+    let ir = compile_ir(root)?;
+    let mut out = BTreeMap::new();
+    for a in &ir {
+        let mut translated: Vec<&'static str> = Vec::new();
+        for cat in &a.categories {
+            match (target, cat.as_str()) {
+                ("cursor", "read") => translated.push("read_file"),
+                ("cursor", "search") => translated.extend(["grep_search", "file_search"]),
+                ("cursor", "execute") => translated.push("run_terminal_cmd"),
+                ("cursor", "edit") => translated.push("edit_file"),
+
+                ("opencode", "read") => translated.push("read"),
+                ("opencode", "search") => translated.extend(["grep", "glob"]),
+                ("opencode", "execute") => translated.push("bash"),
+                ("opencode", "edit") => translated.extend(["edit", "write"]),
+
+                ("codex", "read") => translated.push("read_file"),
+                ("codex", "search") => translated.push("search"),
+                ("codex", "execute") => translated.push("shell"),
+                ("codex", "edit") => translated.push("apply_patch"),
+
+                ("pi" | "devin" | "qwen", "read") => translated.push("read"),
+                ("pi" | "devin" | "qwen", "search") => translated.extend(["grep", "glob"]),
+                ("pi" | "devin" | "qwen", "execute") => translated.push("bash"),
+                ("pi" | "devin" | "qwen", "edit") => translated.extend(["edit", "write"]),
+
+                _ => bail!("unknown target {target:?} or category {cat:?}"),
+            }
+        }
+        if translated.is_empty() {
+            bail!("{}: target {target:?} produced empty tool allowlist", a.name);
+        }
+        // Compile-time post-translation non-escalation verification
+        if a.read_only
+            && translated
+                .iter()
+                .any(|t| matches!(*t, "edit" | "write" | "edit_file" | "apply_patch"))
+        {
+            bail!("{}: target {target:?} escalated read-only role with write tool", a.name);
+        }
+        if a.no_execute
+            && translated
+                .iter()
+                .any(|t| matches!(*t, "bash" | "shell" | "run_terminal_cmd"))
+        {
+            bail!("{}: target {target:?} escalated no-execute role with shell tool", a.name);
+        }
+
+        let (filename, rendered) = match target {
+            "cursor" => (
+                format!("{}.mdc", a.name),
+                format!(
+                    "---\ndescription: {}\nalwaysApply: false\ntools: [{}]\n---\n{}",
+                    serde_json::to_string(&a.description)?,
+                    translated
+                        .iter()
+                        .map(|t| format!("\"{t}\""))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    a.body
+                ),
+            ),
+            "opencode" => {
+                let perms = serde_json::json!({
+                    "name": a.name,
+                    "description": a.description,
+                    "mode": "subagent",
+                    "tools": translated,
+                    "permission": {
+                        "edit": if a.read_only { "deny" } else { "allow" },
+                        "bash": if a.no_execute { "deny" } else { "ask" }
+                    },
+                    "prompt": a.body.trim()
+                });
+                (
+                    format!("{}.json", a.name),
+                    serde_json::to_string_pretty(&perms)? + "\n",
+                )
+            }
+            "codex" => (
+                format!("{}.toml", a.name),
+                format!(
+                    "name = {}\ndescription = {}\nsandbox_mode = {}\nallowed_tools = [{}]\ninstructions = {}\n",
+                    serde_json::to_string(&a.name)?,
+                    serde_json::to_string(&a.description)?,
+                    if a.read_only { "\"read-only\"" } else { "\"workspace-write\"" },
+                    translated
+                        .iter()
+                        .map(|t| format!("\"{t}\""))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    serde_json::to_string(a.body.trim())?,
+                ),
+            ),
+            "qwen" => {
+                let obj = serde_json::json!({
+                    "name": a.name,
+                    "description": a.description,
+                    "readOnly": a.read_only,
+                    "tools": translated,
+                    "systemPrompt": a.body.trim()
+                });
+                (
+                    format!("{}.json", a.name),
+                    serde_json::to_string_pretty(&obj)? + "\n",
+                )
+            }
+            "pi" | "devin" => (
+                format!("{}.md", a.name),
+                format!(
+                    "---\nname: {}\ndescription: {}\nread_only: {}\ntools: [{}]\n---\n{}",
+                    a.name,
+                    serde_json::to_string(&a.description)?,
+                    a.read_only,
+                    translated
+                        .iter()
+                        .map(|t| format!("\"{t}\""))
+                        .collect::<Vec<_>>()
+                        .join(", "),
+                    a.body
+                ),
+            ),
+            other => bail!("unsupported agent target {other:?}"),
+        };
+        out.insert(filename, rendered);
+    }
+    Ok(out)
+}
+
+/// `atelier-build agents [--check] [--target TARGET] [--out DIR] [--root DIR]`:
+/// write Copilot+Claude sets by default, or compile any supported target IR.
 pub fn run_agents(args: Vec<String>) -> ExitCode {
     let result = (|| -> Result<ExitCode> {
         let root = root_from(&args)?;
+        if let Some(target) = crate::cli::opt_value(&args, "target")? {
+            let targets: Vec<&str> = if target == "all" {
+                vec!["claude", "copilot", "pi", "devin", "cursor", "opencode", "codex", "qwen"]
+            } else {
+                vec![target.as_str()]
+            };
+            let out_base = crate::cli::opt_value(&args, "out")?.map(std::path::PathBuf::from);
+            for t in targets {
+                let files = render_target(&root, t)?;
+                if let Some(base) = &out_base {
+                    let dir = if target == "all" {
+                        base.join(t)
+                    } else {
+                        base.clone()
+                    };
+                    std::fs::create_dir_all(&dir)?;
+                    for (name, text) in &files {
+                        std::fs::write(dir.join(name), text)?;
+                    }
+                    println!("compiled {} agents for target {t} -> {}", files.len(), dir.display());
+                } else {
+                    println!("verified {} agents for target {t}", files.len());
+                }
+            }
+            return Ok(ExitCode::SUCCESS);
+        }
         if args.iter().any(|a| a == "--check") {
             let problems = staleness(&root)?;
             if problems.is_empty() {
