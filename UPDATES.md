@@ -31,6 +31,53 @@ past the newest thirty into its month's archive, word for word. The ceiling is
 there because this file ships in the plugin, and Anthropic's plugin directory
 holds any text file over 256 KiB for a reviewer.
 
+## 2026-12-25 — 120 skills, 13 specialist agents, runtime guardrail & canvas mods, and unified atelier CLI
+- **16 new stack-agnostic skills (120 total):** adds `taking-an-aside` for
+  zero-side-effect side questions mid-task, plus 15 core skills across security,
+  design, testing, debugging, UI, and launch readiness:
+  `hardening-agent-runtimes`, `auditing-agent-configurations`,
+  `auditing-web-perimeters`, `sanitizing-for-open-source`,
+  `triaging-issues-and-reports`, `inheriting-legacy-conventions`,
+  `designing-boundary-contracts`, `reconciling-divergent-metrics`,
+  `engineering-ml-pipelines`, `engineering-accessibility`,
+  `auditing-ui-interaction-flows`, `guarding-cross-module-regressions`,
+  `auditing-production-readiness`, `deliberating-with-isolated-critics`, and
+  `testing-skill-compliance`.
+- **10 new specialist agents (13 total) & sharper review discipline:** adds
+  `architect`, `planner`, `security-reviewer`, `silent-failure-hunter`,
+  `type-design-analyzer`, `pr-test-analyzer`, `live-evaluator`, `spec-miner`,
+  `build-error-resolver`, and `refactor-cleaner` with strict least-privilege
+  read-only and no-execute enforcement, zero model pinning, and a 4-point
+  Pre-Report Gate with common false-positive exclusions and explicit clean-pass
+  expectations.
+- **Direct slash workflows & fail-closed review:** marks 17 daily skills
+  `user-invocable: true` with argument hints; adds fail-closed 3-stage parallel
+  review to `reviewing-code-deeply`, 5 cross-provider adversarial critique
+  invariants to `red-teaming-your-own-work`, and upgrades
+  `building-llm-features`, `caching-strategy`, `tending-tbaguette`,
+  `recovering-agent-context`, `checkpointing-long-runs`,
+  `evaluating-llm-output`, `auditing-dependencies`,
+  `delegating-tasks-with-review-gates`, and `orienting-in-unfamiliar-code`.
+- **Three new Claude Code mods + upgrades to existing mods:** adds `guard`
+  (blocks `--no-verify`/`core.hooksPath`, protects existing linter/typecheck
+  configs across file tools and shell, opt-in destructive command block, plus
+  portable `hooks/guard-pretool`), `check` (polyglot batch Stop quality gate
+  with single-retry loop guard), and `canvas` (hardened offline Plan Canvas and
+  Shadow-DOM UI Canvas with two-phase feedback delivery). Upgrades `orders`
+  (linear-time mechanical `/order block` & `/order warn` rules and untracked-only
+  `/order load`), `meter` (5-call stuck-loop warning & opt-in 90% checkpoint
+  handoff), `claim` (non-destructive merge-tree conflict prediction & hunk
+  overlap), `climb` (SHA-256 protected-path tamper detection), and `watch`
+  (`/watch stalls`).
+- **Single-binary `atelier` user CLI & `SECURITY.md`:** adds `doctor` (15
+  harnesses, secret-redacting MCP drift audit, blind-spot accounting),
+  `consult` (offline skill/agent/mod recommender), `pack` (`core`,
+  `codex-lean` <=8 KB, `pi-core`, `devin`), multi-harness 8-target agent IR
+  export (`agents --target ...`), `vault` (JSON-frontmatter local knowledge and
+  handoff vault with stdio MCP server), `worktree` (non-destructive conflict
+  prediction & safe cleanup), `rules init`, `canvas` (`plan`/`ui`), and a
+  published `SECURITY.md` trust model.
+
 ## 2026-12-22 — Full Antigravity support, perceptual verification, and sharper skills
 - Full native Antigravity support (`agy 1.6.1`): root `hooks.json` wires
   `SessionStart` and throttled `PreInvocation` skill routing, all 3 delegation

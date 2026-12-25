@@ -1123,10 +1123,10 @@ fn every_plain_mod_page_states_its_readme_and_manifest_facts() {
         .filter_map(|l| l.strip_prefix("    "))
         .filter(|c| c.starts_with("/watch"))
         .count();
-    assert_eq!(commands, 7, "the README's seven commands");
+    assert_eq!(commands, 8, "the README's eight commands");
     assert_eq!(
         watch.matches("<li class=\"mod-behaves__item\">").count(),
-        4
+        5
     );
     assert!(watch.contains("A check gets two minutes."));
     assert!(watch.contains("It cannot start a command watch."));

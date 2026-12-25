@@ -21,7 +21,7 @@ Clone outside `~/.gemini/` (Antigravity blocks `read_file` inside `~/.gemini/con
 [ -d ~/.local/share/TBaguette/.git ] && git -C ~/.local/share/TBaguette pull || git clone https://github.com/LeSplooch/tbaguette-skills.git ~/.local/share/TBaguette
 ```
 
-Native `hooks.json` wires `SessionStart` and throttled `PreInvocation` reminders automatically, all 3 delegation agents in `agents/` parse cleanly, every `SKILL.md` fits under the 24,000-byte per-file cap, and trigger descriptions are sized to stay inside the 20,000-token customization budget. See `skills/using-tbaguette/reference/antigravity-tools.md` for details.
+Native `hooks.json` wires `SessionStart` and throttled `PreInvocation` reminders automatically, all 13 specialist agents in `agents/` parse cleanly, every `SKILL.md` fits under the 24,000-byte per-file cap, and trigger descriptions are sized to stay inside the 20,000-token customization budget. See `skills/using-tbaguette/reference/antigravity-tools.md` for details.
 
 ### Folder-based skills directory
 
@@ -64,9 +64,10 @@ Those installs differ in kind, not just in path — a plugin command here, an ex
 - **Judgment and meta** — calibrating confidence, red-teaming your own work, knowing
   when to stop, and `karen-and-the-manager`, a persona-forced pass that refuses to be
   satisfied until it's found everything.
-- **Reading code, landing changes, testing, debugging, designing systems, defensive
-  security, communicating, environment and tooling** — 8 more categories, 76 more
-  skills. Full breakdown in [`CATALOG.md`](CATALOG.md) or, better, on the site above.
+- **Planning and delegation, reading code, landing changes, testing, debugging,
+  designing systems, defensive security, finishing and proving, communicating,
+  environment and tooling** — 10 more categories, 105 more skills. Full
+  breakdown in [`CATALOG.md`](CATALOG.md) or, better, on the site above.
 
 ## Mods
 
@@ -83,10 +84,17 @@ marketplace, and no skill depends on one.
 | `rest` | Pauses every session on the machine at its next tool call, and resumes each where it stopped |
 | `meter` | One status line for context, rate limits and cost, each figure marked measured or estimate |
 | `moves` | Keeps the moves a run set aside, hands them back as the closing question, and leaves what you did not pick one press away |
+| `guard` | Blocks git hook bypasses (`--no-verify`, `core.hooksPath`), protects existing linter/typecheck configs, and optionally stops destructive shell commands |
+| `check` | Runs your project's typechecker or linter once at Stop after edits settle, with a single-retry loop guard |
+| `canvas` | Opens an offline authenticated Plan Canvas or Shadow-DOM UI Canvas and delivers verdicts and edits back into the session |
 
     /plugin install <mod> --marketplace LeSplooch/tbaguette-skills
 
 Each has its own page under [Mods](https://lesplooch.github.io/tbaguette-skills/mods/) on the site.
+
+## CLI tools & security
+
+`site/atelier` ships a single-binary Rust CLI for local workflows: `doctor` (cross-harness diagnostics and secret-redacting MCP drift audit), `consult` (offline skill/agent/mod recommender), `pack` (portable packs including `codex-lean` under 8 KB per skill), `agents --target ...` (8-target least-privilege agent compiler), `vault` (local knowledge/handoff vault with stdio MCP server), `worktree` (non-destructive merge-tree conflict inspection and safe cleanup), `rules init`, and `canvas` (hardened offline Plan Canvas & UI Canvas). See [`SECURITY.md`](SECURITY.md) for the trust model and [`manifests/harnesses.json`](manifests/harnesses.json) for the cross-harness compliance matrix.
 
 ## What it runs
 

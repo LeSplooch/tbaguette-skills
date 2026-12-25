@@ -14,7 +14,7 @@
 <link rel="preload" href="/tbaguette-skills/assets/fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/tbaguette-skills/assets/fonts/work-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/tbaguette-skills/assets/styles.css?v=3b01676e21">
-<link rel="stylesheet" href="/tbaguette-skills/assets/mods.css?v=20b1277ad9">
+<link rel="stylesheet" href="/tbaguette-skills/assets/mods.css?v=24e3adf91f">
 <script>(function(){try{if(localStorage.getItem('tbaguette-theme')==='flour'){document.documentElement.setAttribute('data-theme','flour');}}catch(e){}})();</script>
 </head>
 <body class="page-mods"
@@ -34,7 +34,7 @@
         <svg class="icon wordmark__icon" aria-hidden="true"><use href="/tbaguette-skills/assets/icons.svg?v=1a47008903#icon-wheat"></use></svg>
         <span class="wordmark__text">TBaguette<span class="wordmark__suffix">&rsquo;s Atelier</span></span>
       </a>
-      <span class="wordmark-version" dir="ltr">v3.1.0</span>
+      <span class="wordmark-version" dir="ltr">v3.2.0</span>
     </div>
     <div class="site-header__actions">
       <nav class="site-header__nav" aria-label="Site">
@@ -45,7 +45,7 @@
       </nav>
       <p class="site-header__updated">
       <span class="site-header__updated-label">Updated</span>
-      <time class="site-header__updated-value" datetime="2026-12-25T23:19:43+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T23:19:43Z UTC</time>
+      <time class="site-header__updated-value" datetime="2026-12-25T23:25:05+00:00" data-format-updated data-version-url="/tbaguette-skills/version.txt" data-i18n-updated-template="{local} your time · {utc} UTC">2026-12-25T23:25:05Z UTC</time>
     </p>
       <button class="theme-toggle" type="button" data-theme-toggle
               aria-label="Switch to light theme"
@@ -77,7 +77,7 @@
     <h2 class="visually-hidden" id="mods-list">The mods</h2>
     <ul class="mods-list">
       <li class="mod-card mod-card--featured">
-        <div class="mod-card__art" aria-hidden="true"><svg class="plain-art" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><rect class="plain-art__box" x="140" y="30" width="120" height="60" rx="8"/><circle class="plain-art__dot" cx="200" cy="60" r="5"/></svg></div>
+        <div class="mod-card__art" aria-hidden="true"><svg class="canvas-art" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><rect class="canvas-art__frame" x="44" y="16" width="312" height="88" rx="8"/><line class="canvas-art__chrome" x1="44" y1="34" x2="356" y2="34"/><circle class="canvas-art__verdict" cx="340" cy="25" r="4"/><line class="canvas-art__rail" x1="256" y1="34" x2="256" y2="104"/><rect class="canvas-art__stage" x="78" y="48" width="144" height="42" rx="4"/><rect class="canvas-art__handle" x="74" y="44" width="8" height="8" rx="1"/><rect class="canvas-art__handle" x="218" y="44" width="8" height="8" rx="1"/><rect class="canvas-art__handle" x="74" y="86" width="8" height="8" rx="1"/><rect class="canvas-art__handle" x="218" y="86" width="8" height="8" rx="1"/><line class="canvas-art__note" x1="272" y1="52" x2="336" y2="52"/><line class="canvas-art__note" x1="272" y1="66" x2="324" y2="66"/><line class="canvas-art__note" x1="272" y1="80" x2="330" y2="80"/></svg></div>
         <div class="mod-card__body">
           <h3 class="mod-card__name">canvas<span class="mod-card__version">v0.1.0</span></h3>
           <p class="mod-card__description">Offline visual review canvases: open a local Plan Canvas or Shadow-DOM UI Canvas and deliver verdicts and edits back into the session cleanly.</p>
@@ -97,7 +97,7 @@
         </div>
       </li>
       <li class="mod-card">
-        <div class="mod-card__art" aria-hidden="true"><svg class="plain-art" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><rect class="plain-art__box" x="140" y="30" width="120" height="60" rx="8"/><circle class="plain-art__dot" cx="200" cy="60" r="5"/></svg></div>
+        <div class="mod-card__art" aria-hidden="true"><svg class="check-art" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><rect class="check-art__file" x="38" y="24" width="46" height="16" rx="4"/><rect class="check-art__file" x="38" y="52" width="58" height="16" rx="4"/><rect class="check-art__file" x="38" y="80" width="40" height="16" rx="4"/><path class="check-art__wire" d="M84 32H144Q164 32 164 60M96 60H196M78 88H144Q164 88 164 60"/><line class="check-art__gate" x1="196" y1="20" x2="196" y2="100"/><path class="check-art__retry" d="M214 44C214 24 268 24 268 44"/><circle class="check-art__ring" cx="318" cy="60" r="20"/><path class="check-art__tick" d="M308 60L315 67L329 52"/></svg></div>
         <div class="mod-card__body">
           <h3 class="mod-card__name">check<span class="mod-card__version">v0.1.0</span></h3>
           <p class="mod-card__description">Batch quality gate on stop: runs your project's typechecker or linter once after edits settle, with a single-retry guard that never loops forever.</p>
@@ -157,7 +157,7 @@
         </div>
       </li>
       <li class="mod-card">
-        <div class="mod-card__art" aria-hidden="true"><svg class="plain-art" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><rect class="plain-art__box" x="140" y="30" width="120" height="60" rx="8"/><circle class="plain-art__dot" cx="200" cy="60" r="5"/></svg></div>
+        <div class="mod-card__art" aria-hidden="true"><svg class="guard-art" viewBox="0 0 400 120" aria-hidden="true" focusable="false"><line class="guard-art__pass" x1="40" y1="34" x2="360" y2="34"/><line class="guard-art__pass" x1="40" y1="86" x2="360" y2="86"/><line class="guard-art__blocked" x1="40" y1="60" x2="176" y2="60"/><path class="guard-art__shield" d="M200 22L230 34V62C230 82 216 94 200 100C184 94 170 82 170 62V34Z"/><line class="guard-art__stop" x1="176" y1="50" x2="176" y2="70"/><circle class="guard-art__ok" cx="360" cy="34" r="5"/><circle class="guard-art__ok" cx="360" cy="86" r="5"/></svg></div>
         <div class="mod-card__body">
           <h3 class="mod-card__name">guard<span class="mod-card__version">v0.1.0</span></h3>
           <p class="mod-card__description">Keep quality gates intact: blocks git hook bypasses, shields existing linter and typecheck configs from edits, and optionally stops destructive shell commands.</p>

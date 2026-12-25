@@ -1205,6 +1205,30 @@
 .moves-art__option--taken { fill: var(--accent-solid); }
 .moves-art__close { fill: var(--text-accent); }
 
+/* guard: clean work passes while hook bypasses stop at the shield. */
+.guard-art__pass { stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; }
+.guard-art__blocked { stroke: var(--accent-solid); stroke-width: 2.5; stroke-dasharray: 4 5; stroke-linecap: round; }
+.guard-art__shield { fill: var(--bg); stroke: var(--text-secondary); stroke-width: 2.2; stroke-linejoin: round; }
+.guard-art__stop { stroke: var(--accent-solid); stroke-width: 3; stroke-linecap: round; }
+.guard-art__ok { fill: var(--text-secondary); }
+
+/* check: edits batch into one Stop gate with a single bounded retry. */
+.check-art__file { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+.check-art__wire { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-linecap: round; }
+.check-art__gate { stroke: var(--text-secondary); stroke-width: 2.5; stroke-linecap: round; }
+.check-art__retry { fill: none; stroke: var(--border-strong); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.check-art__ring { fill: none; stroke: var(--accent-solid); stroke-width: 2; }
+.check-art__tick { fill: none; stroke: var(--accent-solid); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* canvas: top chrome, isolated stage with handles, and review rail. */
+.canvas-art__frame { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+.canvas-art__chrome,
+.canvas-art__rail { stroke: var(--border-strong); stroke-width: 1.5; }
+.canvas-art__verdict { fill: var(--accent-solid); }
+.canvas-art__stage { fill: none; stroke: var(--accent-solid); stroke-width: 2; stroke-dasharray: 4 4; }
+.canvas-art__handle { fill: var(--bg); stroke: var(--accent-solid); stroke-width: 2; }
+.canvas-art__note { stroke: var(--text-secondary); stroke-width: 2; stroke-linecap: round; }
+
 /* plain: a mod with no picture of its own yet. */
 .plain-art__box { fill: none; stroke: var(--border-strong); stroke-width: 2; }
 .plain-art__dot { fill: var(--accent-solid); }
@@ -1274,18 +1298,36 @@
   .moves-art__seen,
   .moves-art__card,
   .moves-art__fan,
-  .meter-art__tick { stroke: CanvasText; }
+  .meter-art__tick,
+  .guard-art__pass,
+  .guard-art__shield,
+  .check-art__file,
+  .check-art__wire,
+  .check-art__gate,
+  .check-art__retry,
+  .canvas-art__frame,
+  .canvas-art__chrome,
+  .canvas-art__rail,
+  .canvas-art__note { stroke: CanvasText; }
   .watch-art__wake,
   .meter-art__wake,
   .claim-art__dot,
   .meter-art__fill,
-  .rest-art__bar { fill: CanvasText; }
+  .rest-art__bar,
+  .guard-art__ok { fill: CanvasText; }
   .meter-art__fill--over,
   .moves-art__option--taken,
   .moves-art__close,
-  .rest-art__resume { fill: Highlight; }
+  .rest-art__resume,
+  .canvas-art__verdict { fill: Highlight; }
   .orders-art__order,
   .rest-art__after,
   .moves-art__option,
-  .claim-art__mine { stroke: Highlight; }
+  .claim-art__mine,
+  .guard-art__blocked,
+  .guard-art__stop,
+  .check-art__ring,
+  .check-art__tick,
+  .canvas-art__stage,
+  .canvas-art__handle { stroke: Highlight; }
 }

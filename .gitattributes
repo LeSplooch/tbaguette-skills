@@ -16,6 +16,7 @@ hooks/route-skills.awk -text
 hooks/post-tool-use -text
 hooks/subagent-start -text
 hooks/user-prompt-submit -text
+hooks/guard-pretool -text
 hooks/run-hook.cmd -text
 .githooks/* -text
 site/atelier -text

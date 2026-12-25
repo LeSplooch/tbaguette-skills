@@ -1487,6 +1487,9 @@ fn mod_svg(slug: &str) -> String {
         "rest" => rest_svg(),
         "meter" => meter_svg(),
         "moves" => moves_svg(),
+        "guard" => guard_svg(),
+        "check" => check_svg(),
+        "canvas" => canvas_svg(),
         _ => plain_svg(),
     }
 }
@@ -1634,6 +1637,54 @@ fn moves_svg() -> String {
     }
     s.push_str("<circle class=\"moves-art__close\" cx=\"248\" cy=\"60\" r=\"5\"/></svg>");
     s
+}
+
+/// A shield barrier holds the line: normal edits pass cleanly, while a
+/// hook-bypass or config-weakening path stops hard at the gate.
+fn guard_svg() -> String {
+    "<svg class=\"guard-art\" viewBox=\"0 0 400 120\" aria-hidden=\"true\" focusable=\"false\">\
+     <line class=\"guard-art__pass\" x1=\"40\" y1=\"34\" x2=\"360\" y2=\"34\"/>\
+     <line class=\"guard-art__pass\" x1=\"40\" y1=\"86\" x2=\"360\" y2=\"86\"/>\
+     <line class=\"guard-art__blocked\" x1=\"40\" y1=\"60\" x2=\"176\" y2=\"60\"/>\
+     <path class=\"guard-art__shield\" d=\"M200 22L230 34V62C230 82 216 94 200 100C184 94 170 82 170 62V34Z\"/>\
+     <line class=\"guard-art__stop\" x1=\"176\" y1=\"50\" x2=\"176\" y2=\"70\"/>\
+     <circle class=\"guard-art__ok\" cx=\"360\" cy=\"34\" r=\"5\"/>\
+     <circle class=\"guard-art__ok\" cx=\"360\" cy=\"86\" r=\"5\"/></svg>"
+        .to_string()
+}
+
+/// Multiple edits batch into one check at Stop, with a single bounded retry
+/// arc above the gate and a crisp check mark beyond it.
+fn check_svg() -> String {
+    "<svg class=\"check-art\" viewBox=\"0 0 400 120\" aria-hidden=\"true\" focusable=\"false\">\
+     <rect class=\"check-art__file\" x=\"38\" y=\"24\" width=\"46\" height=\"16\" rx=\"4\"/>\
+     <rect class=\"check-art__file\" x=\"38\" y=\"52\" width=\"58\" height=\"16\" rx=\"4\"/>\
+     <rect class=\"check-art__file\" x=\"38\" y=\"80\" width=\"40\" height=\"16\" rx=\"4\"/>\
+     <path class=\"check-art__wire\" d=\"M84 32H144Q164 32 164 60M96 60H196M78 88H144Q164 88 164 60\"/>\
+     <line class=\"check-art__gate\" x1=\"196\" y1=\"20\" x2=\"196\" y2=\"100\"/>\
+     <path class=\"check-art__retry\" d=\"M214 44C214 24 268 24 268 44\"/>\
+     <circle class=\"check-art__ring\" cx=\"318\" cy=\"60\" r=\"20\"/>\
+     <path class=\"check-art__tick\" d=\"M308 60L315 67L329 52\"/></svg>"
+        .to_string()
+}
+
+/// Top-chrome frame over an isolated preview box with corner resize handles
+/// and a review rail on the right.
+fn canvas_svg() -> String {
+    "<svg class=\"canvas-art\" viewBox=\"0 0 400 120\" aria-hidden=\"true\" focusable=\"false\">\
+     <rect class=\"canvas-art__frame\" x=\"44\" y=\"16\" width=\"312\" height=\"88\" rx=\"8\"/>\
+     <line class=\"canvas-art__chrome\" x1=\"44\" y1=\"34\" x2=\"356\" y2=\"34\"/>\
+     <circle class=\"canvas-art__verdict\" cx=\"340\" cy=\"25\" r=\"4\"/>\
+     <line class=\"canvas-art__rail\" x1=\"256\" y1=\"34\" x2=\"256\" y2=\"104\"/>\
+     <rect class=\"canvas-art__stage\" x=\"78\" y=\"48\" width=\"144\" height=\"42\" rx=\"4\"/>\
+     <rect class=\"canvas-art__handle\" x=\"74\" y=\"44\" width=\"8\" height=\"8\" rx=\"1\"/>\
+     <rect class=\"canvas-art__handle\" x=\"218\" y=\"44\" width=\"8\" height=\"8\" rx=\"1\"/>\
+     <rect class=\"canvas-art__handle\" x=\"74\" y=\"86\" width=\"8\" height=\"8\" rx=\"1\"/>\
+     <rect class=\"canvas-art__handle\" x=\"218\" y=\"86\" width=\"8\" height=\"8\" rx=\"1\"/>\
+     <line class=\"canvas-art__note\" x1=\"272\" y1=\"52\" x2=\"336\" y2=\"52\"/>\
+     <line class=\"canvas-art__note\" x1=\"272\" y1=\"66\" x2=\"324\" y2=\"66\"/>\
+     <line class=\"canvas-art__note\" x1=\"272\" y1=\"80\" x2=\"330\" y2=\"80\"/></svg>"
+        .to_string()
 }
 
 /// The picture of a mod that has none of its own yet.
